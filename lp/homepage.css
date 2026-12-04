@@ -1,0 +1,340 @@
+/* なつかしいホームページ：昔のパソコンのデスクトップに、カラフルな窓がならぶ（lp/homepage.js）。
+ * lp.css のあとに読み込んで、上書きする。中のデモの見た目は、そのまま。
+ */
+:root {
+  --hp-pink: #ff5fa8;
+  --hp-pink-l: #ffd3ea;
+  --hp-sky: #59b8ff;
+  --hp-sky-l: #cdeaff;
+  --hp-mint: #3ddc97;
+  --hp-mint-l: #c9f6e2;
+  --hp-lav: #a98bff;
+  --hp-lav-l: #e7defd;
+  --hp-orange: #ff9f1c;
+  --hp-lime: #c6f432;
+}
+
+/* ---------- デスクトップ ---------- */
+html.is-homepage { background: #cdeaff; }
+.is-homepage body { background: transparent; }
+.is-homepage body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background: linear-gradient(165deg, #bfe4ff 0%, #ffd6ee 46%, #fff0b5 100%);
+}
+.desk {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.desk::before {
+  content: "";
+  position: absolute;
+  inset: -96px;
+  background:
+    radial-gradient(circle at 24px 24px, rgb(255 255 255 / 90%) 2.5px, transparent 3.5px) 0 0 / 48px 48px,
+    conic-gradient(rgb(255 255 255 / 38%) 25%, transparent 0 50%, rgb(255 255 255 / 38%) 0 75%, transparent 0) 0 0 / 96px 96px;
+  animation: desk-drift 16s linear infinite;
+}
+@keyframes desk-drift { to { transform: translate(96px, 96px); } }
+
+.fl {
+  position: absolute;
+  bottom: -60px;
+  width: calc(26px * var(--s));
+  height: calc(26px * var(--s));
+  animation: fl-rise var(--t) linear infinite;
+  animation-delay: var(--d);
+}
+.fl::before, .fl img { animation: fl-sway calc(var(--t) / 5) ease-in-out infinite alternate; }
+.fl-star::before, .fl-plus::before, .fl-ring::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--c);
+}
+.fl-star::before { clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); }
+.fl-plus::before { clip-path: polygon(38% 0, 62% 0, 62% 38%, 100% 38%, 100% 62%, 62% 62%, 62% 100%, 38% 100%, 38% 62%, 0 62%, 0 38%, 38% 38%); }
+.fl-ring::before { border-radius: 50% !important; background: none; border: 4px solid var(--c); }
+.fl-pop { width: calc(40px * var(--s)); height: calc(40px * var(--s)); }
+.fl-pop img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(2px 3px 0 rgb(19 32 74 / 25%)); }
+@keyframes fl-rise {
+  0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+  6% { opacity: 1; }
+  92% { opacity: 1; }
+  100% { transform: translateY(calc(-100vh - 140px)) rotate(200deg); opacity: 0; }
+}
+@keyframes fl-sway { from { translate: calc(-1 * var(--sway)) 0; } to { translate: var(--sway) 0; } }
+
+/* ---------- 上の帯：メニューと、テロップ ---------- */
+.is-homepage .nav {
+  background: rgb(255 255 255 / 92%);
+  border-bottom: 3px solid var(--ink);
+}
+.is-homepage .nav.scrolled { box-shadow: 0 4px 0 rgb(19 32 74 / 12%); }
+.ticker {
+  position: relative;
+  z-index: 3;
+  overflow: hidden;
+  border-bottom: 3px solid var(--ink);
+  background: var(--yellow);
+  color: var(--ink);
+}
+.ticker-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 42s linear infinite;
+}
+.ticker span {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 26px 7px 0;
+  font: 700 14px/1.4 var(--jp);
+  white-space: nowrap;
+}
+.ticker b { color: var(--hp-pink); animation: twinkle 1.2s steps(2) infinite; }
+.ticker span:nth-child(3n + 2) b { color: var(--blue); animation-delay: .4s; }
+.ticker span:nth-child(3n) b { color: #13a86b; animation-delay: .8s; }
+@keyframes twinkle { 50% { opacity: .25; } }
+
+/* ---------- 窓 ---------- */
+.is-homepage .hero { background: transparent; }
+.is-homepage .hero::before, .is-homepage .hero::after { display: none; }
+.is-homepage .win {
+  --win: var(--yellow);
+  width: min(1200px, calc(100% - 48px));
+  margin: 64px auto;
+  border: 3px solid var(--ink);
+  box-shadow: 10px 10px 0 var(--ink);
+}
+.is-homepage .section.win { padding: 112px 0 84px; }
+.is-homepage .finale.win { padding: 124px 0 120px; border-top: 3px solid var(--ink); }
+.is-homepage .footer.win { padding: 84px 0 44px; margin-bottom: 48px; }
+.win-bar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 42px;
+  padding: 0 12px;
+  border-bottom: 3px solid var(--ink);
+  background:
+    repeating-linear-gradient(180deg, var(--ink) 0 2px, transparent 2px 6px) 0 12px / 100% 16px no-repeat,
+    var(--win);
+  color: var(--ink);
+  text-align: left;
+}
+.win-bar b {
+  margin: 0 auto;
+  padding: 1px 16px;
+  background: var(--win);
+  font: 700 14px/1.6 "Silkscreen", "DotGothic16", monospace;
+  letter-spacing: .06em;
+  white-space: nowrap;
+}
+.win-box {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border: 2.5px solid var(--ink);
+  background: #fff;
+  box-shadow: inset -3px -3px 0 rgb(19 32 74 / 18%);
+}
+.win-zoom { background: linear-gradient(var(--ink), var(--ink)) 3px 3px / 9px 9px no-repeat, #fff; }
+.win-spin {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 2.5px solid var(--ink);
+  background: #fff;
+}
+.win-spin img { width: 24px; height: 24px; object-fit: contain; animation: win-spin 2.4s linear infinite; }
+@keyframes win-spin { to { rotate: 360deg; } }
+
+.is-homepage .rules { --win: var(--hp-pink); }
+.is-homepage .order { --win: var(--hp-sky); }
+.is-homepage .lab { --win: var(--yellow); }
+.is-homepage .check { --win: var(--hp-mint); }
+.is-homepage .tools { --win: var(--hp-lav); }
+.is-homepage .try { --win: var(--hp-orange); }
+.is-homepage .learn { --win: var(--hp-lime); }
+.is-homepage .start { --win: var(--hp-pink-l); }
+.is-homepage .finale { --win: var(--yellow); }
+.is-homepage .footer { --win: var(--hp-sky-l); }
+
+.is-homepage .tools { background: var(--hp-pink); }
+.is-homepage .order, .is-homepage .learn { background: var(--hp-sky-l); }
+.is-homepage .check { background: var(--hp-mint-l); }
+.is-homepage .start { background: #fffaf0; }
+
+/* 見出しの番号は、ぴょこぴょこ */
+.is-homepage .eyebrow > span:first-child { animation: hop 1.8s ease-in-out infinite; }
+.is-homepage .section:nth-of-type(2n) .eyebrow > span:first-child { animation-delay: .5s; }
+@keyframes hop { 0%, 70%, 100% { translate: 0 0; } 80% { translate: 0 -6px; } 90% { translate: 0 1px; } }
+
+/* 帯のテロップ（トップの下）は、まっすぐ */
+.is-homepage .ribbon { transform: none; margin: 0; border-block: 3px solid var(--ink); background: var(--hp-lav); }
+
+/* ---------- トップ ---------- */
+.is-homepage .hero-demo { position: relative; }
+.is-homepage .hero-catch em {
+  background: linear-gradient(90deg, #ff2e7e, #ff7a00, #d98a00, #10a86a, #2f6bff, #7a45ff, #ff2e7e) 0 0 / 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+  -webkit-text-stroke: 1.5px var(--ink);
+  animation: rainbow 6s linear infinite;
+}
+@keyframes rainbow { to { background-position: 300% 0; } }
+.sticker {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  text-align: center;
+}
+.sticker-new {
+  top: -46px;
+  left: -40px;
+  width: 112px;
+  height: 112px;
+  isolation: isolate;
+  animation: sticker-bob 2.2s ease-in-out infinite;
+}
+.sticker-new::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--yellow);
+  clip-path: polygon(50% 0, 59% 15%, 75% 7%, 77% 25%, 94% 25%, 87% 41%, 100% 50%, 87% 59%, 94% 75%, 77% 75%, 75% 93%, 59% 85%, 50% 100%, 41% 85%, 25% 93%, 23% 75%, 6% 75%, 13% 59%, 0 50%, 13% 41%, 6% 25%, 23% 25%, 25% 7%, 41% 15%);
+  animation: sticker-spin 12s linear infinite;
+}
+@keyframes sticker-bob { 0%, 100% { rotate: -10deg; scale: 1; } 50% { rotate: -4deg; scale: 1.06; } }
+.sticker-new b { display: block; font: 700 20px/1 "Silkscreen", monospace; color: var(--hp-pink); animation: twinkle .9s steps(2) infinite; }
+.sticker-new small { display: block; max-width: 84px; margin-top: 2px; font: 800 11px/1.25 var(--jp); color: var(--ink); }
+@keyframes sticker-spin { to { rotate: 360deg; } }
+@media (max-width: 719px) {
+  .sticker-new { top: -26px; left: auto; right: -6px; width: 92px; height: 92px; }
+  .sticker-new b { font-size: 16px; }
+  .sticker-new small { font-size: 10px; max-width: 68px; }
+}
+
+.is-homepage .hero-facts li { background: rgb(255 255 255 / 78%); }
+
+/* ---------- 足もと ---------- */
+.is-homepage .footer {
+  background:
+    radial-gradient(circle at 1.5px 1.5px, rgb(19 32 74 / 10%) 1.5px, transparent 2px) 0 0 / 20px 20px,
+    #fffaf0;
+  color: var(--ink);
+}
+.is-homepage .footer-about p, .is-homepage .footer-bgm, .is-homepage .footer-credit { color: var(--ink-2); }
+.is-homepage .footer-links a, .is-homepage .footer-bgm a { color: var(--ink); text-decoration-color: var(--hp-pink); }
+.is-homepage .footer-credit { border-top-color: rgb(19 32 74 / 15%); }
+.is-homepage .footer-credit a { color: var(--blue); }
+.is-homepage .footer-bgm .credit-sep { color: #9aa2c0; }
+.badges { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+.badge88 {
+  display: inline-flex;
+  align-items: stretch;
+  width: 88px;
+  height: 31px;
+  border: 2px solid var(--ink);
+  background: #fff;
+  font: 700 9px/1 "Silkscreen", monospace;
+  letter-spacing: .02em;
+  overflow: hidden;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+.badge88 b, .badge88 i {
+  display: grid;
+  place-items: center;
+  padding: 0 3px;
+  font-style: normal;
+  white-space: nowrap;
+}
+.badge88 b { flex: 1; background: var(--ink); color: #fff; }
+.badge88 i { flex: 1; }
+.badge88:lang(ja) b, .badge88 b:lang(ja) { font-family: "DotGothic16", var(--jp); font-size: 10px; }
+.b-ink i { background: var(--yellow); }
+.b-yellow b { background: var(--yellow); color: var(--ink); } .b-yellow i { background: var(--ink); color: var(--yellow); }
+.b-pink i { background: var(--hp-pink); color: #fff; }
+.b-mint i { background: var(--hp-mint); }
+.b-sky i { background: var(--hp-sky); color: #fff; }
+.b-lav i { background: var(--hp-lav); color: #fff; }
+.b-orange i { background: var(--hp-orange); }
+.badge88.blink i { animation: twinkle 1s steps(2) infinite; }
+.construction {
+  grid-column: 1 / -1;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 6px 14px;
+  border: 2.5px solid var(--ink);
+  background: repeating-linear-gradient(-45deg, var(--yellow) 0 12px, var(--ink) 12px 24px) 0 0 / 34px 34px;
+  animation: tape 1.2s linear infinite;
+  color: var(--ink);
+  font: 400 14px/1.5 "DotGothic16", var(--jp);
+}
+.construction { background-clip: border-box; text-shadow: none; }
+.construction::before { content: none; }
+.construction { position: relative; isolation: isolate; }
+.construction::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  z-index: -1;
+  background: #fff;
+}
+@keyframes tape { to { background-position: 34px 0; } }
+
+/* ---------- マウスのキラキラ ---------- */
+.sparkles { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+.spark {
+  position: absolute;
+  width: calc(14px * var(--s));
+  height: calc(14px * var(--s));
+  margin: -7px 0 0 -7px;
+  background: var(--c);
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  animation: spark .7s ease-out forwards;
+}
+@keyframes spark {
+  from { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
+  to { transform: translate(var(--dx), var(--dy)) scale(.2) rotate(120deg); opacity: 0; }
+}
+
+/* ---------- スマホ ---------- */
+@media (max-width: 719px) {
+  .is-homepage .win { width: calc(100% - 20px); margin: 36px auto; box-shadow: 6px 6px 0 var(--ink); }
+  .is-homepage .section.win { padding: 84px 0 56px; }
+  .is-homepage .finale.win { padding: 96px 0 110px; }
+  .is-homepage .footer.win { padding: 70px 0 36px; }
+  .win-bar { height: 36px; gap: 8px; padding: 0 8px; background-position: 0 10px, 0 0; }
+  .win-bar b { padding: 0 10px; font-size: 12px; }
+  .win-box { width: 18px; height: 18px; }
+  .win-spin { width: 24px; height: 24px; }
+  .win-spin img { width: 18px; height: 18px; }
+  .ticker span { font-size: 13px; padding-block: 6px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desk::before, .fl, .fl::before, .fl img, .ticker-track, .ticker b, .win-spin img,
+  .is-homepage .eyebrow > span:first-child, .is-homepage .hero-catch em,
+  .sticker-new, .sticker-new::before, .sticker-new b, .badge88.blink i, .construction { animation: none !important; }
+  .fl { display: none; }
+}
