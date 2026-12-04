@@ -90,7 +90,10 @@ The site has two pages:
   `lp/hero3d.js`, built on three.js (`lp/vendor/`, MIT). It is skipped when
   WebGL is missing or the visitor prefers reduced motion. Every visit starts
   by asking whether to play sound (only the volume is remembered). The symbol
-  background of the last blue band is `lp/field.js`.
+  background of the last blue band is `lp/field.js`. The nostalgic homepage
+  look on top (moving desktop, window bars, news ticker, stickers, 88x31
+  badges, cursor sparkles) is `lp/homepage.css` and `lp/homepage.js`; it only
+  decorates and stops when the visitor prefers reduced motion.
   Sound files are in `lp/audio/`: the background music "Jazz Brunch" by Kevin
   MacLeod (incompetech.com, CC BY 4.0) and a sprite of 12 single pops (0.25 s
   each) cut from "Pop-Corn: Corn bursting" on BigSoundBank (CC0). Both credits
