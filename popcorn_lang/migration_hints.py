@@ -366,12 +366,14 @@ _ACTION_NAMES = {
     "print", "println", "printf", "puts", "echo", "log", "console", "alert", "len",
     "upper", "lower", "strip", "push", "tostring", "touppercase", "tolowercase",
 }
-# 標準処理の小文字だが、値の名前としてよく使うもの（注意しない）
-_NOUN_NAMES = {
-    "keys", "values", "entries", "first", "last", "count", "max", "min", "sum", "average", "type",
-    "input", "args", "env", "list", "dict", "str", "num", "bool", "now", "e", "pi", "random", "range",
-    "group", "fork", "match", "add", "abs", "repeat", "slice", "array", "format", "set", "get",
-}
+# 標準処理の小文字のうち、処理のつもりで書かれやすいもの（動詞）。
+# `lines`・`date`・`sum` のような、値の名前としてよく使う名前は入れない
+_VERB_PROCESSES = (
+    "Display", "Debug", "Length", "Uppercase", "Lowercase", "Capitalize", "Trim", "Split", "Join",
+    "Replace", "ReplaceAll", "Reverse", "Sort", "SortDesc", "Map", "Filter", "Reduce", "Round",
+    "Floor", "Ceil", "Sqrt", "Append", "Prepend", "Insert", "Remove", "Unique", "Flatten",
+    "Shuffle", "ToJson", "FromJson", "ReadFile", "WriteFile", "Fetch", "Sleep", "Throw",
+)
 
 
 def _assignment_mistake(name: str) -> Optional[str]:
@@ -379,11 +381,11 @@ def _assignment_mistake(name: str) -> Optional[str]:
     lower = name.lower()
     if lower in _ACTION_NAMES:
         return FOREIGN_FUNCTIONS[lower][0]
-    if name != lower or lower in _NOUN_NAMES:
+    if name != lower:
         return None
-    for candidate in _builtin_names():
-        if candidate.lower() == lower:
-            return candidate
+    for process in _VERB_PROCESSES:
+        if process.lower() == lower:
+            return process
     return None
 
 

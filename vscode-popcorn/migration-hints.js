@@ -30,19 +30,21 @@ const ACTION_NAMES = new Set([
     "print", "println", "printf", "puts", "echo", "log", "console", "alert", "len",
     "upper", "lower", "strip", "push", "tostring", "touppercase", "tolowercase"
 ]);
-// 標準処理の小文字だが、値の名前としてよく使うもの（注意しない）
-const NOUN_NAMES = new Set([
-    "keys", "values", "entries", "first", "last", "count", "max", "min", "sum", "average", "type",
-    "input", "args", "env", "list", "dict", "str", "num", "bool", "now", "e", "pi", "random", "range",
-    "group", "fork", "match", "add", "abs", "repeat", "slice", "array", "format", "set", "get"
-]);
+// 標準処理の小文字のうち、処理のつもりで書かれやすいもの（動詞）。
+// lines・date・sum のような、値の名前としてよく使う名前は入れない（popcorn_lang/migration_hints.py と同じ）
+const VERB_PROCESSES = [
+    "Display", "Debug", "Length", "Uppercase", "Lowercase", "Capitalize", "Trim", "Split", "Join",
+    "Replace", "ReplaceAll", "Reverse", "Sort", "SortDesc", "Map", "Filter", "Reduce", "Round",
+    "Floor", "Ceil", "Sqrt", "Append", "Prepend", "Insert", "Remove", "Unique", "Flatten",
+    "Shuffle", "ToJson", "FromJson", "ReadFile", "WriteFile", "Fetch", "Sleep", "Throw"
+];
 
 // `>> name.` が、処理を呼ぶつもりの書きまちがいらしいとき、その処理名
-function assignmentMistake(name, standardNames) {
+function assignmentMistake(name) {
     const lower = name.toLowerCase();
     if (ACTION_NAMES.has(lower)) return FOREIGN_FUNCTIONS[lower];
-    if (name !== lower || NOUN_NAMES.has(lower)) return undefined;
-    return standardNames.find(standard => standard.toLowerCase() === lower);
+    if (name !== lower) return undefined;
+    return VERB_PROCESSES.find(process => process.toLowerCase() === lower);
 }
 
 // 大文字の名前が見つからないときの説明（True、Len、Print など）。なければ undefined
