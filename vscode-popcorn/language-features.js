@@ -1,6 +1,7 @@
 "use strict";
 
 const { findFinalAssignmentTargetOffsets, maskNonCode } = require("./assignment-targets");
+const { assignmentMistake, otherLanguageSyntax, unknownProcessMessage } = require("./migration-hints");
 const { findImplicitVariableScopeRanges, findVariableReferenceOffsets, variableAtOffset } = require("./semantic-highlights");
 const { findInterpolatedVariables, findPlainStringInterpolations } = require("./popcorn-strings");
 const { forEachBrace, leadingCloseCount } = require("./layout-view");
@@ -875,7 +876,22 @@ function analyzeDocument(text) {
     const standardNamesByLowercase = new Map(
         Object.keys(STANDARD_FUNCTIONS).map(name => [name.toLowerCase(), name])
     );
+    const standardNames = Object.keys(STANDARD_FUNCTIONS);
     for (const binding of bindings) {
+        // `"hi" >> print.` は表示ではなく、print という名前への代入（あとで使っていなければ、書きまちがい）
+        const process = referenceCounts.get(binding.name) <= bindingCounts.get(binding.name)
+            ? assignmentMistake(binding.name, standardNames)
+            : undefined;
+        if (process) {
+            diagnostics.push({
+                kind: "process-name-as-variable",
+                severity: "warning",
+                start: binding.start,
+                length: binding.length,
+                message: `'>> ${binding.name}' は、値に ${binding.name} という名前を付けるだけで、表示も計算もしません。処理を呼ぶときは '>> ${process}' と大文字で書きます。`
+            });
+            continue;
+        }
         const standardName = standardNamesByLowercase.get(binding.name.toLowerCase());
         if (standardName && binding.name !== standardName) {
             diagnostics.push({
@@ -1196,6 +1212,18 @@ function sourceDiagnostics(text) {
     const reportedUnknown = new Set();
 
     for (const { code, lineStart } of lines) {
+        // Python や JavaScript の書き方（x = 5、if、def、&& など）
+        const foreign = otherLanguageSyntax(code);
+        if (foreign) {
+            diagnostics.push({
+                kind: "other-language-syntax",
+                severity: "error",
+                start: lineStart + foreign.index,
+                length: foreign.length,
+                message: foreign.message
+            });
+        }
+
         const legacy = LEGACY_BRACE_BLOCK.exec(code);
         if (legacy) {
             const brace = legacy.index + legacy[0].length - 1;
@@ -1229,10 +1257,23 @@ function sourceDiagnostics(text) {
         for (const match of code.matchAll(/(?<![A-Za-z0-9_:@])[A-Z][A-Za-z0-9_]*\b/g)) {
             const name = match[0];
             if (importsEverything || knownProcesses.has(name)) continue;
-            const similar = similarProcessName(name, knownProcesses);
-            if (!similar) continue;
             const key = `${name}:${lineStart + match.index}`;
             if (reportedUnknown.has(key)) continue;
+            // True・None・Len・Print など、他の言語の名前
+            const foreignName = unknownProcessMessage(name);
+            if (foreignName) {
+                reportedUnknown.add(key);
+                diagnostics.push({
+                    kind: "unknown-process",
+                    severity: "warning",
+                    start: lineStart + match.index,
+                    length: name.length,
+                    message: foreignName
+                });
+                continue;
+            }
+            const similar = similarProcessName(name, knownProcesses);
+            if (!similar) continue;
             reportedUnknown.add(key);
             diagnostics.push({
                 kind: "unknown-process",

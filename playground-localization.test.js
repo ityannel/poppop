@@ -61,7 +61,6 @@ assert.equal(
   "実行時エラー: Log の底は、0 より大きく、1 以外の数にしてください。",
 );
 
-console.log("Playground Japanese localization tests passed.");
 
 assert.equal(
   localizeError("SyntaxError: Missing '.' at the end of the statement at line 1, column 6"),
@@ -79,3 +78,15 @@ assert.equal(
   localizeError("TypeError: Cannot cast 'true' (Bool) to Num"),
   "型エラー: 「true」（Bool）は数に変換できません。",
 );
+
+// 他の言語の書き方へのヒント（日本語）は、訳したエラーの次の行に、そのまま続ける
+assert.equal(
+  localizeError("SyntaxError: Unexpected character '=' on line 1, column 3\n  ヒント: PopCorn に = の代入はありません。名前は右に書きます: `5 >> x.`"),
+  "文法エラー: 使用できない文字 '=' があります。（1行目）\nヒント: PopCorn に = の代入はありません。名前は右に書きます: `5 >> x.`",
+);
+assert.equal(errorLine("SyntaxError: Unexpected character '=' on line 4, column 3\n  ヒント: x"), 4);
+assert.equal(
+  localizeError("Warning: '>> print' only stores the value under the name 'print'; to call the process, write '>> Display' at line 2, column 9"),
+  "注意: 「>> print」は、値に print という名前を付けるだけで、表示も計算もしません。処理を呼ぶときは「>> Display」と大文字で書きます。（2行目）",
+);
+console.log("Playground Japanese localization tests passed.");

@@ -20,6 +20,7 @@ const SOURCE_FILES = [
   "pop_builtins.py",
   "cli.py",
   "migrate.py",
+  "migration_hints.py",
   "modules.py",
   "testing.py",
 ];
