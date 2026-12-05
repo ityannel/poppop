@@ -2039,17 +2039,6 @@ b { font-weight: 800; }
 }
 .section-head .eyebrow .hows .sr-only { width: 1px; height: 1px; border: 0; box-shadow: none; background: none; }
 
-/* ---------- トップの 3D（lp/hero3d.js） ---------- */
-.hero-3d { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; pointer-events: none; }
-.hero.is-3d .decor { display: none; }
-.hero.is-3d .window {
-  transform: perspective(1100px) rotateY(calc(var(--tilt-x, 0) * 7deg)) rotateX(calc(var(--tilt-y, 0) * -5deg)) rotate(1.2deg);
-  transition: transform .2s ease-out;
-}
-@media (max-width: 979px) {
-  .hero.is-3d { padding-bottom: 92px; }
-}
-
 /* ---------- はじめの「音が出ますが、よろしいですか？」 ---------- */
 html.gate-open { overflow: hidden; }
 .gate {
@@ -2424,11 +2413,6 @@ h1, h2, h3, .hero-catch, .section-head h2, .finale h2 { letter-spacing: .02em; }
   animation: led 2.4s ease-in-out infinite;
 }
 @keyframes led { 50% { box-shadow: 0 0 4px 1px rgb(46 211 160 / 45%), inset 0 -1px 1px rgb(0 0 0 / 30%); } }
-.hero.is-3d .crt {
-  transform: perspective(1100px) rotateY(calc(var(--tilt-x, 0) * 7deg)) rotateX(calc(var(--tilt-y, 0) * -5deg)) rotate(1.2deg);
-  transition: transform .2s ease-out;
-}
-.hero.is-3d .crt .window { transform: none; }
 @media (max-width: 600px) {
   .crt { padding: 14px 14px 0; }
   .crt-chin { height: 38px; }

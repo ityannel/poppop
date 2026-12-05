@@ -12,8 +12,8 @@
   <meta property="og:description" content="値を >> で左から右へつないでいく、小さなプログラミング言語。ブラウザですぐに試せます。">
   <meta property="og:url" content="https://popcorn.itya.site/">
   <meta property="og:image" content="https://popcorn.itya.site/popcorn-ogp.png">
-  <meta property="og:image:width" content="2506">
-  <meta property="og:image:height" content="1624">
+  <meta property="og:image:width" content="2508">
+  <meta property="og:image:height" content="1620">
   <meta property="og:image:alt" content="PopCorn 1">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="PopCorn｜書いた順に動く、小さなプログラミング言語">
@@ -40,62 +40,53 @@
 
   <svg width="0" height="0" class="sprite" aria-hidden="true" focusable="false">
     <defs>
-      <linearGradient id="kernelFill" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#ffe27a"/>
-        <stop offset="1" stop-color="#ff9f1c"/>
-      </linearGradient>
-      <symbol id="i-kernel" viewBox="0 0 64 64">
-        <path d="M32 6c11 9 18 22 18 33 0 11-8 19-18 19s-18-8-18-19C14 28 21 15 32 6z" fill="url(#kernelFill)" stroke="#13204a" stroke-width="4" stroke-linejoin="round"/>
-        <path d="M24 30c1-6 4-12 8-16" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+      <symbol id="i-kernel" viewBox="0 0 14 16" shape-rendering="crispEdges">
+        <path d="M6 1h6v1h-6zM5 2h1v1h-1zM12 2h1v1h-1zM4 3h1v1h-1zM12 3h1v1h-1zM3 4h1v1h-1zM13 4h1v1h-1zM2 5h1v1h-1zM13 5h1v1h-1zM1 6h1v1h-1zM13 6h1v1h-1zM1 7h1v1h-1zM13 7h1v1h-1zM0 8h1v1h-1zM12 8h1v1h-1zM0 9h1v1h-1zM12 9h1v1h-1zM0 10h1v1h-1zM12 10h1v1h-1zM0 11h1v1h-1zM11 11h1v1h-1zM1 12h1v1h-1zM11 12h1v1h-1zM2 13h1v1h-1zM10 13h1v1h-1zM3 14h2v1h-2zM9 14h1v1h-1zM5 15h4v1h-4z" fill="#13204a"/>
+        <path d="M6 2h2v1h-2zM9 2h1v1h-1zM5 3h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM4 5h1v1h-1zM8 5h1v1h-1zM9 6h2v1h-2zM7 7h1v1h-1z" fill="#f1cb96"/>
+        <path d="M8 2h1v1h-1zM7 3h1v1h-1zM9 3h1v1h-1zM6 4h3v1h-3zM11 4h2v1h-2zM3 5h1v1h-1zM5 5h3v1h-3zM11 5h1v1h-1zM2 6h3v1h-3zM7 6h1v1h-1zM8 7h1v1h-1z" fill="#f4c270"/>
+        <path d="M10 2h2v1h-2zM6 3h1v1h-1zM10 3h2v1h-2zM5 4h1v1h-1zM10 4h1v1h-1zM9 5h2v1h-2zM8 6h1v1h-1z" fill="#f4d29f"/>
+        <path d="M8 3h1v1h-1zM12 5h1v1h-1zM5 6h2v1h-2zM11 6h2v1h-2zM2 7h5v1h-5zM9 7h2v1h-2zM1 8h10v1h-10zM1 9h8v1h-8zM1 10h1v1h-1zM3 10h4v1h-4zM1 11h1v1h-1zM4 11h2v1h-2zM7 11h1v1h-1zM6 12h1v1h-1z" fill="#ecaa3c"/>
+        <path d="M11 7h2v1h-2zM11 8h1v1h-1zM9 9h3v1h-3zM2 10h1v1h-1zM7 10h5v1h-5zM2 11h2v1h-2zM6 11h1v1h-1zM8 11h3v1h-3zM2 12h4v1h-4zM7 12h4v1h-4zM3 13h7v1h-7zM5 14h4v1h-4z" fill="#d4831c"/>
       </symbol>
-      <symbol id="i-pop" viewBox="0 0 64 64">
-        <g fill="#fff5d6" stroke="#13204a" stroke-width="3.4">
-          <circle cx="21" cy="31" r="12"/>
-          <circle cx="40" cy="21" r="13"/>
-          <circle cx="45" cy="38" r="11"/>
-          <circle cx="29" cy="45" r="11"/>
-          <circle cx="25" cy="18" r="10"/>
-        </g>
-        <g fill="#fff5d6">
-          <circle cx="32" cy="32" r="12"/>
-        </g>
-        <path d="M27 49c3 7 9 7 12 0" fill="#ff9f1c" stroke="#13204a" stroke-width="3" stroke-linejoin="round"/>
-        <circle cx="38" cy="17" r="3" fill="#fff"/>
+      <symbol id="i-pop" viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <path d="M7 0h2v1h-2zM10 0h1v1h-1zM5 1h2v1h-2zM9 1h1v1h-1zM11 1h1v1h-1zM3 2h2v1h-2zM11 2h3v1h-3zM2 3h1v1h-1zM14 3h1v1h-1zM1 4h1v1h-1zM14 4h1v1h-1zM0 5h1v1h-1zM15 5h1v1h-1zM0 6h1v1h-1zM15 6h1v1h-1zM0 7h1v1h-1zM15 7h1v1h-1zM0 8h1v1h-1zM15 8h1v1h-1zM0 9h1v1h-1zM15 9h1v1h-1zM0 10h1v1h-1zM14 10h1v1h-1zM1 11h2v1h-2zM14 11h1v1h-1zM3 12h1v1h-1zM11 12h3v1h-3zM4 13h1v1h-1zM11 13h1v1h-1zM5 14h2v1h-2zM8 14h3v1h-3zM7 15h1v1h-1z" fill="#13204a"/>
+        <path d="M7 1h2v1h-2zM8 2h1v1h-1zM1 10h1v1h-1z" fill="#e7b065"/>
+        <path d="M10 1h1v1h-1zM5 2h3v1h-3zM8 3h2v1h-2zM12 4h2v1h-2zM10 5h5v1h-5zM10 6h5v1h-5zM1 7h1v1h-1zM10 7h3v1h-3zM14 7h1v1h-1zM4 8h2v1h-2zM11 8h1v1h-1zM1 9h1v1h-1zM4 9h2v1h-2zM8 9h2v1h-2zM2 10h3v1h-3zM9 10h1v1h-1zM4 11h1v1h-1zM6 11h3v1h-3zM5 13h1v1h-1z" fill="#e7d1a3"/>
+        <path d="M9 2h1v1h-1zM13 7h1v1h-1zM10 8h1v1h-1zM12 8h3v1h-3zM6 9h2v1h-2zM10 9h5v1h-5zM5 10h4v1h-4zM10 10h4v1h-4zM3 11h1v1h-1zM5 11h1v1h-1zM9 11h5v1h-5zM4 12h2v1h-2zM10 12h1v1h-1zM6 13h2v1h-2zM10 13h1v1h-1z" fill="#d3bb8d"/>
+        <path d="M10 2h1v1h-1zM6 3h2v1h-2zM13 3h1v1h-1zM7 4h1v1h-1zM1 5h1v1h-1zM4 5h2v1h-2zM9 5h1v1h-1zM1 6h1v1h-1zM3 6h3v1h-3zM8 6h2v1h-2zM2 7h8v1h-8zM2 8h2v1h-2zM6 8h4v1h-4zM2 9h2v1h-2z" fill="#f5e3be"/>
+        <path d="M3 3h3v1h-3zM10 3h3v1h-3zM2 4h5v1h-5zM8 4h4v1h-4zM2 5h2v1h-2zM6 5h3v1h-3zM2 6h1v1h-1zM6 6h2v1h-2zM1 8h1v1h-1z" fill="#fbefd3"/>
+        <path d="M6 12h4v1h-4zM8 13h2v1h-2zM7 14h1v1h-1z" fill="#c6a166"/>
       </symbol>
-      <symbol id="i-copy" viewBox="0 0 24 24">
-        <rect x="8" y="8" width="12" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/>
-        <path d="M16 5.5V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+      <symbol id="i-copy" viewBox="0 0 12 12" shape-rendering="crispEdges">
+        <path d="M0 1h7v1h-7zM0 2h1v1h-1zM6 2h1v1h-1zM0 3h1v1h-1zM6 3h1v1h-1zM0 4h1v1h-1zM3 4h8v1h-8zM0 5h1v1h-1zM3 5h1v1h-1zM10 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM10 6h1v1h-1zM0 7h4v1h-4zM10 7h1v1h-1zM3 8h1v1h-1zM10 8h1v1h-1zM3 9h1v1h-1zM10 9h1v1h-1zM3 10h8v1h-8z" fill="currentColor"/>
       </symbol>
-      <symbol id="i-arrow" viewBox="0 0 24 24">
-        <path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <symbol id="i-arrow" viewBox="0 0 12 12" shape-rendering="crispEdges">
+        <path d="M6 1h1v1h-1zM6 2h2v1h-2zM6 3h3v1h-3zM6 4h4v1h-4zM0 5h11v1h-11zM0 6h11v1h-11zM6 7h4v1h-4zM6 8h3v1h-3zM6 9h2v1h-2zM6 10h1v1h-1z" fill="currentColor"/>
       </symbol>
-      <symbol id="i-play" viewBox="0 0 24 24">
-        <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/>
+      <symbol id="i-play" viewBox="0 0 12 12" shape-rendering="crispEdges">
+        <path d="M3 1h2v1h-2zM3 2h3v1h-3zM3 3h5v1h-5zM3 4h6v1h-6zM3 5h8v1h-8zM3 6h8v1h-8zM3 7h6v1h-6zM3 8h5v1h-5zM3 9h3v1h-3zM3 10h2v1h-2z" fill="currentColor"/>
       </symbol>
-      <symbol id="i-tap" viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="4" fill="currentColor"/>
-        <circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="2.2" opacity=".45"/>
+      <symbol id="i-tap" viewBox="0 0 12 12" shape-rendering="crispEdges">
+        <path d="M4 4h4v1h-4zM4 5h4v1h-4zM4 6h4v1h-4zM4 7h4v1h-4z" fill="currentColor"/><path d="M4 0h4v1h-4zM2 1h2v1h-2zM8 1h2v1h-2zM1 2h1v1h-1zM10 2h1v1h-1zM1 3h1v1h-1zM10 3h1v1h-1zM0 4h1v1h-1zM11 4h1v1h-1zM0 5h1v1h-1zM11 5h1v1h-1zM0 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM11 7h1v1h-1zM1 8h1v1h-1zM10 8h1v1h-1zM1 9h1v1h-1zM10 9h1v1h-1zM2 10h2v1h-2zM8 10h2v1h-2zM4 11h4v1h-4z" fill="currentColor" opacity=".45"/>
       </symbol>
-      <symbol id="i-drag" viewBox="0 0 24 24">
-        <path d="M12 3v18M3 12h18M12 3 9 6M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <symbol id="i-drag" viewBox="0 0 12 12" shape-rendering="crispEdges">
+        <path d="M5 0h2v1h-2zM4 1h4v1h-4zM3 2h6v1h-6zM2 3h1v1h-1zM5 3h2v1h-2zM9 3h1v1h-1zM1 4h2v1h-2zM5 4h2v1h-2zM9 4h2v1h-2zM0 5h12v1h-12zM0 6h12v1h-12zM1 7h2v1h-2zM5 7h2v1h-2zM9 7h2v1h-2zM2 8h1v1h-1zM5 8h2v1h-2zM9 8h1v1h-1zM3 9h6v1h-6zM4 10h4v1h-4zM5 11h2v1h-2z" fill="currentColor"/>
       </symbol>
-      <symbol id="i-hold" viewBox="0 0 24 24">
-        <circle cx="12" cy="13.5" r="7.5" fill="none" stroke="currentColor" stroke-width="2.2"/>
-        <path d="M12 13.5v-4M10 2.5h4M12 2.5V6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+      <symbol id="i-hold" viewBox="0 0 12 12" shape-rendering="crispEdges">
+        <path d="M4 0h4v1h-4zM5 1h2v1h-2zM3 2h6v1h-6zM2 3h1v1h-1zM9 3h1v1h-1zM1 4h1v1h-1zM5 4h2v1h-2zM10 4h1v1h-1zM1 5h1v1h-1zM5 5h2v1h-2zM10 5h1v1h-1zM1 6h1v1h-1zM5 6h2v1h-2zM10 6h1v1h-1zM1 7h1v1h-1zM10 7h1v1h-1zM1 8h1v1h-1zM10 8h1v1h-1zM2 9h1v1h-1zM9 9h1v1h-1zM3 10h6v1h-6z" fill="currentColor"/>
       </symbol>
-      <symbol id="i-type" viewBox="0 0 24 24">
-        <rect x="2.5" y="6" width="19" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/>
-        <path d="M6.5 10h1M10.5 10h1M14.5 10h1M8 14h8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+      <symbol id="i-type" viewBox="0 0 12 12" shape-rendering="crispEdges">
+        <path d="M0 2h12v1h-12zM0 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM2 4h2v1h-2zM5 4h2v1h-2zM8 4h2v1h-2zM11 4h1v1h-1zM0 5h1v1h-1zM11 5h1v1h-1zM0 6h1v1h-1zM2 6h8v1h-8zM11 6h1v1h-1zM0 7h1v1h-1zM11 7h1v1h-1zM0 8h12v1h-12z" fill="currentColor"/>
       </symbol>
-      <symbol id="i-throw" viewBox="0 0 24 24">
-        <path d="M4 19c2-8 8-12.5 15-12.5M19 6.5l-4-2.4M19 6.5l-2.2 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <symbol id="i-throw" viewBox="0 0 12 12" shape-rendering="crispEdges">
+        <path d="M9 0h1v1h-1zM9 1h2v1h-2zM4 2h8v1h-8zM3 3h2v1h-2zM9 3h2v1h-2zM2 4h2v1h-2zM9 4h1v1h-1zM2 5h1v1h-1zM1 6h2v1h-2zM1 7h1v1h-1zM1 8h1v1h-1zM0 9h1v1h-1zM0 10h1v1h-1z" fill="currentColor"/>
       </symbol>
     </defs>
   </svg>
 
   <header class="nav" id="nav">
     <a class="nav-logo" href="#top" aria-label="PopCorn のトップへ">
-      <img src="lp/img/popcorn-logo.webp" alt="PopCorn" width="1440" height="267">
+      <img src="lp/img/popcorn-logo.webp" alt="PopCorn" width="136" height="27">
     </a>
     <nav class="nav-links" aria-label="ページの中">
       <a href="#rules">きまり</a>
@@ -121,7 +112,7 @@
         <div class="hero-copy">
           <p class="badge"><span>PopCorn 1</span>実験中のアルファ版</p>
           <h1 class="hero-title">
-            <img class="hero-logo" src="lp/img/popcorn-logo.webp" alt="PopCorn" width="1440" height="267">
+            <img class="hero-logo" src="lp/img/popcorn-logo.webp" alt="PopCorn" width="136" height="27">
             <span class="hero-catch">書いた順に、<em>動く</em></span>
           </h1>
           <p class="hero-lead">PopCorn（ポップコーン）は、値を <code class="pipe-chip">&gt;&gt;</code> でつなぐ、小さなプログラミング言語</p>
@@ -426,7 +417,7 @@ popcorn program.pop</pre>
   <footer class="footer" data-win="readme.txt">
     <div class="wrap footer-inner">
       <div class="footer-about">
-        <img src="lp/img/popcorn-logo.webp" alt="PopCorn" width="1440" height="267" loading="lazy">
+        <img src="lp/img/popcorn-logo.webp" alt="PopCorn" width="136" height="27" loading="lazy">
         <p>函館高専の「いちゃ」がつくっている、実験中のプログラミング言語</p>
       </div>
       <ul class="footer-links">
@@ -449,6 +440,5 @@ popcorn program.pop</pre>
   <script src="lp/lp.js"></script>
   <script src="lp/homepage.js"></script>
   <script src="lp/field.js"></script>
-  <script type="module" src="lp/hero3d.js"></script>
 </body>
 </html>
