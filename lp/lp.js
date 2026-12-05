@@ -152,6 +152,7 @@
   function frame() {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.imageSmoothingEnabled = false;
     const now = performance.now();
     particles = particles.filter((p) => now - p.born < p.life);
     for (const p of particles) {

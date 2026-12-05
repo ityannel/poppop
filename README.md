@@ -86,9 +86,9 @@ The site has two pages:
 
 - `/` is the introduction site (`index.html` and `lp/`). Every demo on it uses
   output checked against the real interpreter. The examples and the optional
-  background music credit live in `lp/data.js`. The 3D pipe at the top is
-  `lp/hero3d.js`, built on three.js (`lp/vendor/`, MIT). It is skipped when
-  WebGL is missing or the visitor prefers reduced motion. Every visit starts
+  background music credit live in `lp/data.js`. The images in `lp/img/` are
+  small pixel-art versions, drawn large with `image-rendering: pixelated`, and
+  the page has no shadows and no 3D for now. Every visit starts
   by asking whether to play sound (only the volume is remembered). The symbol
   background of the last blue band is `lp/field.js`. The nostalgic homepage
   look on top (moving desktop, window bars, news ticker, stickers, 88x31

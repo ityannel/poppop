@@ -338,3 +338,33 @@ html.is-homepage { background: #cdeaff; }
   .sticker-new, .sticker-new::before, .sticker-new b, .badge88.blink i, .construction { animation: none !important; }
   .fl { display: none; }
 }
+
+/* ---------- 画像はドット絵（lp/img/ は小さく描いてあり、それを大きく見せる） ---------- */
+html { image-rendering: pixelated; }
+.nav-logo img { width: 112px; }
+.footer-about img { width: 136px; }
+.hero-logo { width: min(100%, 544px); }
+@media (min-width: 720px) { .nav-logo img { width: 136px; } }
+.lab { background-size: 540px auto; }
+@media (max-width: 600px) { .lab { background-size: 405px auto; } }
+
+/* ---------- 3D はなし。トップの飾りは、うしろのデスクトップにまかせる ---------- */
+.is-homepage .hero .decor { display: none; }
+
+/* ---------- 影は、いったん全部なし ---------- */
+*, *::before, *::after { box-shadow: none !important; text-shadow: none !important; }
+.hero-logo, .kernel .kernel-photo, .decor-pop .pop-photo, .kernel.popped .pop-photo,
+.pit-body.is-pop .pop-photo, .fl-pop img { filter: none; }
+.gate-shadow { display: none; }
+.crt .window::after { background: repeating-linear-gradient(0deg, rgb(0 0 0 / 12%) 0 1px, transparent 1px 3px); }
+/* 影ではない、ふちどりと光る印は残す */
+.crt .window { box-shadow: 0 0 0 5px #2c2722, 0 0 0 7px #b8aa86 !important; }
+.order-code .tok.lit { box-shadow: 0 0 0 3px var(--yellow) !important; }
+.editor-input:focus-visible { outline: 2px solid var(--yellow); outline-offset: -2px; }
+@keyframes stflash { 0%, 100% { outline: 0 solid transparent; } 40% { outline: 5px solid var(--gd, var(--yellow)); } }
+.pop-count svg { flex: none; }
+@media (max-width: 719px) {
+  .pop-count { padding: 0 8px 0 4px; }
+  .pop-count svg { width: 18px; height: 18px; }
+}
+@media (max-width: 380px) { .pop-count svg { display: none; } }
