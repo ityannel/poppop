@@ -752,7 +752,6 @@ b { font-weight: 800; }
   white-space: pre;
 }
 .rule-out.done { border-style: solid; border-color: var(--ink); background: var(--paper); animation: bump .4s ease; }
-.rule-out:empty::before { content: "▶ を押すと、ここに出ます"; color: var(--muted); font: 500 12.5px/2.2 var(--jp); }
 
 /* ---------- order ---------- */
 .order { background: var(--sky); }
@@ -2219,7 +2218,6 @@ html.gate-open { overflow: hidden; }
   animation: gate-blink .8s steps(1) infinite;
 }
 @keyframes gate-blink { 50% { opacity: 0; } }
-.gate-hint { margin: 16px 0 0; color: var(--muted); font-size: 12.5px; text-wrap: balance; }
 @media (max-width: 420px) {
   .gate-stage { gap: 14px; height: 146px; }
   .gate-speaker { width: 50px; height: 72px; }

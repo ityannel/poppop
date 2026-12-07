@@ -492,7 +492,6 @@
 
   function openGate() {
     const title = L("音が出ますが、よろしいですか？", "This site has sound. Is that OK?");
-    const hint = L("あとから 🔊 で切り替え", "Switch anytime with 🔊");
     const yesText = L("はい", "Yes");
     const noText = L("いいえ", "No");
     const gate = document.createElement("div");
@@ -519,7 +518,6 @@
           <button class="gate-btn gate-yes" type="button">${esc(yesText)}</button>
           <button class="gate-btn gate-no" type="button">${esc(noText)}</button>
         </div>
-        <p class="gate-hint">${esc(hint)}</p>
       </div>`;
 
     const blocks = $(".gate-blocks", gate);
@@ -853,19 +851,15 @@
   whenVisible($(".hero-demo"), () => { if (!heroVisible) { heroVisible = true; playHero(); } }, () => { heroVisible = false; heroRun += 1; });
   $("#heroReplay").addEventListener("click", () => { heroVisible = true; playHero(); });
 
-  /* ---------- ribbon ---------- */
-  const WORDS = [">>", "Map", "Filter", "Sort", "Fork", "Check", "Loop", "Try", "Catch", "Use", "Expect", ">?>", ">!>", "pop", "Reduce", "Group", "Update", "Zip", "@"];
-  $("#ribbon").innerHTML = [...WORDS, ...WORDS].map((w) => `<span>${esc(w)}</span>`).join("");
-
   /* ---------- 01 rules ---------- */
   const RULES = EN ? [
     { sym: ">>", title: "Pass the value right", text: "" },
     { sym: ".", title: "End with a period", text: "" },
     { sym: ":", title: "Longer work: colon and indent", text: "" },
   ] : [
-    { sym: ">>", title: "値を、右へ渡す", text: "" },
-    { sym: ".", title: "文は、ピリオドで終わる", text: "" },
-    { sym: ":", title: "長い処理は、: と字下げ", text: "" },
+    { sym: ">>", title: "値を右へ渡す", text: "" },
+    { sym: ".", title: "文はピリオドで終わる", text: "" },
+    { sym: ":", title: "長い処理は : と字下げ", text: "" },
   ];
   $("#ruleGrid").innerHTML = RULES.map((rule, i) => `
     <article class="rule-card reveal">
@@ -1037,7 +1031,7 @@
         <div class="st-out">${balls(value, 0)}</div>
       </li>`);
     if (!lab.stages.length) {
-      items.push(`<li class="pipe-link" aria-hidden="true"><span>&gt;&gt;</span></li><li class="st-empty">${L("上のブロックをタップして、ここにつなごう", "Tap a block above to connect it here")}</li>`);
+      items.push(`<li class="pipe-link" aria-hidden="true"><span>&gt;&gt;</span></li><li class="st-empty">${L("上のブロックをタップしてここにつなごう", "Tap a block above to connect it here")}</li>`);
     }
     lab.stages.forEach((id, k) => {
       const stage = STAGES.get(id);
@@ -1052,7 +1046,7 @@
         items.push(`<li class="st g-${stage.group} off" style="--i:${i}" data-index="${k}" draggable="true">
           <div class="st-head"><code>${esc(stage.code)}</code>${tools}</div>
           <span class="st-name">${esc(stage.label)}</span>
-          <span class="st-off">${L("エラーで止まったので、ここは動きません", "The error stopped the flow, so this step doesn't run")}</span>
+          <span class="st-off">${L("エラーで止まったのでここは動きません", "The error stopped the flow, so this step doesn't run")}</span>
         </li>`);
         return;
       }
@@ -1060,8 +1054,8 @@
       if (result.error) {
         failed = true;
         const hint = Array.isArray(value)
-          ? L("空っぽのリストからは、選べません", "There's nothing to pick from an empty list.")
-          : L("数になったあとは、リスト用のブロックをつなげません", "Once it's a single number, list blocks can't follow.");
+          ? L("空っぽのリストからは選べません", "There's nothing to pick from an empty list.")
+          : L("数になったあとはリスト用のブロックをつなげません", "Once it's a single number, list blocks can't follow.");
         items.push(`<li class="st g-${stage.group} err" style="--i:${i}" data-index="${k}" draggable="true">
           <div class="st-head"><code>${esc(stage.code)}</code>${tools}</div>
           <p class="st-err">${esc(localize(result.error))}</p>
@@ -1084,7 +1078,7 @@
     items.push(`<li class="pipe-link" aria-hidden="true"><span>&gt;&gt;</span></li>`);
     items.push(`<li class="st st-result" style="--i:${last}">
       <div class="st-head"><code>result.</code></div>
-      <span class="st-name">${failed ? L("エラーで止まりました", "Stopped by an error") : L("名前を付けて、できあがり", "Named. Done!")}</span>
+      <span class="st-name">${failed ? L("エラーで止まりました", "Stopped by an error") : L("名前を付けてできあがり", "Named. Done!")}</span>
       <div class="st-out">${failed ? '<span class="ball big">—</span>' : Array.isArray(value) ? balls(value, last) : '<span class="flap" id="labFlap"></span>'}</div>
     </li>`);
     track.innerHTML = items.join("");
@@ -1220,7 +1214,7 @@
   ["pointerup", "pointerleave", "pointercancel"].forEach((type) => clearBtn.addEventListener(type, () => {
     if (!holdTimer) return;
     holdStop();
-    toast(L("長押しすると、ぜんぶ外せます", "Press and hold to remove them all"), "info", 1800);
+    toast(L("長押しするとぜんぶ外せます", "Press and hold to remove them all"), "info", 1800);
   }));
   clearBtn.addEventListener("click", (event) => { if (event.detail === 0) clearAll(); });
   clearBtn.addEventListener("contextmenu", (event) => event.preventDefault());
@@ -1253,7 +1247,7 @@
     $$("#fbTiles .tile").forEach((t) => t.setAttribute("aria-pressed", String(Number(t.dataset.n) === n)));
     $$("#fbCode .ln").forEach((l) => l.classList.remove("hit", "miss"));
     const trace = $("#fbTrace");
-    trace.innerHTML = `<div class="q">${L(`n = ${n} のとき、上から調べます`, `n = ${n}: checking from the top`)}</div>`;
+    trace.innerHTML = `<div class="q">${L(`n = ${n} のとき上から調べます`, `n = ${n}: checking from the top`)}</div>`;
     const step = quick || reduced ? 0 : 260;
     for (const b of BRANCHES) {
       await wait(step);
@@ -1573,7 +1567,7 @@
       setStatus("error", L("準備できませんでした", "Couldn't load"));
       toast(L("準備できませんでした", "Couldn't load"), "err", 2600);
       finishRun();
-      line(L("読み込めませんでした（通信を確かめて、もう一度）", "Couldn't load the runtime. Check your connection and press Run again."), "out-line out-err");
+      line(L("読み込めませんでした（通信を確かめてもう一度）", "Couldn't load the runtime. Check your connection and press Run again."), "out-line out-err");
       worker?.terminate();
       worker = null;
     });
@@ -1659,7 +1653,7 @@
       running = true;
       pendingRun = editor.value;
       const lanes = [[L("Python を起こす", "Waking Python"), "#ffd23f", "1.9s", "0s"], [L("PopCorn を読む", "Reading PopCorn"), "#ff4f8b", "1.4s", ".3s"], [L("ポップの準備", "Heating the pan"), "#2ed3a0", "2.4s", ".15s"]];
-      line(`${L("ポップコーンをあたためています…（はじめの 1 回だけ、少し時間がかかります）", "Warming up the popcorn… (only the first run takes a moment)")}<span class="race" aria-hidden="true">${lanes.map(([name, color, dur, delay]) => `<span class="lane"><span>${name}</span><i style="--lc:${color};--ld:${dur};--lw:${delay}"></i></span>`).join("")}</span>`, "out-line out-meta loading-line");
+      line(`${L("ポップコーンをあたためています…（はじめの 1 回だけ少し時間がかかります）", "Warming up the popcorn… (only the first run takes a moment)")}<span class="race" aria-hidden="true">${lanes.map(([name, color, dur, delay]) => `<span class="lane"><span>${name}</span><i style="--lc:${color};--ld:${dur};--lw:${delay}"></i></span>`).join("")}</span>`, "out-line out-meta loading-line");
       toast(L("PopCorn を準備中…", "Getting PopCorn ready…"), "run", 0);
     }
   }
@@ -1687,10 +1681,10 @@
     "Errors aren't scary. I'll explain them.",
     "How many kernels have you popped?",
   ] : [
-    "PopCorn は、左から右へ読むだけ！",
-    "まちがえても、ヒントを出すよ",
-    "Map と Filter を覚えたら、もう一人前！",
-    "エラーは、こわくないよ",
+    "PopCorn は左から右へ読むだけ！",
+    "まちがえてもヒントを出すよ",
+    "Map と Filter を覚えたらもう一人前！",
+    "エラーはこわくないよ",
     "ポップコーン、いくつポップさせた？",
   ];
   let robotLine = 0;

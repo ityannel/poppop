@@ -110,12 +110,11 @@
       <div class="decor" id="decor" aria-hidden="true"></div>
       <div class="hero-inner wrap">
         <div class="hero-copy">
-          <p class="badge"><span>PopCorn 1</span>実験中のアルファ版</p>
           <h1 class="hero-title">
             <img class="hero-logo" src="lp/img/popcorn-logo.webp" alt="PopCorn" width="136" height="27">
-            <span class="hero-catch">書いた順に、<em>動く</em></span>
+            <span class="hero-catch"><span class="nw">さあ、</span><span class="nw"><em>ポップ</em>しよう。</span></span>
           </h1>
-          <p class="hero-lead">PopCorn（ポップコーン）は、値を <code class="pipe-chip">&gt;&gt;</code> でつなぐ、小さなプログラミング言語</p>
+          <p class="hero-lead">PopCorn は、値や関数を <code class="pipe-chip">&gt;&gt;</code> で繋げて結果に導く、究極のフロー型言語です！</p>
           <div class="hero-cta">
             <a class="btn btn-big btn-blue" href="playground/">ブラウザで試す<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
             <a class="btn btn-big btn-paper" href="#lab">さわって遊ぶ</a>
@@ -142,19 +141,14 @@
       </div>
       <div class="hero-hint wrap">
         <div class="tray" id="kernels" role="group" aria-label="ポップコーンの粒"></div>
-        <p>粒をタップ</p>
       </div>
     </section>
-
-    <div class="ribbon" aria-hidden="true">
-      <div class="ribbon-track" id="ribbon"></div>
-    </div>
 
     <section class="section rules" id="rules" data-win="01_rules.pop">
       <div class="wrap">
         <header class="section-head reveal">
           <p class="eyebrow"><span>01</span>きまり<span class="hows"><span class="sr-only">さわり方：</span><span class="how how-tap"><svg aria-hidden="true"><use href="#i-tap"/></svg>タップ</span></span></p>
-          <h2>覚えることは、<br class="sp">3つだけ</h2>
+          <h2>覚えることは<br class="sp">3つだけ</h2>
         </header>
         <div class="rule-grid" id="ruleGrid"></div>
       </div>
@@ -164,15 +158,15 @@
       <div class="wrap">
         <header class="section-head reveal">
           <p class="eyebrow"><span>02</span>読みやすさ<span class="hows"><span class="sr-only">さわり方：</span><span class="how how-tap"><svg aria-hidden="true"><use href="#i-tap"/></svg>タップ</span></span></p>
-          <h2>読む順が、<br class="sp">そのまま動く順</h2>
+          <h2>読む順が<br class="sp">そのまま動く順</h2>
         </header>
         <div class="order-grid reveal">
           <article class="order-card order-nested">
-            <h3>入れ子の書き方<small>（Python の例）</small></h3>
+            <h3>入れ子の書き方</h3>
             <div class="order-code" id="orderNested"></div>
           </article>
           <article class="order-card order-pop">
-            <h3>PopCorn<small>（書いた順に）</small></h3>
+            <h3>PopCorn</h3>
             <div class="order-code" id="orderPop"></div>
           </article>
         </div>
@@ -215,7 +209,7 @@
       <div class="wrap">
         <header class="section-head reveal">
           <p class="eyebrow"><span>04</span>条件分岐<span class="hows"><span class="sr-only">さわり方：</span><span class="how how-tap"><svg aria-hidden="true"><use href="#i-tap"/></svg>タップ</span></span></p>
-          <h2>条件は、<br class="sp">上から順に</h2>
+          <h2>条件は<br class="sp">上から順に</h2>
         </header>
         <div class="check-grid reveal">
           <div class="check-left">
@@ -237,7 +231,7 @@
       <div class="wrap">
         <header class="section-head reveal">
           <p class="eyebrow"><span>05</span>道具<span class="hows"><span class="sr-only">さわり方：</span><span class="how how-tap"><svg aria-hidden="true"><use href="#i-tap"/></svg>タップ</span><span class="how how-type"><svg aria-hidden="true"><use href="#i-type"/></svg>入力</span></span></p>
-          <h2>ちょっと便利な記号と、<br class="sp">やさしいエラー</h2>
+          <h2>ちょっと便利な記号と<br class="sp">やさしいエラー</h2>
         </header>
         <div class="tool-box reveal" data-nopop>
           <div class="tool-tabs" role="tablist" aria-label="道具" id="toolTabs">
@@ -249,9 +243,6 @@
           </div>
 
           <div class="tool-panel" role="tabpanel" id="panel-peek" aria-labelledby="tab-peek">
-            <div class="tool-text">
-              <h3>流れの途中を、のぞく</h3>
-            </div>
             <div class="tool-demo">
               <div class="code code-dark peek-code" id="peekCode"></div>
               <pre class="console" id="peekOut" aria-live="polite"></pre>
@@ -259,9 +250,6 @@
           </div>
 
           <div class="tool-panel" role="tabpanel" id="panel-fallback" aria-labelledby="tab-fallback" hidden>
-            <div class="tool-text">
-              <h3>失敗したら、差し替える</h3>
-            </div>
             <div class="tool-demo">
               <label class="fb-input">
                 <span><code>text</code> に入れる文字</span>
@@ -274,9 +262,6 @@
           </div>
 
           <div class="tool-panel" role="tabpanel" id="panel-fork" aria-labelledby="tab-fork" hidden>
-            <div class="tool-text">
-              <h3>ひとつの値から、いくつも計算する</h3>
-            </div>
             <div class="tool-demo">
               <div class="fork-inputs" id="forkInputs"></div>
               <pre class="code code-dark" id="forkCode"></pre>
@@ -286,7 +271,6 @@
 
           <div class="tool-panel" role="tabpanel" id="panel-test" aria-labelledby="tab-test" hidden>
             <div class="tool-text">
-              <h3>テストも、PopCorn で書ける</h3>
               <label class="switch">
                 <input type="checkbox" id="testBug">
                 <span class="switch-ui" aria-hidden="true"></span>
@@ -301,7 +285,6 @@
 
           <div class="tool-panel" role="tabpanel" id="panel-error" aria-labelledby="tab-error" hidden>
             <div class="tool-text">
-              <h3>まちがえても、日本語で</h3>
               <div class="chip-row" id="errorChips"></div>
             </div>
             <div class="tool-demo">
@@ -317,7 +300,7 @@
       <div class="wrap">
         <header class="section-head reveal">
           <p class="eyebrow"><span>06</span>試す<span class="hows"><span class="sr-only">さわり方：</span><span class="how how-type"><svg aria-hidden="true"><use href="#i-type"/></svg>入力</span></span></p>
-          <h2>本物の PopCorn を、<br class="sp">ここで</h2>
+          <h2>本物の PopCorn を<br class="sp">ここで</h2>
         </header>
         <div class="ide reveal" data-nopop>
           <div class="ide-examples" id="tryExamples" role="group" aria-label="例"></div>
@@ -348,7 +331,7 @@
       <div class="wrap">
         <header class="section-head reveal">
           <p class="eyebrow"><span>07</span>学ぶ<span class="hows"><span class="sr-only">さわり方：</span><span class="how how-tap"><svg aria-hidden="true"><use href="#i-tap"/></svg>タップ</span></span></p>
-          <h2>ロボット君と、<br class="sp">いっしょに</h2>
+          <h2>ロボット君と<br class="sp">いっしょに</h2>
         </header>
         <div class="learn-grid reveal">
           <div class="robot-stage">
@@ -376,7 +359,7 @@
       <div class="wrap">
         <header class="section-head reveal">
           <p class="eyebrow"><span>08</span>はじめる</p>
-          <h2>書く場所を、<br class="sp">えらべる</h2>
+          <h2>書く場所を<br class="sp">えらべる</h2>
         </header>
         <div class="start-grid">
           <article class="start-card c-blue reveal">
@@ -418,7 +401,7 @@ popcorn program.pop</pre>
     <div class="wrap footer-inner">
       <div class="footer-about">
         <img src="lp/img/popcorn-logo.webp" alt="PopCorn" width="136" height="27" loading="lazy">
-        <p>函館高専の「いちゃ」がつくっている、実験中のプログラミング言語</p>
+        <p>函館高専の「いちゃ」がつくっている実験中のプログラミング言語</p>
       </div>
       <ul class="footer-links">
         <li><a href="playground/">Playground</a></li>
