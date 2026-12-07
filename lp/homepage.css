@@ -1263,3 +1263,7 @@ html[lang="en"] .is-homepage .hero-catch em, html[lang="en"].is-homepage .hero-c
 .fb-legend { justify-content: center; }
 .fb-legend .btn { margin-left: 0; }
 .fb-legend { margin-top: 24px; font-size: inherit; }
+
+/* ---------- 字体のきまり（12/07）：見出しはチェックポイント．（英語版は Array）、本文・ボタン・コードは DotGothic16、番号・ファイル名・英字の札は Silkscreen ---------- */
+html[lang="ja"] .order-card h3 { font-family: "CP Period", "DotGothic16", var(--jp); font-weight: 400; font-synthesis: none; font-size: 15px; letter-spacing: 0; }
+.window-name, .lang-link { font-family: "Silkscreen", "DotGothic16", monospace; font-weight: 700; letter-spacing: .02em; }
