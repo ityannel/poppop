@@ -1486,8 +1486,8 @@ html[lang="ja"] .order-card h3 { font-family: "CP Period", "DotGothic16", var(--
 /* 最初の窓と、ぼかしの背景：ぼかしをやめて、ドットの網掛けに */
 .gate, .gate-card:has(+ *), .gate-backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; }
 .gate {
-  background-color: rgb(19 32 74 / 55%);
-  background-image: conic-gradient(rgb(19 32 74 / 55%) 25%, transparent 0 50%, rgb(19 32 74 / 55%) 0 75%, transparent 0);
+  background-color: #26356f;
+  background-image: conic-gradient(#1b2858 25%, transparent 0 50%, #1b2858 0 75%, transparent 0);
   background-size: 4px 4px;
   image-rendering: pixelated;
 }
