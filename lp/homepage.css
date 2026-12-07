@@ -1542,3 +1542,6 @@ html[lang="ja"] .order-card h3 { font-family: "CP Period", "DotGothic16", var(--
 .badge88 b, .badge88 i { flex: 0 0 auto; padding: 0 5px; }
 .badge88 b { flex-grow: 1; }
 .badge88 i { min-width: 24px; }
+
+/* 08：左の絵の枠と、右の文の枠の縦幅をそろえる */
+@media (min-width: 720px) { .xin-grid { align-items: stretch; } .xin-stage { align-content: end; padding-bottom: 16px; } }
