@@ -1318,8 +1318,8 @@ html[lang="ja"] .order-card h3 { font-family: "CP Period", "DotGothic16", var(--
 .hero-logo-box { position: relative; display: block; width: min(100%, 816px); margin: 0 auto; }
 .is-homepage .hero-logo { display: block; width: 100%; animation: none; }
 .is-homepage .hero-catch { margin-top: 22px; }
-html[lang="ja"] .is-homepage .hero-catch { font-size: round(down, clamp(45px, 9.2vw, 90px), 15px); }
-html[lang="en"] .is-homepage .hero-catch { font-size: clamp(44px, 9vw, 96px); }
+html[lang="ja"] .hero-catch { font-size: round(down, clamp(45px, 9.2vw, 90px), 15px); }
+html[lang="en"] .hero-catch { font-size: clamp(44px, 9vw, 96px); }
 .is-homepage .hero-lead { margin: 20px auto 0; }
 .is-homepage .hero-cta { justify-content: center; }
 .is-homepage .hero-hint { margin-top: 28px; }
@@ -1400,3 +1400,17 @@ html[lang="en"] .is-homepage .hero-catch { font-size: clamp(44px, 9vw, 96px); }
 @media (prefers-reduced-motion: reduce) {
   .hero-line.zap .t-pipe, .hero-line.shown .val, .hero-demo .crt.boom, .hero-demo .crt.boom .hero-line:last-child .val, .hero-demo .crt.boom .hero-readout > b { animation: none; }
 }
+
+/* 大きい画面では、ロゴとキャッチを画面に合わせてもっと大きく */
+@media (min-width: 900px) {
+  .hero-logo-box { width: min(100%, 1360px, calc((100svh - var(--nav-h) - 400px) * 5)); }
+  html[lang="ja"] .hero-catch { font-size: round(down, clamp(60px, 6.6vw, 165px), 15px); }
+  html[lang="en"] .hero-catch { font-size: clamp(60px, 7vw, 170px); }
+  .is-homepage .hero-lead { max-width: none; font-size: clamp(18px, 1.35vw, 28px); }
+  .is-homepage .hero-inner { max-width: 1480px; }
+  .is-homepage .hero-cta .btn.btn-big { padding: .8em 1.6em; font-size: clamp(18px, 1.3vw, 26px); }
+  .is-homepage .hero-hint .kernel { width: clamp(44px, 3vw, 64px); height: auto; aspect-ratio: 44 / 52; }
+}
+
+/* 説明の中の >> は、枠の上下まんなかに */
+.hero-lead .pipe-chip { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; height: 1.6em; padding: 0 .4em .32em; line-height: 1; vertical-align: .05em; }
