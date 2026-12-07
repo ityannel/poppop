@@ -196,7 +196,6 @@
       <a href="#rules">Rules</a>
       <a href="#zukan">Dex</a>
       <a href="#try">Try</a>
-      <a href="#learn">Learn</a>
     </nav>
     <div class="nav-tools">
       <span class="pop-count" title="Pops"><svg aria-hidden="true"><use href="#i-pop"/></svg><b id="popCount">0</b><span class="sr-only"> pops</span></span>
@@ -204,7 +203,7 @@
         <svg class="px-ico sound-on" aria-hidden="true"><use href="#i-sound-on"/></svg><svg class="px-ico sound-off" aria-hidden="true"><use href="#i-sound-off"/></svg><span class="sr-only">Pop sound</span>
       </button>
       <a class="lang-link" href="../" hreflang="ja" lang="ja" title="日本語">JA</a>
-      <a class="btn btn-small btn-blue" href="../playground/">Playground</a>
+      <a class="btn btn-small btn-blue" href="../playground/"><span class="pg">Playground</span></a>
     </div>
   </header>
 
@@ -220,7 +219,6 @@
           <p class="hero-lead">PopCorn chains values and functions with <code class="pipe-chip">&gt;&gt;</code> and leads you to the result: the ultimate flow language!</p>
           <div class="hero-cta">
             <a class="btn btn-big btn-blue" href="../playground/">Try it in your browser<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-            <a class="btn btn-big btn-paper" href="#zukan">Play with it</a>
           </div>
         </div>
         <figure class="hero-demo" aria-label="A pipeline example">
@@ -409,7 +407,7 @@
             <div class="ide-actions">
               <button class="btn btn-yellow" id="tryRun" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg>Run<kbd>Ctrl + Enter</kbd></button>
               <button class="btn btn-ghost-dark" id="tryStop" type="button" hidden>Stop</button>
-              <a class="btn btn-ghost-dark" id="tryOpen" href="../playground/">Open in Playground<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+              <a class="btn btn-ghost-dark" id="tryOpen" href="../playground/">Open in <span class="pg">Playground</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
             </div>
             <div class="ide-console" id="tryConsole" aria-live="polite">
               <p class="console-hint">Press Run</p>
@@ -419,43 +417,16 @@
       </div>
     </section>
 
-    <section class="section learn" id="learn" data-win="07_learn.pop">
+    <section class="section start" id="start" data-win="07_start.pop">
       <div class="wrap">
         <header class="section-head reveal">
-          <p class="eyebrow"><span>07</span>Learn<span class="hows"><span class="sr-only">How to play: </span><span class="how how-tap"><svg aria-hidden="true"><use href="#i-tap"/></svg>Tap</span></span></p>
-          <h2>Learn with<br class="sp"> Robot</h2>
-        </header>
-        <div class="learn-grid reveal">
-          <div class="robot-stage">
-            <button class="robot" id="robot" type="button" aria-label="Robot">
-              <span class="robot-antenna"></span>
-              <span class="robot-face">
-                <span class="robot-eye"><i></i></span>
-                <span class="robot-eye"><i></i></span>
-                <span class="robot-mouth"></span>
-              </span>
-              <span class="robot-cheek l"></span><span class="robot-cheek r"></span>
-            </button>
-            <div class="robot-bubble" id="robotBubble" aria-live="polite">Hi! Tap a lesson</div>
-          </div>
-          <div class="lesson-path">
-            <ol class="lessons" id="lessons"></ol>
-            <a class="btn btn-big btn-blue" href="../playground/">Go meet Robot<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section start" id="start" data-win="08_start.pop">
-      <div class="wrap">
-        <header class="section-head reveal">
-          <p class="eyebrow"><span>08</span>Start</p>
+          <p class="eyebrow"><span>07</span>Start</p>
           <h2>Pick where<br class="sp"> to write</h2>
         </header>
         <div class="start-grid">
           <article class="start-card c-blue reveal">
             <p class="start-tag">Easiest</p>
-            <h3>Playground</h3>
+            <h3 class="pg">Playground</h3>
             <a class="btn btn-paper" href="../playground/">Open<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
           </article>
           <article class="start-card c-yellow reveal">
@@ -482,27 +453,45 @@ popcorn program.pop</pre>
       <div class="wrap">
         <p class="finale-kicker">Ready?</p>
         <h2>Now,<br class="sp"> let's pop</h2>
-        <a class="btn btn-huge btn-yellow" href="../playground/" id="finaleBtn">Open the Playground<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        <p class="finale-hint" id="finaleHint" hidden><span class="hows"><span class="sr-only">How to play: </span><span class="how how-throw"><svg aria-hidden="true"><use href="#i-throw"/></svg>Grab and throw</span></span>Tap anywhere</p>
+        <a class="btn btn-huge btn-yellow" href="../playground/" id="finaleBtn">Open the <span class="pg">Playground</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </div>
     </section>
   </main>
 
   <footer class="footer" data-win="info.pop">
-    <div class="file-menu" aria-hidden="true"><span>File</span><span>Edit</span><span>View</span><span>Help</span></div>
+    <nav class="file-menu" id="fileMenu" aria-label="info.pop menu">
+      <div class="fm"><button class="fm-btn" type="button" aria-expanded="false" aria-controls="fmFile">File</button>
+        <ul class="fm-list" id="fmFile" hidden>
+          <li><a href="../playground/">Open <span class="pg">Playground</span></a></li>
+          <li><a href="https://github.com/ityannel/poppop" rel="noopener">Open GitHub</a></li>
+        </ul></div>
+      <div class="fm"><button class="fm-btn" type="button" aria-expanded="false" aria-controls="fmEdit">Edit</button>
+        <ul class="fm-list" id="fmEdit" hidden>
+          <li><button type="button" data-fm="copy-install">Copy the commands</button></li>
+          <li><button type="button" data-fm="copy-url">Copy the URL</button></li>
+        </ul></div>
+      <div class="fm"><button class="fm-btn" type="button" aria-expanded="false" aria-controls="fmView">View</button>
+        <ul class="fm-list" id="fmView" hidden>
+          <li><button type="button" data-fm="top">Back to top</button></li>
+          <li><button type="button" data-fm="sound">Sound on/off</button></li>
+        </ul></div>
+      <div class="fm"><button class="fm-btn" type="button" aria-expanded="false" aria-controls="fmHelp">Help</button>
+        <ul class="fm-list" id="fmHelp" hidden>
+          <li><a href="https://github.com/ityannel/poppop/blob/main/popcorn_specification.md" rel="noopener">Language spec (Japanese)</a></li>
+          <li><a href="#zukan">Function Dex</a></li>
+        </ul></div>
+    </nav>
     <div class="file-body">
-      <div class="file-gutter" aria-hidden="true"></div>
       <div class="footer-inner">
         <div class="footer-about">
           <img src="../lp/img/popcorn-logo.webp" alt="PopCorn" width="136" height="27" loading="lazy">
         </div>
         <ul class="footer-links">
-          <li><a class="ft-text" href="../playground/">Playground</a></li>
+          <li><a class="ft-text" href="../playground/"><span class="pg">Playground</span></a></li>
           <li><a class="ft-icon" href="https://github.com/ityannel/poppop" rel="noopener" title="GitHub"><svg class="px-ico" aria-hidden="true"><use href="#i-github"/></svg><span class="sr-only">GitHub</span></a></li>
           <li><a class="ft-icon" href="https://x.com/1itya" rel="noopener" title="X"><svg class="px-ico" aria-hidden="true"><use href="#i-x"/></svg><span class="sr-only">X</span></a></li>
           <li><a class="ft-icon" href="https://github.com/ityannel/poppop/blob/main/popcorn_specification.md" rel="noopener" title="Language spec (Japanese)"><svg class="px-ico" aria-hidden="true"><use href="#i-book"/></svg><span class="sr-only">Language spec (Japanese)</span></a></li>
           <li><a class="ft-icon" href="https://itya.site/" title="itya.site"><svg class="px-ico" aria-hidden="true"><use href="#i-home"/></svg><span class="sr-only">itya.site</span></a></li>
-          <li><a class="ft-text" href="../" hreflang="ja" lang="ja">日本語</a></li>
         </ul>
       </div>
     </div>

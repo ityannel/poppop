@@ -566,7 +566,7 @@ html[lang="en"] .finale h2 { font-size: clamp(48px, 12vw, 96px); }
   .is-homepage .hero-cta .btn-blue, .is-homepage .nav .btn-blue, .is-homepage #finaleBtn { animation: none; }
 }
 
-/* ---------- 足もと：info.pop というファイルを開いた見た目。メニュー、行番号、下の帯。中は中央揃え ---------- */
+/* ---------- 足もと：info.pop というファイルを開いた見た目。押せるメニューと下の帯。中は中央揃え ---------- */
 .is-homepage .footer.win { position: relative; padding: 42px 0 0 !important; overflow: hidden; }
 .file-menu {
   display: flex;
@@ -577,19 +577,50 @@ html[lang="en"] .finale h2 { font-size: clamp(48px, 12vw, 96px); }
   font: 700 11px/1.6 "Silkscreen", "DotGothic16", monospace;
   color: var(--ink);
 }
-.file-menu span { padding: 1px 8px; }
-.file-menu span::first-letter { text-decoration: underline; text-underline-offset: 2px; }
-.file-body { display: grid; grid-template-columns: 46px minmax(0, 1fr); }
-.file-gutter {
-  overflow: hidden;
-  padding: 0 10px 0 0;
-  border-right: 2px solid rgb(19 32 74 / 14%);
-  background: rgb(19 32 74 / 4%);
-  color: #a3abc8;
-  font: 400 12px/24px "DotGothic16", monospace;
-  text-align: right;
-  white-space: pre;
+.file-menu { position: relative; z-index: 3; }
+.fm { position: relative; }
+.fm-btn {
+  padding: 1px 8px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
 }
+.fm-btn::first-letter { text-decoration: underline; text-underline-offset: 2px; }
+.fm-btn:hover, .fm-btn[aria-expanded="true"] { background: var(--ink); color: #fff; }
+.fm-list {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 0;
+  z-index: 4;
+  min-width: 180px;
+  margin: 0;
+  padding: 4px;
+  border: 2px solid var(--ink);
+  background: #fff;
+  list-style: none;
+  animation: fm-open .12s steps(2, end);
+}
+.fm-list[hidden] { display: none; }
+.fm:last-child .fm-list { left: auto; right: 0; }
+.fm-list a, .fm-list button {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  font: 400 14px/1.3 "DotGothic16", var(--jp);
+  text-align: left;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.fm-list a:hover, .fm-list button:hover, .fm-list a:focus-visible, .fm-list button:focus-visible { background: var(--ink); color: #fff; }
+@keyframes fm-open { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
 .is-homepage .footer-inner {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -640,8 +671,6 @@ html[lang="en"] .finale h2 { font-size: clamp(48px, 12vw, 96px); }
 }
 @media (max-width: 719px) {
   .is-homepage .footer.win { padding-top: 36px !important; }
-  .file-body { grid-template-columns: 34px minmax(0, 1fr); }
-  .file-gutter { padding-right: 6px; font-size: 10px; }
   .is-homepage .footer-inner { padding: 28px 14px 32px; gap: 18px; }
   .is-homepage .footer-about { padding: 12px 0; }
   .is-homepage .footer-bgm { width: calc(100% - 20px); }
@@ -996,3 +1025,45 @@ html[lang="ja"] .finale h2 { font-size: 45px; font-size: round(down, clamp(45px,
 @media (prefers-reduced-motion: reduce) {
   .dex-screen.blink, .dex-arrow { animation: none; }
 }
+
+/* ---------- Playground の文字は、どこでも 08 の札と同じドットの英字 ---------- */
+.pg { font-family: "Silkscreen", "DotGothic16", monospace; font-weight: 700; letter-spacing: .02em; }
+.btn .pg, .footer-links .pg, .fm-list .pg { font-size: .92em; }
+
+/* ---------- 大きめの短い文は、見出しと同じチェックポイント．（ピリオド）。15px きざみ ---------- */
+html[lang="ja"] .start-card h3:not(.pg), html[lang="ja"] .rule-card h3 {
+  font-family: "CP Period", "DotGothic16", var(--jp);
+  font-weight: 400;
+  font-synthesis: none;
+  letter-spacing: 0;
+  font-size: 30px;
+  line-height: 1.2;
+  word-break: auto-phrase;
+}
+
+/* ---------- 左上のロゴ：カーソルなしで大きく ---------- */
+.nav-logo::after { display: none; }
+.nav-logo img { width: 160px; }
+@media (min-width: 720px) { .nav-logo img { width: 204px; } }
+@media (max-width: 380px) { .nav-logo img { width: 136px; } }
+
+/* ---------- ポップした数は、跳ねずに数字だけ変わる ---------- */
+.pop-count.bump { animation: none; }
+
+/* ---------- 権利表記：スマホでは 1 つずつ改行して中央に ---------- */
+.is-homepage .footer-bgm .nw { display: inline-block; }
+@media (max-width: 719px) {
+  .is-homepage .footer-bgm .credit-sep { display: none; }
+  .is-homepage .footer-bgm .credit-part { display: block; }
+  .is-homepage .footer-bgm .credit-part + .credit-part { margin-top: 6px; }
+}
+
+/* ---------- 88×31 のバッジ：長い字は 2 行に ---------- */
+.badge88 i { white-space: pre; text-align: center; line-height: 1.1; }
+
+/* ---------- 英語版のトップ「pop.」：ドットのふちも中も、同じ虹のグラデーション ---------- */
+html[lang="en"] .is-homepage .hero-catch em, html[lang="en"].is-homepage .hero-catch em { -webkit-text-stroke: 1.5px transparent; }
+@media (min-width: 1100px) { .nav-logo img { width: 272px; } }
+
+/* ---------- 「さあ、」の「、」は半角ぶんで数えて、行をまんなかに ---------- */
+.half { letter-spacing: -.5em; }
