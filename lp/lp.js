@@ -492,7 +492,6 @@
 
   function openGate() {
     const title = L("音が出ますが、よろしいですか？", "This site has sound. Is that OK?");
-    const hint = L("あとから 🔊 で切り替え", "Switch anytime with 🔊");
     const yesText = L("はい", "Yes");
     const noText = L("いいえ", "No");
     const gate = document.createElement("div");
@@ -519,7 +518,6 @@
           <button class="gate-btn gate-yes" type="button">${esc(yesText)}</button>
           <button class="gate-btn gate-no" type="button">${esc(noText)}</button>
         </div>
-        <p class="gate-hint">${esc(hint)}</p>
       </div>`;
 
     const blocks = $(".gate-blocks", gate);
