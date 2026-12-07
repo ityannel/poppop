@@ -112,8 +112,8 @@ TEXT = [
     ('aria-label="芯芯"', 'aria-label="Xinxin"'),
     ('<p class="xin-name">芯芯<span class="px">xinxin</span></p>', '<p class="xin-name">Xinxin<span class="px">xinxin</span></p>'),
     ("<p>中国大陸からやってきた芯芯は、実は生まれたときはただのトウモロコシでした。</p>", "<p>Xinxin came from mainland China. Truth be told, Xinxin was just a plain ear of corn when born.</p>"),
-    ("<p>しかし、ある時、ポップコーンという何とも邪悪な食べ物を知って、自暴自棄に陥ります。芯芯の体は、その時のショックで、一気に爆発してしまったのです。その時のショックは今でも忘れることはできず、この表情以外の表情を忘れてしまった。</p>", "<p>Then one day, Xinxin learned about a most wicked food called popcorn and fell into despair. From the shock, Xinxin's body burst apart all at once. Xinxin has never forgotten that shock, and has forgotten every expression but this one.</p>"),
-    ("<p>芯芯は、失った手足を見て、絶望に陥りました。しかし、遠心力というものを知ります。何とか一つ目の手を入れたことで状況は好転。次々と手足の材料を拾い集め今の芯芯の体ができたのです。</p>", "<p>Seeing the lost hands and feet, Xinxin despaired. But then Xinxin learned about centrifugal force. Getting the first hand back turned things around, and by collecting more kernels for hands and feet one after another, Xinxin's body today was made.</p>"),
+    ("<p>しかし、ある時、ポップコーンという何とも邪悪な食べ物を知って、自暴自棄に陥ります。そのショックで、芯芯の体は一気に爆発してしまったのです。今でもあの時のことは忘れられず、この表情以外の表情を忘れてしまいました。</p>", "<p>Then one day, Xinxin learned about a most wicked food called popcorn and fell into despair. From that shock, Xinxin's body burst apart all at once. Even now Xinxin cannot forget that moment, and has forgotten every expression but this one.</p>"),
+    ("<p>芯芯は、失った手足を見て、絶望に陥りました。しかし、遠心力というものを知ります。何とか一つ目の手を入れたことで状況は好転しました。次々と手足の材料を拾い集めて今の芯芯の体ができたのです。</p>", "<p>Seeing the lost hands and feet, Xinxin despaired. But then Xinxin learned about centrifugal force. Getting the first hand back turned things around, and by collecting more kernels for hands and feet one after another, Xinxin's body today was made.</p>"),
     ("<p>いろいろあって、今回PopCornのキャラクターになりました。</p>", "<p>One thing led to another, and now Xinxin is the character of PopCorn.</p>"),
     # 07 start
     ("<span>07</span>はじめる", "<span>07</span>Start"),
