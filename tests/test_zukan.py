@@ -69,8 +69,7 @@ def test_every_entry_has_a_flow_from_input_to_output():
 
 def test_the_playground_button_is_gone_and_the_count_sits_under_the_pages():
     html = (ROOT / "index.html").read_text(encoding="utf-8")
-    pager = html.index('class="dex-pager"')
-    assert html.index('id="dexFound"') > pager
+    assert 'id="dexFound"' not in html
     script = (ROOT / "lp" / "lp.js").read_text(encoding="utf-8")
     dex = script[script.index("03 標準関数図鑑"):script.index("04 fizzbuzz")]
     assert "playgroundUrl" not in dex and "Playground" not in dex

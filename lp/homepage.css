@@ -1105,8 +1105,6 @@ html[lang="ja"] .finale h2 { font-size: 45px; font-size: round(down, clamp(45px,
   90% { opacity: 1; top: calc(100% - 8px); }
   100% { opacity: 0; top: calc(100% - 8px); }
 }
-.dex-found { margin: 10px 0 0; color: var(--ink-2); font: 700 12px/1 var(--jp); text-align: center; }
-.dex-found b { padding: 1px 4px; background: var(--yellow); color: var(--ink); font: 700 14px/1 var(--mono); }
 
 .dex-side { min-width: 0; padding: 14px; border: 3px solid var(--ink); background: var(--cream); }
 .dex-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
@@ -1153,6 +1151,32 @@ html[lang="ja"] .finale h2 { font-size: 45px; font-size: round(down, clamp(45px,
 .dex-tile-name { overflow: hidden; font: 700 13px/1.2 var(--mono); text-overflow: ellipsis; white-space: nowrap; }
 .dex-tile:not(.seen) .dex-tile-name { color: var(--ink-2); }
 .dex-pager { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 14px; }
+@media (min-width: 900px) {
+  .dex-side { display: flex; flex-direction: column; }
+  .dex-tabs { margin-bottom: 22px; }
+  .dex-pager { margin-top: auto; padding-top: 16px; }
+}
+.dex-steps { display: flex; justify-content: space-between; gap: 10px; margin-top: 14px; }
+@media (min-width: 900px) { .dex-steps { display: none; } }
+.dex-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 48%;
+  height: 40px;
+  padding: 0 12px;
+  border: 2px solid #fff;
+  background: var(--night-2);
+  color: #fff;
+  font: 700 14px/1 var(--mono);
+  cursor: pointer;
+}
+.dex-step span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dex-step svg { flex: none; width: 12px; height: 12px; color: var(--yellow); }
+.dex-step:not(.is-next) svg { transform: scaleX(-1); }
+.dex-step:active { background: var(--yellow); color: var(--ink); }
+.dex-step:active svg { color: var(--ink); }
 .dex-page {
   display: grid;
   place-items: center;
