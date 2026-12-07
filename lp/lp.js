@@ -1644,7 +1644,6 @@
   }
   function syncEditor() {
     hl.innerHTML = `${highlight(editor.value)}\n`;
-    $("#tryOpen").href = playgroundUrl(editor.value);
   }
   editor.addEventListener("input", () => { syncEditor(); currentExample = "custom"; });
   editor.addEventListener("scroll", () => {
@@ -1834,7 +1833,6 @@
     toast(L("止めました", "Stopped"), "info", 1600);
     setStatus("idle", L("止めました", "Stopped"));
   });
-  $("#tryOpen").addEventListener("click", () => track("pc_lp_open", "try"));
 
   /* ---------- 足もと（info.pop）のメニュー：File・Edit・View・Help ---------- */
   const fileMenu = $("#fileMenu");

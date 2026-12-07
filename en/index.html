@@ -399,15 +399,12 @@
               <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
               <span class="window-name" id="tryName">main.pop</span>
               <span class="ide-status" id="tryStatus" data-state="idle">Not loaded yet</span>
+              <button class="btn btn-yellow ide-run" id="tryRun" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg>Run<kbd>Ctrl + Enter</kbd></button>
+              <button class="btn btn-ghost-dark ide-run" id="tryStop" type="button" hidden>Stop</button>
             </div>
             <div class="editor">
               <pre class="editor-hl code" aria-hidden="true"><code id="tryHighlight"></code></pre>
               <textarea id="tryEditor" class="editor-input" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="PopCorn code"></textarea>
-            </div>
-            <div class="ide-actions">
-              <button class="btn btn-yellow" id="tryRun" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg>Run<kbd>Ctrl + Enter</kbd></button>
-              <button class="btn btn-ghost-dark" id="tryStop" type="button" hidden>Stop</button>
-              <a class="btn btn-ghost-dark" id="tryOpen" href="../playground/">Open in <span class="pg">Playground</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
             </div>
             <div class="ide-console" id="tryConsole" aria-live="polite">
               <p class="console-hint">Press Run</p>

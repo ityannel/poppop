@@ -1067,3 +1067,16 @@ html[lang="en"] .is-homepage .hero-catch em, html[lang="en"].is-homepage .hero-c
 
 /* ---------- 「さあ、」の「、」は半角ぶんで数えて、行をまんなかに ---------- */
 .half { letter-spacing: -.5em; }
+
+/* ---------- 06 試す：実行ボタンは窓のバーの右上。Playground で開くボタンはなし ---------- */
+.ide-bar { flex-wrap: nowrap; min-width: 0; }
+.ide-bar .window-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ide-status { flex: none; }
+.ide-bar .ide-run { flex: none; min-height: 36px; padding: 6px 14px; font-size: 14px; border-color: var(--ink); }
+.ide-bar .ide-run[hidden] { display: none; }
+.ide-bar .ide-run kbd { margin-left: 6px; }
+@media (max-width: 719px) {
+  .ide-bar { gap: 8px; padding: 8px 10px; }
+  .ide-bar .ide-run kbd { display: none; }
+  .ide-bar .window-dots { display: none; }
+}

@@ -81,7 +81,6 @@ TEXT = [
     ('<h2>読む順が<br class="sp">そのまま動く順</h2>', '<h2>Read order<br class="sp"> is run order</h2>'),
     ("<h3>入れ子の書き方</h3>", "<h3>Nested calls</h3>"),
     ("</svg>もう一度動かす</button>", "</svg>Play again</button>"),
-    ('<span class="pg">Playground</span> で開く<', 'Open in <span class="pg">Playground</span><'),
     # 03 zukan
     ("<span>03</span>図鑑", "<span>03</span>Dex"),
     ("<h2>標準関数図鑑</h2>", "<h2>Function Dex</h2>"),
