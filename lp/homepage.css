@@ -1288,3 +1288,14 @@ html[lang="ja"] .order-card h3 { font-family: "CP Period", "DotGothic16", var(--
 .nav { transition: transform .3s steps(4, end), opacity .3s steps(4, end); }
 .nav.nav-away:not(:focus-within) { transform: translateY(-100%); opacity: 0; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .nav { transition: none; } }
+
+/* ---------- 図鑑：切りかえはちかちかさせず、なめらかに ---------- */
+.dex-screen { overflow: hidden; }
+.dex-screen.swap > * { animation: dex-swap .28s ease-out both; }
+@keyframes dex-swap { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.dex-flow.go .dex-val { animation: dex-val-smooth .35s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--s) * .8s - .1s); }
+.dex-flow.go .dex-fn { animation: dex-fn-smooth .4s ease both; animation-delay: calc(var(--s) * .8s + .22s); }
+.dex-flow.go .dex-link i { animation-timing-function: linear; }
+@keyframes dex-val-smooth { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
+@keyframes dex-fn-smooth { 0%, 100% { background: var(--night-2); } 50% { background: #2d4392; } }
+@media (prefers-reduced-motion: reduce) { .dex-screen.swap > *, .dex-flow.go .dex-val, .dex-flow.go .dex-fn { animation: none; } }
