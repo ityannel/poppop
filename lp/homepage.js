@@ -77,7 +77,8 @@
       ["MADE IN", "HAKO\nDATE", "b-lav"],
     ];
     footer.insertAdjacentHTML("beforeend", `
-      <div class="badges" aria-hidden="true">${BADGES.map(([a, b, c], i) => `<span class="badge88 ${c}${i === 2 ? " blink" : ""}"><b>${esc(a)}</b><i>${esc(b)}</i></span>`).join("")}</div>`);
+      <div class="badges" aria-hidden="true">${BADGES.map(([a, b, c], i) => `<span class="badge88 ${c}${i === 2 ? " blink" : ""}"><b>${esc(a)}</b><i>${esc(b)}</i></span>`).join("")}</div>
+      <p class="credits"><span>${esc(L("言語・ウェブサイト・キャラクター：", "Language, website, characters: "))}<a href="https://x.com/1itya" rel="noopener">${esc(L("いちゃ", "Itya"))}（@1itya）</a></span><span>${esc(L("音楽：", "Music: "))}<a href="https://x.com/sta0z" rel="noopener">${esc(L("たいよう", "Taiyo"))}（@sta0z）</a></span></p>`);
   }
 
   /* ---------- 昔のゲームの音：音がオンのときだけ、小さく ---------- */
