@@ -255,6 +255,7 @@
         : `BGM：「${esc(BGM.title)}」${link(BGM.author, BGM.authorUrl)}${BGM.license ? `（${link(BGM.license, BGM.licenseUrl)}）` : ""}`);
     }
     if (POP && POP.credit) parts.push(`${L("ポップの音：", "Pop sound: ")}${link(POP.credit, POP.creditUrl)}`);
+    if (!EN) parts.push(`見出しの文字：チェックポイント．（ピリオド） マルセ（${link("よく飛ばない鳥", "https://yokutobanaitori.web.fc2.com/")}）`);
     credit.innerHTML = parts.join("<span class=\"credit-sep\"> ／ </span>");
     credit.hidden = false;
   }
@@ -947,14 +948,12 @@
     const run = ++orderRun;
     burstAt(event.currentTarget, 0.8);
     track("pc_lp_order");
-    $("#orderResult").textContent = "";
     for (let n = 1; n <= 4; n += 1) {
       orderStep = n;
       relayoutOrder();
       await wait(reduced ? 0 : 750);
       if (run !== orderRun) return;
     }
-    $("#orderResult").textContent = L(`どちらも ${DATA.order.output}`, `Both give ${DATA.order.output}`);
   });
 
   /* ---------- 03 lab ---------- */
@@ -1520,7 +1519,7 @@
 
   $("#tryExamples").innerHTML = DATA.examples.map((ex) => `
     <button class="ex-btn" type="button" data-ex="${ex.id}" aria-pressed="${ex.id === currentExample}">
-      <span class="em" aria-hidden="true">${ex.emoji}</span>${esc(ex.label)}${ex.interactive ? `<small>${L("入力あり", "asks you")}</small>` : ""}
+      ${document.getElementById(`i-ex-${ex.id}`) ? `<svg class="px-ico ex-ico" aria-hidden="true"><use href="#i-ex-${ex.id}"/></svg>` : `<span class="em" aria-hidden="true">${ex.emoji}</span>`}${esc(ex.label)}${ex.interactive ? `<small>${L("入力あり", "asks you")}</small>` : ""}
     </button>`).join("");
   function loadExample(id) {
     const ex = DATA.examples.find((e) => e.id === id);
