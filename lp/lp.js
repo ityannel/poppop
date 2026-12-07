@@ -870,6 +870,7 @@
   if (logoBox && !reduced) {
     const src = $(".hero-logo", logoBox).getAttribute("src");
     logoBox.classList.add("building");
+    $(".hero-copy").classList.add("hold");
     logoBox.insertAdjacentHTML("beforeend", `<span class="logo-pieces" aria-hidden="true">${LOGO_CUTS.slice(1).map((end, i) => {
       const a = LOGO_CUTS[i] / 136 * 100;
       const w = (end - LOGO_CUTS[i]) / 136 * 100;
@@ -913,6 +914,14 @@
     await wait(420);
     logoBox.classList.remove("building");
     $(".logo-pieces", logoBox).remove();
+    const copy = $(".hero-copy");
+    copy.classList.remove("hold");
+    [".hero-catch", ".hero-lead", ".hero-cta", ".hero-hint"].forEach((sel, i) => {
+      const el = $(sel, copy);
+      if (!el) return;
+      el.style.animationDelay = `${i * 160}ms`;
+      el.classList.add("rise");
+    });
   }
   if (logoBox && !reduced) {
     gateReady.then(async () => {
