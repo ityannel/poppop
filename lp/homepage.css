@@ -1272,3 +1272,19 @@ html[lang="ja"] .order-card h3 { font-family: "CP Period", "DotGothic16", var(--
 .dex-tile { --bar: 8px; position: relative; border-left: 2px solid var(--ink); padding-left: calc(var(--bar) + 8px); }
 .dex-tile::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: var(--bar); background: var(--tc); }
 @media (max-width: 719px) { .dex-tile { --bar: 6px; padding-left: calc(var(--bar) + 6px); border-left-width: 2px; } }
+
+/* ---------- 図鑑：PC は画面の高さを固定し、流れの図は残りの真ん中に。段の多い図は詰める ---------- */
+@media (min-width: 900px) {
+  .dex-screen { height: 590px; min-height: 0; }
+  .dex-flow { min-height: 0; overflow: auto; justify-content: safe center; padding-top: 4px; }
+  .dex-flow[data-n="2"] .dex-link, .dex-flow[data-n="3"] .dex-link { height: 12px; }
+  .dex-flow[data-n="2"] .dex-link.is-end, .dex-flow[data-n="3"] .dex-link.is-end { height: 16px; margin-bottom: 6px; }
+  .dex-flow[data-n="3"] .dex-v { padding: 5px 14px; font-size: 16px; }
+  .dex-flow[data-n="3"] .dex-fn { padding: 5px 14px; }
+  .dex-flow[data-n="3"] .dex-val { gap: 4px; }
+}
+
+/* ---------- トップの大きなロゴが見えている間は、上のヘッダーを隠す（ロゴを 2 つ並べない） ---------- */
+.nav { transition: transform .3s steps(4, end), opacity .3s steps(4, end); }
+.nav.nav-away:not(:focus-within) { transform: translateY(-100%); opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .nav { transition: none; } }
