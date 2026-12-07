@@ -267,7 +267,7 @@
           </article>
         </div>
         <div class="center reveal">
-          <button class="btn btn-big btn-pink" id="orderPlay" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg>もう一度動かす</button>
+          <button class="btn btn-big btn-pink" id="orderPlay" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg>もう一度再生</button>
         </div>
       </div>
     </section>
@@ -307,8 +307,7 @@
           <div class="check-right">
             <div class="fb-tiles" id="fbTiles" role="group" aria-label="1 から 30 までの数"></div>
             <div class="fb-legend">
-              <span class="lg lg-fb">FizzBuzz</span><span class="lg lg-f">Fizz</span><span class="lg lg-b">Buzz</span><span class="lg lg-n">そのまま</span>
-              <button class="btn btn-small btn-paper" id="fbPlay" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg>1 から順に</button>
+              <button class="btn btn-big btn-blue" id="fbPlay" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg>再生</button>
             </div>
           </div>
         </div>
@@ -397,15 +396,12 @@
               <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
               <span class="window-name" id="tryName">main.pop</span>
               <span class="ide-status" id="tryStatus" data-state="idle">まだ準備していません</span>
+              <button class="btn btn-yellow ide-run" id="tryRun" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg>実行<kbd>Ctrl + Enter</kbd></button>
+              <button class="btn btn-ghost-dark ide-run" id="tryStop" type="button" hidden>止める</button>
             </div>
             <div class="editor">
               <pre class="editor-hl code" aria-hidden="true"><code id="tryHighlight"></code></pre>
               <textarea id="tryEditor" class="editor-input" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="PopCorn のコード"></textarea>
-            </div>
-            <div class="ide-actions">
-              <button class="btn btn-yellow" id="tryRun" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg>実行<kbd>Ctrl + Enter</kbd></button>
-              <button class="btn btn-ghost-dark" id="tryStop" type="button" hidden>止める</button>
-              <a class="btn btn-ghost-dark" id="tryOpen" href="playground/"><span class="pg">Playground</span> で開く<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
             </div>
             <div class="ide-console" id="tryConsole" aria-live="polite">
               <p class="console-hint">「実行」を押す</p>
@@ -423,12 +419,10 @@
         </header>
         <div class="start-grid">
           <article class="start-card c-blue reveal">
-            <p class="start-tag">いちばん手軽</p>
             <h3 class="pg">Playground</h3>
             <a class="btn btn-paper" href="playground/">開く<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
           </article>
           <article class="start-card c-yellow reveal">
-            <p class="start-tag">Python 3.10 以上</p>
             <h3>コマンド</h3>
             <div class="copy-box">
               <pre id="installCmd">git clone https://github.com/ityannel/poppop
@@ -439,7 +433,6 @@ popcorn program.pop</pre>
             </div>
           </article>
           <article class="start-card c-pink reveal">
-            <p class="start-tag">VS Code</p>
             <h3>エディター拡張</h3>
             <a class="btn btn-paper" href="https://github.com/ityannel/poppop/tree/main/vscode-popcorn" rel="noopener">GitHub で見る<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
           </article>
