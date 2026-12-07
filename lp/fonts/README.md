@@ -1,0 +1,15 @@
+# 見出しのフォント
+
+`cp-period.woff2` は「チェックポイント．（ピリオド）」Version 2.12（作者 マルセ／[よく飛ばない鳥](https://yokutobanaitori.web.fc2.com/)）を、`index.html` に出てくる文字・かな・英数字だけに減らして WOFF2 にしたもの。
+
+- 作者のガイドライン（https://yokutobanaitori.web.fc2.com/guideline.html）で、Web フォントとしての利用、サブセット化、WOFF への変換は自由とされている
+- 字形・フォント名・著作権表示は変えていない
+- クレジットはページの足もとに出している
+
+見出しに新しい漢字を足したときは、配布元の `cp_period.ttf` から作り直す：
+
+```bash
+pip install fonttools brotli
+python3 -c "import sys; s=open('index.html', encoding='utf-8').read(); k=''.join(chr(c) for c in [*range(0x20, 0x7f), *range(0x3000, 0x3100), *range(0xff01, 0xff5f)]); print(''.join(sorted(set(c for c in s if ord(c) > 0x2000) | set(k))))" > /tmp/chars.txt
+pyftsubset cp_period.ttf --text-file=/tmp/chars.txt --flavor=woff2 --output-file=lp/fonts/cp-period.woff2 --name-IDs='*' --name-languages='*' --name-legacy --layout-features='*' --no-hinting
+```

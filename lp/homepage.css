@@ -76,30 +76,6 @@ html.is-homepage { background: #cdeaff; }
   border-bottom: 3px solid var(--ink);
 }
 .is-homepage .nav.scrolled { box-shadow: 0 4px 0 rgb(19 32 74 / 12%); }
-.ticker {
-  position: relative;
-  z-index: 3;
-  overflow: hidden;
-  border-bottom: 3px solid var(--ink);
-  background: var(--yellow);
-  color: var(--ink);
-}
-.ticker-track {
-  display: flex;
-  width: max-content;
-  animation: marquee 42s linear infinite;
-}
-.ticker span {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 7px 26px 7px 0;
-  font: 700 14px/1.4 var(--jp);
-  white-space: nowrap;
-}
-.ticker b { color: var(--hp-pink); animation: twinkle 1.2s steps(2) infinite; }
-.ticker span:nth-child(3n + 2) b { color: var(--blue); animation-delay: .4s; }
-.ticker span:nth-child(3n) b { color: #13a86b; animation-delay: .8s; }
 @keyframes twinkle { 50% { opacity: .25; } }
 
 /* ---------- 窓 ---------- */
@@ -333,11 +309,10 @@ html.is-homepage { background: #cdeaff; }
   .win-box { width: 18px; height: 18px; }
   .win-spin { width: 24px; height: 24px; }
   .win-spin img { width: 18px; height: 18px; }
-  .ticker span { font-size: 13px; padding-block: 6px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .desk::before, .fl, .fl::before, .fl img, .ticker-track, .ticker b, .win-spin img,
+  .desk::before, .fl, .fl::before, .fl img, .win-spin img,
   .is-homepage .eyebrow > span:first-child, .is-homepage .hero-catch em,
   .sticker-new, .sticker-new::before, .sticker-new b, .badge88.blink i, .construction { animation: none !important; }
   .fl { display: none; }
@@ -520,13 +495,12 @@ html[lang="en"] .finale h2 { font-size: clamp(48px, 12vw, 96px); }
 .is-homepage .fl { animation-timing-function: steps(260, end) !important; }
 .is-homepage .fl::before, .is-homepage .fl img { animation-timing-function: steps(36, end) !important; }
 .is-homepage .desk::before { animation-timing-function: steps(96, end) !important; }
-.is-homepage .ticker-track { animation-timing-function: steps(630, end) !important; }
 .is-homepage .win-spin img { animation-timing-function: steps(8, end) !important; }
 .is-homepage .hero-catch em { animation-timing-function: steps(48, end) !important; }
 .is-homepage .sticker-new::before { animation-timing-function: steps(48, end) !important; }
 .is-homepage .construction { animation-timing-function: steps(17, end) !important; }
 /* 点滅は、ぱっと切り替える */
-.is-homepage .ticker b, .is-homepage .sticker-new b, .is-homepage .badge88.blink i, .is-homepage .tw-cur::after,
+.is-homepage .sticker-new b, .is-homepage .badge88.blink i, .is-homepage .tw-cur::after,
 .is-homepage .errins, .is-homepage .ide-status::before, .is-homepage .how.poke svg, .is-homepage .game-cursor { animation-timing-function: steps(2, end) !important; }
 .is-homepage .nav-logo::after, .is-homepage .hero-catch::after, .is-homepage .nav-links a::before, .is-homepage .gate-card *::before { animation-timing-function: steps(1, end) !important; }
 
@@ -573,7 +547,6 @@ html[lang="en"] .finale h2 { font-size: clamp(48px, 12vw, 96px); }
   -webkit-backdrop-filter: blur(14px) saturate(1.7);
   backdrop-filter: blur(14px) saturate(1.7);
 }
-.is-homepage .ticker { background-image: var(--aero-gloss), var(--aero-depth); }
 /* 窓のバーは、色つきのガラス。題名はうしろが光る */
 .win-bar {
   background:
@@ -637,3 +610,43 @@ html[lang="en"] .finale h2 { font-size: clamp(48px, 12vw, 96px); }
 .icon-btn:has(.px-ico) { padding: 0; }
 .icon-btn .px-ico { width: 30px; min-width: 30px; height: 30px; flex: none; }
 .btn .px-ico { width: 24px; height: 24px; flex: none; }
+
+/* ---------- 日本語の見出し：チェックポイント．（ピリオド）（マルセ／よく飛ばない鳥）。15 ドットの字なので、15px きざみの大きさに ---------- */
+@font-face {
+  font-family: "CP Period";
+  src: url("fonts/cp-period.woff2") format("woff2");
+  font-display: swap;
+}
+html[lang="ja"] .hero-catch, html[lang="ja"] .section-head h2, html[lang="ja"] .finale h2 {
+  font-family: "CP Period", "DotGothic16", var(--jp);
+  font-weight: 400;
+  font-synthesis: none;
+  letter-spacing: 0;
+}
+html[lang="ja"] .hero-catch { font-size: 45px; font-size: round(down, clamp(45px, 9.2vw, 64px), 15px); line-height: 1.2; }
+html[lang="ja"] .section-head h2 { font-size: 30px; font-size: round(down, clamp(30px, 7.4vw, 60px), 15px); line-height: 1.25; }
+html[lang="ja"] .finale h2 { font-size: 45px; font-size: round(down, clamp(45px, 10vw, 90px), 15px); line-height: 1.2; }
+
+/* ---------- ドット絵のアイコン：音ボタンは確認画面のスピーカー、「試す」の例も ---------- */
+.ex-btn .ex-ico { box-sizing: border-box; width: 30px; height: 30px; padding: 1px; flex: none; background: #fffaf0; border: 2px solid var(--ink); }
+
+/* ---------- 02 読む順：枠の中はスクロールさせない。背景は方眼に >> ---------- */
+.order-code { overflow: visible; }
+.is-homepage .order {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h48v2H0zM0 2h2v46H0z' fill='%232f6bff' fill-opacity='.1'/%3E%3Cpath d='M12 14h2v2h-2zM14 16h2v2h-2zM12 18h2v2h-2zM18 14h2v2h-2zM20 16h2v2h-2zM18 18h2v2h-2z' fill='%23ff5fa8' fill-opacity='.35'/%3E%3Cpath d='M36 38h2v2h-2zM38 40h2v2h-2zM36 42h2v2h-2zM42 38h2v2h-2zM44 40h2v2h-2zM42 42h2v2h-2z' fill='%232f6bff' fill-opacity='.3'/%3E%3C/svg%3E") 0 0 / 48px 48px,
+    var(--hp-sky-l);
+}
+
+/* ---------- 上下の余白を詰める ---------- */
+.is-homepage .win { margin: 40px auto; }
+.is-homepage .section.win { padding: 84px 0 52px; }
+.is-homepage .finale.win { padding: 100px 0 88px; }
+.is-homepage .footer.win { padding: 72px 0 36px; }
+.section-head { margin-bottom: 24px; }
+@media (max-width: 719px) {
+  .is-homepage .win { margin: 24px auto; }
+  .is-homepage .section.win { padding: 66px 0 36px; }
+  .is-homepage .finale.win { padding: 80px 0 72px; }
+  .is-homepage .footer.win { padding: 60px 0 30px; }
+}

@@ -39,25 +39,6 @@
   desk.innerHTML = html;
   document.body.prepend(desk);
 
-  /* ---------- ニュースのテロップ（いちばん上） ---------- */
-  const NEWS = [
-    L("ようこそ！ PopCorn のホームページへ", "Welcome to the PopCorn homepage!"),
-    L("標準ライブラリが 110 こ ふえました", "110 new functions in the standard library"),
-    L("エラーは日本語でかえってくる", "Errors come back in plain words"),
-    L("インストールなしでブラウザで動く", "Runs in your browser, nothing to install"),
-    L("AI にも聞ける（Ask）", "Ask the AI from your code (Ask)"),
-    L("ポップコーンはさわるとはじける", "Tap the popcorn and it pops"),
-  ];
-  const nav = document.getElementById("nav");
-  if (nav) {
-    const ticker = document.createElement("div");
-    ticker.className = "ticker";
-    ticker.setAttribute("aria-hidden", "true");
-    const items = NEWS.map((t) => `<span><b>★</b>${esc(t)}</span>`).join("");
-    ticker.innerHTML = `<div class="ticker-track">${items}${items}</div>`;
-    nav.after(ticker);
-  }
-
   /* ---------- 窓のバー：data-win の名前で ---------- */
   document.querySelectorAll("[data-win]").forEach((el, i) => {
     const bar = document.createElement("div");
@@ -84,7 +65,6 @@
       ["NO", "INSTALL", "b-mint"],
       ["PYTHON", "3.10+", "b-sky"],
       ["MADE IN", "HAKODATE", "b-lav"],
-      ["CODE", "MIT", "b-orange"],
     ];
     footer.insertAdjacentHTML("beforeend", `
       <div class="badges" aria-hidden="true">${BADGES.map(([a, b, c], i) => `<span class="badge88 ${c}${i === 2 ? " blink" : ""}"><b>${esc(a)}</b><i>${esc(b)}</i></span>`).join("")}</div>

@@ -63,9 +63,6 @@ TEXT = [
     ('title="ポップした数"', 'title="Pops"'),
     ('<span class="sr-only">回ポップ</span>', '<span class="sr-only"> pops</span>'),
     ('title="ポップの音"', 'title="Pop sound"'),
-    ('title="ミニゲーム"', 'title="Mini games"'),
-    ('<span class="sr-only">ミニゲーム</span>', '<span class="sr-only">Mini games</span>'),
-    ('</svg>ゲーム</button>', '</svg>Games</button>'),
     ('<span class="sr-only">ポップの音</span>', '<span class="sr-only">Pop sound</span>'),
     # hero
     ('<span class="hero-catch"><span class="nw">さあ、</span><span class="nw"><em>ポップ</em>しよう。</span></span>', '<span class="hero-catch">Now, let\'s <em>pop</em>.</span>'),

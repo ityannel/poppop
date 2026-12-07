@@ -81,8 +81,7 @@ def test_puzzles_accept_exactly_the_working_orders(tmp_path, capsys, puzzle):
     assert working == set(puzzle["accept"])
 
 
-def test_games_are_wired_into_both_pages():
+def test_games_are_off_for_now():
     for page in ("index.html", "en/index.html"):
         html = (ROOT / page).read_text(encoding="utf-8")
-        assert "lp/games-data.js" in html and "lp/games.js" in html and "data-open-games" in html
-        assert html.index("games.js") < html.index("lp/lp.js")
+        assert "games.js" not in html and "data-open-games" not in html
