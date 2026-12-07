@@ -1324,7 +1324,7 @@ html[lang="en"] .hero-catch { font-size: clamp(44px, 9vw, 96px); }
 .is-homepage .hero-cta { justify-content: center; }
 .is-homepage .hero-hint { margin-top: 28px; }
 .is-homepage .hero-demo { width: min(100%, 980px); }
-.is-homepage .hero-demo .crt { transform: none; }
+
 @media (min-width: 900px) { .is-homepage .hero-lead { max-width: 38em; font-size: 20px; } }
 @media (min-width: 600px) {
   .is-homepage .hero-lines { min-height: 0; padding: 18px 0 20px; font-size: clamp(15px, 2.1vw, 22px); }
@@ -1414,3 +1414,41 @@ html[lang="en"] .hero-catch { font-size: clamp(44px, 9vw, 96px); }
 
 /* 説明の中の >> は、枠の上下まんなかに */
 .hero-lead .pipe-chip { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; height: 1.6em; padding: 0 .4em .32em; line-height: 1; vertical-align: .05em; }
+
+/* ---------- 窓のバー：ボタンに意味を持たせる（左：前の窓へ／まんなか：ポップ／右：次の窓へ） ---------- */
+.win-bar { height: 46px; }
+.win-bar button { padding: 0; font: inherit; color: var(--ink); cursor: pointer; }
+.win-box, .win-spin { display: grid; place-items: center; }
+.win-box { width: 28px; height: 28px; }
+.win-box svg { width: 14px; height: 14px; fill: var(--ink); }
+.win-next svg { transform: scaleY(-1); }
+.win-zoom { background: linear-gradient(180deg, #fff 0 44%, #dcefff 45%, #f4fbff 100%); }
+.win-spin { width: 34px; height: 34px; }
+.win-spin img { width: 26px; height: 26px; animation: none; }
+.win-bar button:hover { background: linear-gradient(180deg, #fff 0 44%, #ffe9a8 45%, #fff6d6 100%); }
+.win-bar button:active { transform: translateY(2px); }
+.win-bar button:focus-visible { outline: 3px dashed var(--ink); outline-offset: 3px; }
+.win-spin:hover img { animation: win-hop .5s steps(5, end) infinite; }
+@keyframes win-hop { 50% { transform: translateY(-4px); } }
+.win-prev:hover svg { animation: win-nudge-up .5s steps(3, end) infinite; }
+.win-next:hover svg { animation: win-nudge-down .5s steps(3, end) infinite; }
+@keyframes win-nudge-up { 50% { translate: 0 -2px; } }
+@keyframes win-nudge-down { 50% { translate: 0 2px; } }
+.is-homepage .win { scroll-margin-top: 76px; }
+@media (max-width: 719px) {
+  .win-bar { height: 40px; }
+  .win-box { width: 24px; height: 24px; }
+  .win-box svg { width: 12px; height: 12px; }
+  .win-spin { width: 30px; height: 30px; }
+  .win-spin img { width: 22px; height: 22px; }
+}
+@media (prefers-reduced-motion: reduce) { .win-spin:hover img, .win-prev:hover svg, .win-next:hover svg { animation: none; } }
+
+/* ---------- トップのデモも、ほかの節と同じ窓に ---------- */
+.is-homepage .hero-demo.win { --win: var(--yellow); width: min(100%, 980px); margin: 0 auto; padding-top: 46px; border-radius: 0; background: var(--night); }
+.is-homepage .hero-demo .window { border: 0; border-radius: 0; background: transparent; transform: none; overflow: visible; }
+.is-homepage .hero-demo.boom { animation: crt-boom .5s ease-out; }
+.hero-demo.boom .hero-line:last-child .val, .hero-demo.boom .hero-readout > b { animation: val-glow .9s ease-out; }
+@media (prefers-reduced-motion: reduce) { .is-homepage .hero-demo.boom, .hero-demo.boom .hero-line:last-child .val, .hero-demo.boom .hero-readout > b { animation: none; } }
+.is-homepage .hero-demo .sticker-new { top: auto; left: auto; right: -34px; bottom: -44px; z-index: 7; }
+@media (max-width: 719px) { .is-homepage .hero-demo .sticker-new { right: -8px; bottom: -40px; } }

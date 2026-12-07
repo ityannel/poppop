@@ -40,13 +40,23 @@
   document.body.prepend(desk);
 
   /* ---------- 窓のバー：data-win の名前で ---------- */
+  const ARROW = '<svg viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><path d="M3 0h1v1h1v1h1v1h-2v4h-1v-4h-2v-1h1v-1h1z"/></svg>';
   document.querySelectorAll("[data-win]").forEach((el, i) => {
     const bar = document.createElement("div");
     bar.className = "win-bar";
-    bar.setAttribute("aria-hidden", "true");
-    bar.innerHTML = `<i class="win-box"></i><b>${esc(el.dataset.win)}</b><i class="win-spin"><img src="${pop(1 + ((i * 4) % 15))}" alt="" decoding="async"></i><i class="win-box win-zoom"></i>`;
+    bar.innerHTML = `<button type="button" class="win-box win-prev" data-go="-1" title="${esc(L("ひとつ前の窓へ", "Previous window"))}" aria-label="${esc(L("ひとつ前の窓へ", "Previous window"))}">${ARROW}</button><b aria-hidden="true">${esc(el.dataset.win)}</b><button type="button" class="win-spin" data-pop title="${esc(L("さわるとポップ", "Tap to pop"))}" aria-label="${esc(L("ポップする", "Pop"))}"><img src="${pop(1 + ((i * 4) % 15))}" alt="" decoding="async"></button><button type="button" class="win-box win-next" data-go="1" title="${esc(L("つぎの窓へ", "Next window"))}" aria-label="${esc(L("つぎの窓へ", "Next window"))}">${ARROW}</button>`;
     el.prepend(bar);
     el.classList.add("win");
+  });
+  document.addEventListener("click", (event) => {
+    const go = event.target.closest(".win-bar [data-go]");
+    if (!go) return;
+    const wins = [...document.querySelectorAll("[data-win]")];
+    const here = wins.indexOf(go.closest("[data-win]"));
+    const next = here + Number(go.dataset.go);
+    const target = next < 0 || next >= wins.length ? document.body : wins[next];
+    if (target === document.body) window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+    else target.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
   });
 
   /* ---------- トップのステッカー ---------- */
