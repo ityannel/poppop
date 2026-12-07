@@ -1531,3 +1531,8 @@ html[lang="ja"] .order-card h3 { font-family: "CP Period", "DotGothic16", var(--
 .xin-story .xin-name .px { font-family: "Silkscreen", monospace; font-size: 14px; color: var(--ink-2); }
 .xin-grid { max-width: 980px; grid-template-columns: auto minmax(0, 1fr); align-items: start; }
 @media (max-width: 719px) { .xin-grid { grid-template-columns: minmax(0, 1fr); } .xin-stage { width: 100%; } }
+
+/* ブラウン管：外の筐体・黒い縁・画面の角丸を、同じ中心の丸みにそろえる（画面 16 → 縁 +8 → 筐体 +14） */
+.is-homepage .hero-demo .crt { border-radius: 38px 38px 16px 16px !important; }
+.is-homepage .crt .window.win, .is-homepage .crt .window { border-radius: 16px !important; }
+@media (max-width: 719px) { .is-homepage .hero-demo .crt { border-radius: 30px 30px 14px 14px !important; } }
