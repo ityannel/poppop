@@ -286,6 +286,8 @@
   let bgmLoopGain = null;
   let bgmOutroBuf = null;
   let bgmOutroSrc = null;
+  let bgmLeaving = null;
+  let bgmT0 = 0;
   let bgmSession = 0;
 
   function bgmLoadOutro() {
@@ -308,28 +310,54 @@
     try { o.src.stop(t + ms / 1000 + 0.05); } catch { }
   }
 
+  function bgmPos() {
+    const el = audio.currentTime - bgmT0;
+    const d = bgmBuf.duration;
+    const ls = BGM.loopStart || 0;
+    return el < d ? el : ls + ((el - d) % (d - ls));
+  }
+
   function bgmLeave() {
-    if (!bgmSrc || !bgmOutroBuf || !bgmLoopGain) { bgmStop(300); return; }
+    if (!bgmSrc || !bgmOutroBuf || !bgmLoopGain || !bgmBuf) { bgmStop(300); return; }
     bgmSession++;
     clearTimeout(bgmTimer);
-    const t = audio.currentTime;
+    const now = audio.currentTime;
+    const pos = bgmPos();
+    const joins = (BGM.joins || []).concat(bgmBuf.duration);
+    const next = joins.find((j) => j - pos > 0.05 && j - pos <= 10);
+    const fade = next === undefined ? 0.25 : 0.12;
+    const at = next === undefined ? now : now + (next - pos);
     const loop = bgmSrc;
     const loopGain = bgmLoopGain;
-    bgmSrc = null;
-    bgmLoopGain = null;
-    loopGain.gain.cancelScheduledValues(t);
-    loopGain.gain.setValueAtTime(loopGain.gain.value, t);
-    loopGain.gain.linearRampToValueAtTime(0, t + 0.25);
-    try { loop.stop(t + 0.3); } catch { }
     const src = audio.createBufferSource();
     const gain = audio.createGain();
     src.buffer = bgmOutroBuf;
-    gain.gain.setValueAtTime(0, t);
-    gain.gain.linearRampToValueAtTime(1, t + 0.25);
+    gain.gain.setValueAtTime(0, at);
+    gain.gain.linearRampToValueAtTime(1, at + fade);
     src.connect(gain).connect(bgmGain);
-    src.start(t);
+    src.start(at);
+    loopGain.gain.cancelScheduledValues(now);
+    loopGain.gain.setValueAtTime(loopGain.gain.value, at);
+    loopGain.gain.linearRampToValueAtTime(0, at + fade);
+    try { loop.stop(at + fade + 0.05); } catch { }
+    bgmSrc = null;
+    bgmLoopGain = null;
+    bgmLeaving = { loop, loopGain, src, gain, at };
     bgmOutroSrc = { src, gain };
     src.onended = () => { if (bgmOutroSrc && bgmOutroSrc.src === src) bgmOutroSrc = null; };
+  }
+
+  function bgmCancelLeave() {
+    const l = bgmLeaving;
+    bgmLeaving = null;
+    if (!l || audio.currentTime >= l.at) return;
+    try { l.src.stop(); } catch { }
+    bgmOutroSrc = null;
+    l.loopGain.gain.cancelScheduledValues(audio.currentTime);
+    l.loopGain.gain.setValueAtTime(1, audio.currentTime);
+    try { l.loop.stop(1e9); } catch { }
+    bgmSrc = l.loop;
+    bgmLoopGain = l.loopGain;
   }
 
   function bgmLoad() {
@@ -375,7 +403,8 @@
       src.loopEnd = buf.duration;
       const loopGain = audio.createGain();
       src.connect(loopGain).connect(bgmGain);
-      src.start();
+      bgmT0 = audio.currentTime;
+      src.start(bgmT0);
       bgmSrc = src;
       bgmLoopGain = loopGain;
       bgmEndOutro(200);
@@ -390,6 +419,10 @@
   function bgmStop(ms = 600) {
     bgmSession++;
     bgmEndOutro(ms);
+    if (bgmLeaving) {
+      try { bgmLeaving.loop.stop(audio.currentTime + ms / 1000 + 0.05); } catch { }
+      bgmLeaving = null;
+    }
     if (!bgmSrc) return;
     const src = bgmSrc;
     bgmSrc = null;
@@ -410,7 +443,7 @@
     }
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) bgmLeave();
-      else if (soundOn) bgmPlay();
+      else if (soundOn) { bgmCancelLeave(); bgmPlay(); }
     });
   }
 
