@@ -1365,7 +1365,9 @@
       $("#dexPageNo").textContent = `${dex.page + 1} / ${pages}`;
     }
 
-    function renderFlow() {
+    function renderFlow() { easeHeight(drawFlow); }
+
+    function drawFlow() {
       const flow = $(".dex-flow", screen);
       flow.dataset.n = all[dex.no - 1].fns.length;
       flow.innerHTML = flowHtml(all[dex.no - 1]);
@@ -1394,7 +1396,26 @@
       pick(no);
     }
 
-    function renderScreen() {
+    let heightTimer = 0;
+    function easeHeight(change) {
+      const from = screen.getBoundingClientRect().height;
+      change();
+      if (reduced || window.innerWidth >= 900 || !from) return;
+      screen.style.transition = "none";
+      screen.style.height = "auto";
+      const to = screen.getBoundingClientRect().height;
+      if (Math.abs(to - from) < 2) { screen.style.height = ""; screen.style.transition = ""; return; }
+      screen.style.height = `${from}px`;
+      screen.getBoundingClientRect();
+      screen.style.transition = "height .32s cubic-bezier(.2, .8, .2, 1)";
+      screen.style.height = `${to}px`;
+      clearTimeout(heightTimer);
+      heightTimer = setTimeout(() => { screen.style.height = ""; screen.style.transition = ""; }, 360);
+    }
+
+    function renderScreen() { easeHeight(drawScreen); }
+
+    function drawScreen() {
       const e = all[dex.no - 1];
       screen.innerHTML = `
         <div class="dex-head"><span class="dex-no">No.${no3(e.no)}</span><span class="dex-type ty-${e.type}">${esc(typeName[e.type])}</span></div>
@@ -1404,10 +1425,10 @@
         ${e.setup ? `<pre class="dex-setup code code-dark">${highlight(e.setup)}</pre>` : ""}
         <div class="dex-flow"></div>
         ${stepsHtml(e)}`;
-      renderFlow();
-      screen.classList.remove("blink");
+      drawFlow();
+      screen.classList.remove("swap");
       void screen.offsetWidth;
-      screen.classList.add("blink");
+      screen.classList.add("swap");
     }
 
     function pick(no) {
