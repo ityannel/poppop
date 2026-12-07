@@ -153,7 +153,7 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.imageSmoothingEnabled = false;
-    const now = reduced ? performance.now() : Math.floor(performance.now() / 50) * 50;
+    const now = reduced ? performance.now() : Math.floor(performance.now() / 40) * 40;
     particles = particles.filter((p) => now - p.born < p.life);
     for (const p of particles) {
       if (now < p.born) continue;
