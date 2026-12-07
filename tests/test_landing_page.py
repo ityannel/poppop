@@ -43,6 +43,16 @@ def test_hero_pipeline_and_each_step(tmp_path, capsys):
     assert shown == hero["values"][0:4]
 
 
+@pytest.mark.parametrize("hero", DATA["hero"]["more"])
+def test_hero_other_examples_show_what_they_say(tmp_path, capsys, hero):
+    peek = hero["code"].replace("\n    >> ", "\n    >?> ")
+    _, out = run(tmp_path, capsys, peek)
+    shown = [line.split(") ", 1)[1] for line in out.splitlines()]
+    assert shown == [value.replace('"', "") for value in hero["values"][0:4]]
+    name, value = hero["values"][4].split(" = ")
+    assert run(tmp_path, capsys, hero["code"] + "\n" + name + " >> Display.")[1] == value
+
+
 @pytest.mark.parametrize("rule", DATA["rules"])
 def test_rules(tmp_path, capsys, rule):
     assert run(tmp_path, capsys, rule["code"]) == (0, rule["output"])

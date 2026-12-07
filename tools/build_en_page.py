@@ -67,7 +67,6 @@ TEXT = [
     ('PopCorn は、値や関数を <code class="pipe-chip">&gt;&gt;</code> で繋げて結果に導く、究極のフロー型言語です！', 'PopCorn chains values and functions with <code class="pipe-chip">&gt;&gt;</code> and leads you to the result: the ultimate flow language!'),
     (">ブラウザで試す<", ">Try it in your browser<"),
     ('aria-label="パイプラインの例"', 'aria-label="A pipeline example"'),
-    (">もう一回<", ">Replay<"),
     ('aria-label="ポップコーンの粒"', 'aria-label="Popcorn kernels"'),
     # how chips
     ('<span class="sr-only">さわり方：</span>', '<span class="sr-only">How to play: </span>'),

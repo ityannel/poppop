@@ -9,7 +9,21 @@ window.POPCORN_LP = {
       "total = 120"
     ],
     "check": "total >> Display.",
-    "output": "120"
+    "output": "120",
+    "more": [
+      {
+        "code": "[5, 3, 8, 1]\n    >> Sort\n    >> Reverse\n    >> First\n    >> best.",
+        "values": ["[5, 3, 8, 1]", "[1, 3, 5, 8]", "[8, 5, 3, 1]", "8", "best = 8"]
+      },
+      {
+        "code": "\"popcorn\"\n    >> Uppercase\n    >> Reverse\n    >> Length\n    >> size.",
+        "values": ["\"popcorn\"", "\"POPCORN\"", "\"NROCPOP\"", "7", "size = 7"]
+      },
+      {
+        "code": "[1, 2, 3, 4]\n    >> Map (@ * @)\n    >> Filter (@ > 4)\n    >> Sum\n    >> total.",
+        "values": ["[1, 2, 3, 4]", "[1, 4, 9, 16]", "[9, 16]", "25", "total = 25"]
+      }
+    ]
   },
   "rules": [
     {

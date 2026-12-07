@@ -871,11 +871,21 @@
 
   /* ---------- hero: pipeline ---------- */
   const heroLines = $("#heroLines");
-  const heroCode = DATA.hero.code.split("\n");
-  heroLines.innerHTML = heroCode.map((line, i) => (
-    `<li class="hero-line"><span class="rider" aria-hidden="true">${FX.popImg()}</span><code style="--n:${line.length}">${highlight(line)}</code><span class="val">${esc(DATA.hero.values[i])}</span></li>`
-  )).join("");
-  const heroItems = $$(".hero-line", heroLines);
+  const HEROES = [DATA.hero, ...(DATA.hero.more || [])];
+  let heroNo = 0;
+  let heroCode = [];
+  let heroValues = [];
+  let heroItems = [];
+  function loadHero(no) {
+    const hero = HEROES[no % HEROES.length];
+    heroCode = hero.code.split("\n");
+    heroValues = hero.values;
+    heroLines.innerHTML = heroCode.map((line, i) => (
+      `<li class="hero-line"><span class="rider" aria-hidden="true">${FX.popImg()}</span><code style="--n:${line.length}">${highlight(line)}</code><span class="val">${esc(heroValues[i])}</span></li>`
+    )).join("");
+    heroItems = $$(".hero-line", heroLines);
+  }
+  loadHero(0);
   heroLines.insertAdjacentHTML("afterend", `<p class="hero-readout" id="heroReadout" aria-hidden="true"><span>${L("はじめの値", "Start")}</span><b></b></p>`);
   const heroReadout = $("#heroReadout");
   function showReadout(i) {
@@ -884,8 +894,7 @@
     void heroReadout.offsetWidth;
     heroReadout.classList.toggle("bump", true);
     $("span", heroReadout).textContent = i === 0 ? L("はじめの値", "Start") : L(`${i + 1} 行目を通ったあと`, `After line ${i + 1}`);
-    if (i === heroItems.length - 1) FX.flap($("b", heroReadout), DATA.hero.values[i]);
-    else $("b", heroReadout).textContent = DATA.hero.values[i];
+    $("b", heroReadout).textContent = heroValues[i];
   }
   function flyVal(from, to) {
     if (reduced || !from || !to || !from.offsetParent || !to.offsetParent) return wait(0);
@@ -943,13 +952,12 @@
       heroItems[i].classList.add("shown");
       const landed = $(".val", heroItems[i]);
       if (landed.offsetParent) burst(landed.getBoundingClientRect().left + 12, landed.getBoundingClientRect().top + 8, i === heroItems.length - 1 ? 0.2 : 0.3, true);
-      if (i === heroItems.length - 1) FX.flap($(".val", heroItems[i]), DATA.hero.values[i]);
       showReadout(i);
       await wait(i === heroItems.length - 1 ? 300 : 650);
     }
     if (run !== heroRun) return;
     const lastVal = $(".val", heroItems[heroItems.length - 1]);
-    const crt = $(".hero-demo .crt");
+    const crt = $(".hero-demo");
     crt.classList.remove("boom");
     void crt.offsetWidth;
     crt.classList.add("boom");
@@ -957,10 +965,12 @@
     burstAt(target, 1.3);
     setTimeout(() => burstAt(target, 0.8), 140);
     await wait(3400);
-    if (run === heroRun && heroVisible) playHero();
+    if (run !== heroRun || !heroVisible) return;
+    heroNo += 1;
+    loadHero(heroNo);
+    playHero();
   }
   whenVisible($(".hero-demo"), () => { if (!heroVisible) { heroVisible = true; playHero(); } }, () => { heroVisible = false; heroRun += 1; });
-  $("#heroReplay").addEventListener("click", () => { heroVisible = true; playHero(); });
 
   /* ---------- 01 rules ---------- */
   const RULES = EN ? [
@@ -1391,7 +1401,8 @@
   /* ---------- 03 標準関数図鑑：タイプで分けて、ページをめくって、えらぶと流れの図が出る ---------- */
   const DEX = window.POP_DEX;
   if (DEX && $("#zukan")) {
-    const PAGE = 12;
+    const wide = window.matchMedia("(min-width: 900px)");
+    const pageSize = () => (wide.matches ? 24 : 12);
     const SEEN_KEY = "pc-dex-seen";
     const all = DEX.entries;
     const typeName = Object.fromEntries(DEX.types.map((t) => [t.id, L(t.ja, t.en)]));
@@ -1466,9 +1477,9 @@
 
     function renderGrid() {
       const list = shown();
-      const pages = Math.max(1, Math.ceil(list.length / PAGE));
+      const pages = Math.max(1, Math.ceil(list.length / pageSize()));
       dex.page = (dex.page + pages) % pages;
-      grid.innerHTML = list.slice(dex.page * PAGE, dex.page * PAGE + PAGE).map((e) => `
+      grid.innerHTML = list.slice(dex.page * pageSize(), dex.page * pageSize() + pageSize()).map((e) => `
         <li><button type="button" class="dex-tile ty-${e.type}${seen.has(e.name) ? " seen" : ""}${e.no === dex.no ? " on" : ""}" data-no="${e.no}" aria-pressed="${e.no === dex.no}">
           <span class="dex-tile-no">${no3(e.no)}</span><span class="dex-tile-name">${esc(e.name)}</span>
         </button></li>`).join("");
@@ -1500,7 +1511,7 @@
 
     function step(no, button) {
       const list = shown();
-      dex.page = Math.floor(list.findIndex((x) => x.no === no) / PAGE);
+      dex.page = Math.floor(list.findIndex((x) => x.no === no) / pageSize());
       track("pc_lp_dex_step", all[no - 1].name);
       if (button) burstAt(button, 0.3);
       pick(no);
@@ -1607,6 +1618,11 @@
     $("#dexPrev").addEventListener("click", (event) => turn(-1, event.currentTarget));
     $("#dexNext").addEventListener("click", (event) => turn(1, event.currentTarget));
 
+    wide.addEventListener("change", () => {
+      const list = shown();
+      dex.page = Math.max(0, Math.floor(list.findIndex((x) => x.no === dex.no) / pageSize()));
+      renderGrid();
+    });
     renderTabs();
     pick(1);
     whenVisible(screen, playFlow);
