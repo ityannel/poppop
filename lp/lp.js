@@ -489,6 +489,8 @@
     return `<svg class="${className}" viewBox="0 0 ${rows[0].length} ${rows.length}" shape-rendering="crispEdges" aria-hidden="true">${rects}</svg>`;
   }
 
+  let gateDone;
+  const gateReady = new Promise((resolve) => { gateDone = resolve; });
   openGate();
 
   function openGate() {
@@ -573,6 +575,7 @@
       document.documentElement.classList.remove("gate-open");
       if (before && before !== document.body && before.focus) before.focus({ preventScroll: true });
       setTimeout(() => gate.remove(), reduced ? 0 : 420);
+      setTimeout(gateDone, reduced ? 0 : 260);
     }
     yes.addEventListener("click", () => finish(true));
     no.addEventListener("click", () => finish(false));
@@ -599,12 +602,14 @@
     [300, L("300 ポップ！", "300 pops!")],
   ]);
 
-  function burst(x, y, power = 1) {
-    pops += 1;
-    countEl.textContent = String(pops);
-    if (MILESTONES.has(pops)) toast(MILESTONES.get(pops));
-    if (pops === 1) track("pc_lp_pop");
-    if (pops === 10 && window.PopGames) window.PopGames.invite();
+  function burst(x, y, power = 1, quiet = false) {
+    if (!quiet) {
+      pops += 1;
+      countEl.textContent = String(pops);
+      if (MILESTONES.has(pops)) toast(MILESTONES.get(pops));
+      if (pops === 1) track("pc_lp_pop");
+      if (pops === 10 && window.PopGames) window.PopGames.invite();
+    }
     playSound(power);
     const now = performance.now();
     const count = reduced ? 3 : Math.round(5 + 6 * power);
@@ -806,11 +811,67 @@
     }
   });
 
+  /* ---------- hero: intro (popcorn rain and the logo pops together) ---------- */
+  const logoBox = $(".hero-logo-box");
+  const LOGO_CUTS = [0, 18, 42, 60, 81, 100, 125, 136];
+  if (logoBox && !reduced) {
+    const src = $(".hero-logo", logoBox).getAttribute("src");
+    logoBox.classList.add("building");
+    logoBox.insertAdjacentHTML("beforeend", `<span class="logo-pieces" aria-hidden="true">${LOGO_CUTS.slice(1).map((end, i) => {
+      const a = LOGO_CUTS[i] / 136 * 100;
+      const w = (end - LOGO_CUTS[i]) / 136 * 100;
+      return `<i style="left:${a}%;width:${w}%;background-image:url('${src}');background-size:${(10000 / w).toFixed(2)}% 100%;background-position:${(a / (100 - w) * 100).toFixed(2)}% 0"></i>`;
+    }).join("")}</span>`);
+  }
+  function rain() {
+    const layer = document.createElement("div");
+    layer.className = "pop-rain";
+    layer.setAttribute("aria-hidden", "true");
+    const n = window.innerWidth < 600 ? 26 : 48;
+    let last = 0;
+    for (let i = 0; i < n; i += 1) {
+      const piece = document.createElement("span");
+      const size = 26 + Math.random() * 34;
+      const delay = Math.random() * 900;
+      const time = 1300 + Math.random() * 700;
+      last = Math.max(last, delay + time);
+      piece.style.cssText = `left:${Math.random() * 100}%;width:${size}px;height:${size}px`;
+      piece.innerHTML = FX.popImg();
+      layer.append(piece);
+      const drift = (Math.random() - 0.5) * 80;
+      piece.animate([
+        { transform: `translate(-50%, -${size + 20}px)` },
+        { transform: `translate(calc(-50% + ${drift}px), calc(100vh + 40px))` },
+      ], { duration: time, delay, easing: "cubic-bezier(.45, 0, .9, .6)", fill: "both" });
+    }
+    document.body.append(layer);
+    setTimeout(() => layer.remove(), last + 100);
+  }
+  async function buildLogo() {
+    const pieces = $$(".logo-pieces i", logoBox);
+    for (const piece of pieces) {
+      const r = piece.getBoundingClientRect();
+      piece.classList.add("on");
+      burst(r.left + r.width / 2, r.top + r.height / 2, 0.55, true);
+      await wait(110);
+    }
+    await wait(420);
+    logoBox.classList.remove("building");
+    $(".logo-pieces", logoBox).remove();
+  }
+  if (logoBox && !reduced) {
+    gateReady.then(async () => {
+      if (window.scrollY < window.innerHeight * 0.5) rain();
+      await wait(380);
+      buildLogo();
+    });
+  }
+
   /* ---------- hero: pipeline ---------- */
   const heroLines = $("#heroLines");
   const heroCode = DATA.hero.code.split("\n");
   heroLines.innerHTML = heroCode.map((line, i) => (
-    `<li class="hero-line"><span class="rider" aria-hidden="true">${FX.popImg()}</span><code>${highlight(line)}</code><span class="val">${esc(DATA.hero.values[i])}</span></li>`
+    `<li class="hero-line"><span class="rider" aria-hidden="true">${FX.popImg()}</span><code style="--n:${line.length}">${highlight(line)}</code><span class="val">${esc(DATA.hero.values[i])}</span></li>`
   )).join("");
   const heroItems = $$(".hero-line", heroLines);
   heroLines.insertAdjacentHTML("afterend", `<p class="hero-readout" id="heroReadout" aria-hidden="true"><span>${L("はじめの値", "Start")}</span><b></b></p>`);
@@ -824,24 +885,49 @@
     if (i === heroItems.length - 1) FX.flap($("b", heroReadout), DATA.hero.values[i]);
     else $("b", heroReadout).textContent = DATA.hero.values[i];
   }
+  function flyVal(from, to) {
+    if (reduced || !from || !to || !from.offsetParent || !to.offsetParent) return;
+    const a = from.getBoundingClientRect();
+    const b = to.getBoundingClientRect();
+    const chip = document.createElement("span");
+    chip.className = "hero-fly";
+    chip.setAttribute("aria-hidden", "true");
+    chip.textContent = from.textContent;
+    chip.style.cssText = `left:${a.left}px;top:${a.top}px;font:${getComputedStyle(from).font}`;
+    document.body.append(chip);
+    chip.animate([
+      { transform: "translate(0, 0)" },
+      { transform: `translate(${b.right - a.right}px, ${b.top - a.top}px)`, opacity: 1, offset: 0.85 },
+      { transform: `translate(${b.right - a.right}px, ${b.top - a.top}px)`, opacity: 0 },
+    ], { duration: 420, easing: "cubic-bezier(.5, 0, .3, 1)" }).onfinish = () => chip.remove();
+  }
   let heroRun = 0;
   let heroVisible = false;
   async function playHero() {
     const run = ++heroRun;
     heroItems.forEach((li) => li.classList.remove("on", "shown"));
     if (reduced) {
-      heroItems.forEach((li) => li.classList.add("shown"));
+      heroItems.forEach((li) => li.classList.add("shown", "typed"));
       showReadout(heroItems.length - 1);
       return;
     }
+    heroItems.forEach((li) => li.classList.remove("typed"));
     await wait(400);
     for (let i = 0; i < heroItems.length; i += 1) {
       if (run !== heroRun) return;
       heroItems.forEach((li, j) => li.classList.toggle("on", j === i));
+      heroItems[i].classList.add("typed");
+      await wait(heroCode[i].length * 32 + 120);
+      if (run !== heroRun) return;
+      if (i > 0) {
+        flyVal($(".val", heroItems[i - 1]), $(".val", heroItems[i]));
+        await wait(360);
+        if (run !== heroRun) return;
+      }
       heroItems[i].classList.add("shown");
       if (i === heroItems.length - 1) FX.flap($(".val", heroItems[i]), DATA.hero.values[i]);
       showReadout(i);
-      await wait(i === heroItems.length - 1 ? 300 : 950);
+      await wait(i === heroItems.length - 1 ? 300 : 650);
     }
     if (run !== heroRun) return;
     const lastVal = $(".val", heroItems[heroItems.length - 1]);
