@@ -1084,3 +1084,4 @@ html[lang="en"] .is-homepage .hero-catch em, html[lang="en"].is-homepage .hero-c
 /* ---------- 04 FizzBuzz：凡例はなし。再生ボタンは中央 ---------- */
 .fb-legend { justify-content: center; }
 .fb-legend .btn { margin-left: 0; }
+.fb-legend { margin-top: 24px; font-size: inherit; }
