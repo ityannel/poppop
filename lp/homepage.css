@@ -1471,3 +1471,11 @@ html[lang="ja"] .order-card h3 { font-family: "CP Period", "DotGothic16", var(--
 }
 @media (max-width: 719px) { .xin-grid { grid-template-columns: 1fr; gap: 20px; } .xin-stage { width: 100%; } }
 @media (prefers-reduced-motion: reduce) { .xin-sprite, .finale-xin.hop, .hero:not(.hold) .hero-peek { animation: none; } .hero:not(.hold) .hero-peek { bottom: calc(100% - 30px); } }
+
+/* 1 列になる幅では、ロゴと文を中央に */
+@media (max-width: 979px) {
+  .hero-copy { text-align: center; }
+  .hero-copy .hero-logo-box { margin-inline: auto; }
+  .hero-copy .hero-lead { margin-inline: auto; }
+  .hero-copy .hero-cta { justify-content: center; }
+}
