@@ -2191,6 +2191,19 @@
     onPop: (x, y) => burst(x, y, 0.25),
   });
   if (pitApi && document.fonts?.ready) document.fonts.ready.then(() => pitApi.measure());
+  const finaleXin = $(".finale-xin");
+  if (finaleXin) {
+    let seen = false;
+    whenVisible(finaleXin, () => {
+      if (seen) return;
+      seen = true;
+      finaleXin.classList.add("hop");
+      if (!reduced) {
+        const r = finaleXin.getBoundingClientRect();
+        burst(r.left + r.width / 2, r.top + r.height / 2, 1);
+      }
+    });
+  }
 
   ["#labTrack", "#labCode", ".tool-box"].forEach((selector) => smoothHeight($(selector)));
 

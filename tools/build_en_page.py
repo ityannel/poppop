@@ -106,6 +106,17 @@ TEXT = [
     ("</svg>実行<kbd>", "</svg>Run<kbd>"),
     (">止める</button>", ">Stop</button>"),
     ('「実行」を押す', 'Press Run'),
+    # 08 xinxin
+    ("<span>08</span>なかま", "<span>08</span>Friend"),
+    ("<h2>芯芯</h2>", "<h2>Xinxin</h2>"),
+    ('aria-label="芯芯"', 'aria-label="Xinxin"'),
+    ("<dt>なまえ</dt>", "<dt>Name</dt>"),
+    ("<dt>すがた</dt>", "<dt>Looks</dt>"),
+    ("<dt>かお</dt>", "<dt>Face</dt>"),
+    ("<dt>手と足</dt>", "<dt>Hands and feet</dt>"),
+    ("ポップコーンの芯", "The core of a popcorn"),
+    ("目が点で、口は線", "Dot eyes, a line for a mouth"),
+    ("<dd>たね</dd>", "<dd>Kernels</dd>"),
     # 07 start
     ("<span>07</span>はじめる", "<span>07</span>Start"),
     ('<h2>書く場所を<br class="sp">えらべる</h2>', '<h2>Pick where<br class="sp"> to write</h2>'),
