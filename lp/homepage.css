@@ -1267,3 +1267,8 @@ html[lang="en"] .is-homepage .hero-catch em, html[lang="en"].is-homepage .hero-c
 /* ---------- 字体のきまり（12/07）：見出しはチェックポイント．（英語版は Array）、本文・ボタン・コードは DotGothic16、番号・ファイル名・英字の札は Silkscreen ---------- */
 html[lang="ja"] .order-card h3 { font-family: "CP Period", "DotGothic16", var(--jp); font-weight: 400; font-synthesis: none; font-size: 15px; letter-spacing: 0; }
 .window-name, .lang-link { font-family: "Silkscreen", "DotGothic16", monospace; font-weight: 700; letter-spacing: .02em; }
+
+/* ---------- 図鑑の一覧：左の色は枠線ではなく、まっすぐな帯 ---------- */
+.dex-tile { --bar: 8px; position: relative; border-left: 2px solid var(--ink); padding-left: calc(var(--bar) + 8px); }
+.dex-tile::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: var(--bar); background: var(--tc); }
+@media (max-width: 719px) { .dex-tile { --bar: 6px; padding-left: calc(var(--bar) + 6px); border-left-width: 2px; } }
