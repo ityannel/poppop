@@ -1,5 +1,3 @@
-// アイコン: Microsoft の「Codicons」（VS Code と同じアイコン集）から、使うものだけを置いている。
-// ライセンス: CC BY 4.0 — https://github.com/microsoft/vscode-codicons （LICENSE-codicons.txt）
 (function () {
   const ICONS = {
   "files": [

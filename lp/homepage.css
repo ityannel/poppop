@@ -1,6 +1,3 @@
-/* なつかしいホームページ：昔のパソコンのデスクトップに、カラフルな窓がならぶ（lp/homepage.js）。
- * lp.css のあとに読み込んで、上書きする。中のデモの見た目は、そのまま。
- */
 :root {
   --hp-pink: #ff5fa8;
   --hp-pink-l: #ffd3ea;
@@ -14,7 +11,6 @@
   --hp-lime: #c6f432;
 }
 
-/* ---------- デスクトップ ---------- */
 html.is-homepage { background: #cdeaff; }
 .is-homepage body { background: transparent; }
 .is-homepage body::before {
@@ -70,7 +66,6 @@ html.is-homepage { background: #cdeaff; }
 }
 @keyframes fl-sway { from { translate: calc(-1 * var(--sway)) 0; } to { translate: var(--sway) 0; } }
 
-/* ---------- 上の帯：メニューと、テロップ ---------- */
 .is-homepage .nav {
   background: rgb(255 255 255 / 92%);
   border-bottom: 3px solid var(--ink);
@@ -78,7 +73,6 @@ html.is-homepage { background: #cdeaff; }
 .is-homepage .nav.scrolled { box-shadow: 0 4px 0 rgb(19 32 74 / 12%); }
 @keyframes twinkle { 50% { opacity: .25; } }
 
-/* ---------- 窓 ---------- */
 .is-homepage .hero { background: transparent; }
 .is-homepage .hero::before, .is-homepage .hero::after { display: none; }
 .is-homepage .win {
@@ -152,15 +146,12 @@ html.is-homepage { background: #cdeaff; }
 .is-homepage .check { background: var(--hp-mint-l); }
 .is-homepage .start { background: #fffaf0; }
 
-/* 見出しの番号は、ぴょこぴょこ */
 .is-homepage .eyebrow > span:first-child { animation: hop 1.8s ease-in-out infinite; }
 .is-homepage .section:nth-of-type(2n) .eyebrow > span:first-child { animation-delay: .5s; }
 @keyframes hop { 0%, 70%, 100% { translate: 0 0; } 80% { translate: 0 -6px; } 90% { translate: 0 1px; } }
 
-/* 帯のテロップ（トップの下）は、まっすぐ */
 .is-homepage .ribbon { transform: none; margin: 0; border-block: 3px solid var(--ink); background: var(--hp-lav); }
 
-/* ---------- トップ ---------- */
 .is-homepage .hero-demo { position: relative; }
 .is-homepage .hero-catch em {
   background: linear-gradient(90deg, #ff2e7e, #ff7a00, #d98a00, #10a86a, #2f6bff, #7a45ff, #ff2e7e) 0 0 / 300% 100%;
@@ -212,7 +203,6 @@ html.is-homepage { background: #cdeaff; }
 .hero-catch .nw { display: inline-block; }
 .hero-lead { word-break: auto-phrase; text-wrap: pretty; }
 
-/* ---------- 足もと ---------- */
 .is-homepage .footer {
   background:
     radial-gradient(circle at 1.5px 1.5px, rgb(19 32 74 / 10%) 1.5px, transparent 2px) 0 0 / 20px 20px,
@@ -281,7 +271,6 @@ html.is-homepage { background: #cdeaff; }
 }
 @keyframes tape { to { background-position: 34px 0; } }
 
-/* ---------- マウスのキラキラ ---------- */
 .sparkles { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
 .spark {
   position: absolute;
@@ -297,7 +286,6 @@ html.is-homepage { background: #cdeaff; }
   to { transform: translate(var(--dx), var(--dy)) scale(.2) rotate(120deg); opacity: 0; }
 }
 
-/* ---------- スマホ ---------- */
 @media (max-width: 719px) {
   .is-homepage .win { width: calc(100% - 20px); margin: 36px auto; box-shadow: 6px 6px 0 var(--ink); }
   .is-homepage .section.win { padding: 84px 0 56px; }
@@ -317,7 +305,6 @@ html.is-homepage { background: #cdeaff; }
   .fl { display: none; }
 }
 
-/* ---------- 画像はドット絵（lp/img/ は小さく描いてあり、それを大きく見せる） ---------- */
 html { image-rendering: pixelated; }
 .nav-logo img { width: 112px; }
 .footer-about img { width: 136px; }
@@ -326,16 +313,14 @@ html { image-rendering: pixelated; }
 .lab { background-size: 540px auto; }
 @media (max-width: 600px) { .lab { background-size: 405px auto; } }
 
-/* ---------- 3D はなし。トップの飾りは、うしろのデスクトップにまかせる ---------- */
 .is-homepage .hero .decor { display: none; }
 
-/* ---------- 影は、いったん全部なし ---------- */
 *, *::before, *::after { box-shadow: none !important; text-shadow: none !important; }
 .hero-logo, .kernel .kernel-photo, .decor-pop .pop-photo, .kernel.popped .pop-photo,
 .pit-body.is-pop .pop-photo, .fl-pop img { filter: none; }
 .gate-shadow { display: none; }
 .crt .window::after { background: repeating-linear-gradient(0deg, rgb(0 0 0 / 12%) 0 1px, transparent 1px 3px); }
-/* 影ではない、ふちどりと光る印は残す */
+
 .crt .window { box-shadow: 0 0 0 5px #2c2722, 0 0 0 7px #b8aa86 !important; }
 .order-code .tok.lit { box-shadow: 0 0 0 3px var(--yellow) !important; }
 .editor-input:focus-visible { outline: 2px solid var(--yellow); outline-offset: -2px; }
@@ -347,13 +332,11 @@ html { image-rendering: pixelated; }
 }
 @media (max-width: 380px) { .pop-count svg { display: none; } }
 
-/* ---------- 余白 ---------- */
 .rule-card h3 { margin-bottom: 14px; }
 .lesson-path { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .lesson-path .lessons { flex: 1 1 100%; margin-bottom: 12px; }
 .sticker-new { align-content: center; }
 
-/* ---------- 見出しの上の説明（番号・名前・さわり方）は枠なし。縦の中心をそろえる ---------- */
 .section-head .eyebrow {
   display: flex;
   flex-wrap: wrap;
@@ -385,13 +368,10 @@ html { image-rendering: pixelated; }
 }
 .tools .section-head .eyebrow .how svg { color: currentColor; }
 
-/* ---------- 道具：説明の見出しはなし。動かせる部分を横いっぱいに ---------- */
 .tool-panel { grid-template-columns: minmax(0, 1fr); gap: 16px; }
 @media (min-width: 900px) { .tool-panel { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 28px; } }
 .tool-text .switch, .tool-text .chip-row { margin: 0; }
 
-/* ---------- 昔のゲームの動き ---------- */
-/* 窓：まずバーが真ん中から左右に、次に中身が上から下へ、カクカク開く */
 .win { --barh: 48px; }
 .win-wait { clip-path: inset(0 50% 100% 50%); }
 .win-opening { animation: win-open .66s linear both; }
@@ -400,7 +380,7 @@ html { image-rendering: pixelated; }
   38% { clip-path: inset(0 0 calc(100% - var(--barh)) 0); animation-timing-function: steps(7, end); }
   100% { clip-path: inset(0 0 0 0); }
 }
-/* 見出し：会話の文字のように1文字ずつ。カーソルは場所を取らない */
+
 .tw-wait .tw { opacity: 0; }
 .tw-wait .tw.tw-on { opacity: 1; }
 .tw-cur { position: relative; }
@@ -414,7 +394,7 @@ html { image-rendering: pixelated; }
   background: var(--hp-pink);
   animation: twinkle .24s steps(2) infinite;
 }
-/* 押したところで、ドットがはじける */
+
 .px-bit {
   position: absolute;
   width: 6px;
@@ -424,7 +404,7 @@ html { image-rendering: pixelated; }
   animation: px-bit .44s steps(5) forwards;
 }
 @keyframes px-bit { to { transform: translate(var(--dx), var(--dy)); opacity: 0; } }
-/* 「タップ」などの印は押せる。押すと手が動き、さわれる所をゲームの矢印が指す */
+
 .section-head .how[role="button"] { cursor: pointer; user-select: none; -webkit-user-select: none; }
 .section-head .how[role="button"]:hover { color: var(--hp-pink); }
 .section-head .how[role="button"]:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
@@ -452,7 +432,6 @@ html { image-rendering: pixelated; }
   .how.poke svg, .game-cursor, .tw-cur::after { animation: none; }
 }
 
-/* ---------- 英語版：タイトルと見出しは Array（Fontshare）。本文はそのまま ---------- */
 html[lang="en"] .hero-catch,
 html[lang="en"] .section-head h2,
 html[lang="en"] .finale h2 {
@@ -466,14 +445,12 @@ html[lang="en"] .hero-catch { font-size: clamp(44px, 11vw, 84px); }
 html[lang="en"] .section-head h2 { font-size: clamp(38px, 8.4vw, 64px); }
 html[lang="en"] .finale h2 { font-size: clamp(48px, 12vw, 96px); }
 
-/* ---------- 道具：選んでいない板は場所を取らない。動かせる部分の文字を大きく ---------- */
 .tool-panel[hidden] { display: none !important; }
 @media (min-width: 900px) {
   .tool-demo .code, .tool-demo .console { font-size: 17px; line-height: 1.7; }
 }
 .section-head h2, .finale h2 { word-break: auto-phrase; }
 
-/* ---------- 02 読む順：二重の枠をやめて、上下二段に。コードを大きく ---------- */
 .order-grid, .order-grid { grid-template-columns: minmax(0, 1fr) !important; gap: 16px; }
 .order-card { padding: 18px 24px 14px; }
 .order-card h3 { margin: 0; font-size: 15px; color: var(--ink-2); }
@@ -481,22 +458,20 @@ html[lang="en"] .finale h2 { font-size: clamp(48px, 12vw, 96px); }
 @media (min-width: 720px) {
   .order-code { font-size: clamp(17px, 2.6vw, 30px); }
 }
-/* 番号どうしは、まっすぐの点線と、ドットの矢じりでつなぐ */
+
 .order-code svg.path path { stroke-linecap: butt; stroke-dasharray: 6 5; shape-rendering: crispEdges; }
 .order-code svg.path polygon { fill: var(--pink); stroke: none; shape-rendering: crispEdges; }
 
-/* ---------- コマ送り：窓が開く・見出しの文字・はじけるドットはカクカク。ずっと動くものは、なめらか寄り（1 秒に 12〜20 コマ） ---------- */
 .is-homepage .fl { animation-timing-function: steps(400, end) !important; }
 .is-homepage .fl::before, .is-homepage .fl img { animation-timing-function: steps(72, end) !important; }
 .is-homepage .desk::before { animation-timing-function: steps(240, end) !important; }
 .is-homepage .win-spin img { animation-timing-function: steps(12, end) !important; }
 .is-homepage .sticker-new::before { animation-timing-function: steps(144, end) !important; }
-/* 点滅は、ぱっと切り替える */
+
 .is-homepage .sticker-new b, .is-homepage .badge88.blink i, .is-homepage .tw-cur::after,
 .is-homepage .errins, .is-homepage .ide-status::before, .is-homepage .how.poke svg, .is-homepage .game-cursor { animation-timing-function: steps(2, end) !important; }
 .is-homepage .nav-logo::after, .is-homepage .hero-catch::after, .is-homepage .nav-links a::before, .is-homepage .gate-card *::before { animation-timing-function: steps(1, end) !important; }
 
-/* ---------- Frutiger Aero：テカテカのガラス ---------- */
 :root {
   --aero-gloss:
     linear-gradient(180deg, rgb(255 255 255 / 68%) 0%, rgb(255 255 255 / 18%) 42%, rgb(255 255 255 / 0%) 43%),
@@ -504,7 +479,7 @@ html[lang="en"] .finale h2 { font-size: clamp(48px, 12vw, 96px); }
   --aero-depth: linear-gradient(180deg, rgb(255 255 255 / 0%) 40%, rgb(0 40 110 / 16%) 100%);
   --aero-shine: linear-gradient(105deg, rgb(255 255 255 / 0%) 30%, rgb(255 255 255 / 75%) 48%, rgb(255 255 255 / 0%) 66%);
 }
-/* ボタン・札・タブ：もとの色の上に、上半分の光と、下からの照り返し */
+
 .is-homepage .btn, .is-homepage .icon-btn, .is-homepage .chip, .is-homepage .tool-tabs button,
 .is-homepage .pop-count, .is-homepage .lang-link, .is-homepage .lesson, .is-homepage .how-chip {
   background-image: var(--aero-gloss), var(--aero-depth);
@@ -512,7 +487,7 @@ html[lang="en"] .finale h2 { font-size: clamp(48px, 12vw, 96px); }
 .is-homepage .btn-blue, .is-homepage .btn-pink, .is-homepage .chip[aria-pressed="true"], .is-homepage .tool-tabs button[aria-selected="true"] {
   text-shadow: 0 1px 0 rgb(0 20 70 / 45%) !important;
 }
-/* 大事なボタンには、ときどき光が走る */
+
 .is-homepage .hero-cta .btn, .is-homepage #finaleBtn {
   background-image: var(--aero-gloss), var(--aero-depth), linear-gradient(180deg, var(--key-top), var(--key-bottom));
 }
@@ -532,14 +507,14 @@ html[lang="en"] .finale h2 { font-size: clamp(48px, 12vw, 96px); }
   0% { background-position: -150% 0, 0 0, 0 0; animation-timing-function: steps(10, end); }
   30%, 100% { background-position: 250% 0, 0 0, 0 0; }
 }
-/* 上のメニューは、すりガラス */
+
 .is-homepage .nav {
   background:
     linear-gradient(180deg, rgb(255 255 255 / 80%) 0%, rgb(255 255 255 / 50%) 50%, rgb(214 238 255 / 40%) 51%, rgb(255 255 255 / 62%) 100%);
   -webkit-backdrop-filter: blur(14px) saturate(1.7);
   backdrop-filter: blur(14px) saturate(1.7);
 }
-/* 窓のバーは、色つきのガラス。題名はうしろが光る */
+
 .win-bar {
   background:
     linear-gradient(180deg, rgb(255 255 255 / 72%) 0%, rgb(255 255 255 / 26%) 47%, rgb(255 255 255 / 0%) 49%, rgb(255 255 255 / 0%) 78%, rgb(255 255 255 / 40%) 100%),
@@ -550,7 +525,7 @@ html[lang="en"] .finale h2 { font-size: clamp(48px, 12vw, 96px); }
 .is-homepage .win-bar b { background: none; text-shadow: 0 0 6px #fff, 0 0 12px rgb(255 255 255 / 85%) !important; }
 .win-box:not(.win-zoom), .win-spin { background: linear-gradient(180deg, #fff 0 44%, #dcefff 45%, #f4fbff 100%); }
 .win-zoom { background: linear-gradient(var(--ink), var(--ink)) 3px 3px / 9px 9px no-repeat, linear-gradient(180deg, #fff 0 44%, #dcefff 45%, #f4fbff 100%); }
-/* 背景に、ガラスのあわ */
+
 .fl-bubble::before {
   content: "";
   position: absolute;
@@ -566,7 +541,6 @@ html[lang="en"] .finale h2 { font-size: clamp(48px, 12vw, 96px); }
   .is-homepage .hero-cta .btn-blue, .is-homepage .nav .btn-blue, .is-homepage #finaleBtn { animation: none; }
 }
 
-/* ---------- 足もと：info.pop というファイルを開いた見た目。押せるメニューと下の帯。中は中央揃え ---------- */
 .is-homepage .footer.win { position: relative; padding: 42px 0 0 !important; overflow: hidden; }
 .file-menu {
   display: flex;
@@ -667,12 +641,10 @@ html[lang="en"] .finale h2 { font-size: clamp(48px, 12vw, 96px); }
   .is-homepage .footer-bgm { width: calc(100% - 20px); }
 }
 
-/* ---------- ゲーム機とスピーカーも、ポップコーンと同じドット絵 ---------- */
 .icon-btn:has(.px-ico) { padding: 0; }
 .icon-btn .px-ico { width: 30px; min-width: 30px; height: 30px; flex: none; }
 .btn .px-ico { width: 24px; height: 24px; flex: none; }
 
-/* ---------- 日本語の見出し：チェックポイント．（ピリオド）（マルセ／よく飛ばない鳥）。15 ドットの字なので、15px きざみの大きさに ---------- */
 @font-face {
   font-family: "CP Period";
   src: url("fonts/cp-period.woff2") format("woff2");
@@ -688,10 +660,8 @@ html[lang="ja"] .hero-catch { font-size: 45px; font-size: round(down, clamp(45px
 html[lang="ja"] .section-head h2 { font-size: 30px; font-size: round(down, clamp(30px, 7.4vw, 60px), 15px); line-height: 1.25; }
 html[lang="ja"] .finale h2 { font-size: 45px; font-size: round(down, clamp(45px, 10vw, 90px), 15px); line-height: 1.2; }
 
-/* ---------- ドット絵のアイコン：音ボタンは確認画面のスピーカー、「試す」の例も ---------- */
 .ex-btn .ex-ico { box-sizing: border-box; width: 30px; height: 30px; padding: 1px; flex: none; background: #fffaf0; border: 2px solid var(--ink); }
 
-/* ---------- 02 読む順：枠の中はスクロールさせない。背景は方眼に >> ---------- */
 .order-code { overflow: visible; }
 .is-homepage .order {
   background:
@@ -699,7 +669,6 @@ html[lang="ja"] .finale h2 { font-size: 45px; font-size: round(down, clamp(45px,
     var(--hp-sky-l);
 }
 
-/* ---------- 上下の余白を詰める ---------- */
 .is-homepage .win { margin: 40px auto; }
 .is-homepage .section.win { padding: 84px 0 52px; }
 .is-homepage .finale.win { padding: 100px 0 88px; }
@@ -710,7 +679,6 @@ html[lang="ja"] .finale h2 { font-size: 45px; font-size: round(down, clamp(45px,
   .is-homepage .finale.win { padding: 80px 0 72px; }
 }
 
-/* ---------- 動きはゲーム風に：回したり斜めにしたりせず、コマ送りで跳ねる・弾む・ふるえる ---------- */
 @keyframes fl-rise {
   0% { transform: translateY(0); opacity: 0; }
   6% { opacity: 1; }
@@ -786,13 +754,11 @@ html[lang="ja"] .finale h2 { font-size: 45px; font-size: round(down, clamp(45px,
   100% { transform: none; }
 }
 
-/* ---------- 05 道具（ピンクの地）：見出しの上の説明とさわり方も白に ---------- */
 .is-homepage .tools .section-head .eyebrow,
 .is-homepage .tools .section-head .eyebrow span,
 .is-homepage .tools .section-head .eyebrow .hows .how { color: #fff; }
 .is-homepage .tools .section-head .how[role="button"]:hover { color: var(--yellow); }
 
-/* ---------- 03 はじめの値：数は −/+ で、数字は玉をタップ。サイコロは名前つきのボタン ---------- */
 .st-source .src-ball { color: var(--ink); cursor: pointer; }
 .st-source .src-ball:hover { outline: 2px solid var(--ink); outline-offset: 1px; }
 .src-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
@@ -842,7 +808,6 @@ html[lang="ja"] .finale h2 { font-size: 45px; font-size: round(down, clamp(45px,
 .src-roll .die-face.f5 { transform: rotateY(-90deg) translateZ(10px); }
 .src-roll .die-face.f6 { transform: rotateY(180deg) translateZ(10px); }
 
-/* ---------- 02 読む順：動き終わったら右端に大きな顔（入れ子はぐるぐる、PopCorn は大笑い） ---------- */
 .order-card { position: relative; }
 .order-face {
   position: absolute;
@@ -871,7 +836,6 @@ html[lang="ja"] .finale h2 { font-size: 45px; font-size: round(down, clamp(45px,
   .order-face { right: 40px; width: 100px; height: 100px; margin-top: -50px; }
 }
 
-/* ---------- 03 標準関数図鑑：左が画面、右がタイプ・一覧・ページ送り。板は工作室と同じ有孔ボード ---------- */
 .dex {
   display: grid;
   gap: 16px;
@@ -962,7 +926,6 @@ html[lang="ja"] .finale h2 { font-size: 45px; font-size: round(down, clamp(45px,
   overflow-wrap: anywhere;
 }
 
-/* 流れの図：値（枠の色と下の札が型）→ 関数の箱 → 値。玉が上から下へ流れる */
 .dex-flow { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px 6px 4px; }
 .dex-val {
   position: relative;
@@ -1195,11 +1158,9 @@ html[lang="ja"] .finale h2 { font-size: 45px; font-size: round(down, clamp(45px,
   .dex-screen.blink, .dex-flow.go .dex-val, .dex-flow.go .dex-fn, .dex-flow.go .dex-link i { animation: none; }
 }
 
-/* ---------- Playground の文字は、どこでも 08 の札と同じドットの英字 ---------- */
 .pg { font-family: "Silkscreen", "DotGothic16", monospace; font-weight: 700; letter-spacing: .02em; }
 .btn .pg, .footer-links .pg, .fm-list .pg { font-size: .92em; }
 
-/* ---------- 大きめの短い文は、見出しと同じチェックポイント．（ピリオド）。15px きざみ ---------- */
 html[lang="ja"] .start-card h3:not(.pg), html[lang="ja"] .rule-card h3 {
   font-family: "CP Period", "DotGothic16", var(--jp);
   font-weight: 400;
@@ -1210,16 +1171,13 @@ html[lang="ja"] .start-card h3:not(.pg), html[lang="ja"] .rule-card h3 {
   word-break: auto-phrase;
 }
 
-/* ---------- 左上のロゴ：カーソルなしで大きく ---------- */
 .nav-logo::after { display: none; }
 .nav-logo img { width: 160px; }
 @media (min-width: 720px) { .nav-logo img { width: 204px; } }
 @media (max-width: 380px) { .nav-logo img { width: 136px; } }
 
-/* ---------- ポップした数は、跳ねずに数字だけ変わる ---------- */
 .pop-count.bump { animation: none; }
 
-/* ---------- 権利表記：スマホでは 1 つずつ改行して中央に ---------- */
 .is-homepage .footer-bgm .nw { display: inline-block; }
 @media (max-width: 719px) {
   .is-homepage .footer-bgm .credit-sep { display: none; }
@@ -1227,17 +1185,13 @@ html[lang="ja"] .start-card h3:not(.pg), html[lang="ja"] .rule-card h3 {
   .is-homepage .footer-bgm .credit-part + .credit-part { margin-top: 6px; }
 }
 
-/* ---------- 88×31 のバッジ：長い字は 2 行に ---------- */
 .badge88 i { white-space: pre; text-align: center; line-height: 1.1; }
 
-/* ---------- 英語版のトップ「pop.」：ドットのふちも中も、同じ虹のグラデーション ---------- */
 html[lang="en"] .is-homepage .hero-catch em, html[lang="en"].is-homepage .hero-catch em { -webkit-text-stroke: 1.5px transparent; }
 @media (min-width: 1100px) { .nav-logo img { width: 272px; } }
 
-/* ---------- 「さあ、」の「、」は半角ぶんで数えて、行をまんなかに ---------- */
 .half { letter-spacing: -.5em; }
 
-/* ---------- 06 試す：実行ボタンは窓のバーの右上。Playground で開くボタンはなし ---------- */
 .ide-bar { flex-wrap: nowrap; min-width: 0; }
 .ide-bar .window-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ide-status { flex: none; }
@@ -1250,21 +1204,17 @@ html[lang="en"] .is-homepage .hero-catch em, html[lang="en"].is-homepage .hero-c
   .ide-bar .window-dots { display: none; }
 }
 
-/* ---------- 04 FizzBuzz：凡例はなし。再生ボタンは中央 ---------- */
 .fb-legend { justify-content: center; }
 .fb-legend .btn { margin-left: 0; }
 .fb-legend { margin-top: 24px; font-size: inherit; }
 
-/* ---------- 字体のきまり（12/07）：見出しはチェックポイント．（英語版は Array）、本文・ボタン・コードは DotGothic16、番号・ファイル名・英字の札は Silkscreen ---------- */
 html[lang="ja"] .order-card h3 { font-family: "CP Period", "DotGothic16", var(--jp); font-weight: 400; font-synthesis: none; font-size: 15px; letter-spacing: 0; }
 .window-name, .lang-link { font-family: "Silkscreen", "DotGothic16", monospace; font-weight: 700; letter-spacing: .02em; }
 
-/* ---------- 図鑑の一覧：左の色は枠線ではなく、まっすぐな帯 ---------- */
 .dex-tile { --bar: 8px; position: relative; border-left: 2px solid var(--ink); padding-left: calc(var(--bar) + 8px); }
 .dex-tile::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: var(--bar); background: var(--tc); }
 @media (max-width: 719px) { .dex-tile { --bar: 6px; padding-left: calc(var(--bar) + 6px); border-left-width: 2px; } }
 
-/* ---------- 図鑑：PC は画面の高さを固定し、流れの図は残りの真ん中に。段の多い図は詰める ---------- */
 @media (min-width: 900px) {
   .dex-screen { height: 590px; min-height: 0; }
   .dex-flow { min-height: 0; overflow: auto; justify-content: safe center; padding-top: 4px; }
@@ -1275,12 +1225,10 @@ html[lang="ja"] .order-card h3 { font-family: "CP Period", "DotGothic16", var(--
   .dex-flow[data-n="3"] .dex-val { gap: 4px; }
 }
 
-/* ---------- トップの大きなロゴが見えている間は、上のヘッダーを隠す（ロゴを 2 つ並べない） ---------- */
 .nav { transition: transform .3s steps(4, end), opacity .3s steps(4, end); }
 .nav.nav-away:not(:focus-within) { transform: translateY(-100%); opacity: 0; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .nav { transition: none; } }
 
-/* ---------- 図鑑：切りかえはちかちかさせず、なめらかに ---------- */
 .dex-screen { overflow: hidden; }
 .dex-screen.swap > * { animation: dex-swap .28s ease-out both; }
 @keyframes dex-swap { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
@@ -1291,11 +1239,9 @@ html[lang="ja"] .order-card h3 { font-family: "CP Period", "DotGothic16", var(--
 @keyframes dex-fn-smooth { 0%, 100% { background: var(--night-2); } 50% { background: #2d4392; } }
 @media (prefers-reduced-motion: reduce) { .dex-screen.swap > *, .dex-flow.go .dex-val, .dex-flow.go .dex-fn { animation: none; } }
 
-/* ---------- トップは、左にロゴと文、右にコンピューター ---------- */
 .hero-logo-box { position: relative; display: block; width: min(100%, 544px); }
 .is-homepage .hero-logo { display: block; width: 100%; animation: none; }
 
-/* ロゴ：粒が弾けて 1 文字ずつ組み上がる（コマ送り） */
 .hero-logo-box.building .hero-logo { visibility: hidden; }
 .logo-pieces { position: absolute; inset: 0; pointer-events: none; }
 .logo-pieces i { position: absolute; top: 0; bottom: 0; background-repeat: no-repeat; opacity: 0; }
@@ -1306,12 +1252,10 @@ html[lang="ja"] .order-card h3 { font-family: "CP Period", "DotGothic16", var(--
   100% { opacity: 1; transform: none; }
 }
 
-/* 読み込み直後、ポップコーンが上から降って下へ去っていく */
 .pop-rain { position: fixed; inset: 0; z-index: 60; overflow: hidden; pointer-events: none; }
 .pop-rain span { position: absolute; top: 0; }
 .pop-rain .pop-photo { display: block; width: 100%; height: 100%; }
 
-/* デモ：コードが打たれ、値が >> を下へ流れていく */
 @media (prefers-reduced-motion: no-preference) {
   .hero-line code { clip-path: inset(0 100% 0 0); }
   .hero-line.typed code { animation: hero-type calc(var(--n) * 32ms) steps(var(--n), end) forwards; }
@@ -1329,7 +1273,6 @@ html[lang="ja"] .order-card h3 { font-family: "CP Period", "DotGothic16", var(--
   pointer-events: none;
 }
 
-/* デモをダイナミックに：>> が光り、値が弾んで着地し、結果で画面が揺れる */
 .hero-line .t-pipe { display: inline-block; }
 .hero-line.zap .t-pipe { animation: pipe-zap .55s ease-out; }
 @keyframes pipe-zap {
@@ -1362,10 +1305,8 @@ html[lang="ja"] .order-card h3 { font-family: "CP Period", "DotGothic16", var(--
   .hero-line.zap .t-pipe, .hero-line.shown .val, .hero-demo .crt.boom, .hero-demo .crt.boom .hero-line:last-child .val, .hero-demo .crt.boom .hero-readout > b { animation: none; }
 }
 
-/* 説明の中の >> は、枠の上下まんなかに */
 .hero-lead .pipe-chip { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; height: 1.6em; padding: 0 .4em .32em; line-height: 1; vertical-align: .05em; }
 
-/* ---------- 窓のバー：ボタンに意味を持たせる（左：前の窓へ／まんなか：ポップ／右：次の窓へ） ---------- */
 .win-bar { height: 46px; }
 .win-bar button { padding: 0; font: inherit; color: var(--ink); cursor: pointer; }
 .win-box, .win-spin { display: grid; place-items: center; }
@@ -1394,7 +1335,6 @@ html[lang="ja"] .order-card h3 { font-family: "CP Period", "DotGothic16", var(--
 }
 @media (prefers-reduced-motion: reduce) { .win-spin:hover img, .win-prev:hover svg, .win-next:hover svg { animation: none; } }
 
-/* ---------- トップのデモは、ブラウン管の筐体のまま。中のタブ（窓のバー）は、ほかの窓と同じ作り ---------- */
 .is-homepage .hero-demo .crt { transform: none; }
 .is-homepage .crt .window.win { width: auto; margin: 0; padding-top: 46px; border: 0; border-radius: 16px / 22px; background: var(--night); overflow: hidden; }
 .is-homepage .crt .window .win-bar { --win: var(--yellow); }
@@ -1404,7 +1344,6 @@ html[lang="ja"] .order-card h3 { font-family: "CP Period", "DotGothic16", var(--
 .is-homepage .hero-demo .sticker-new { top: auto; left: auto; right: -34px; bottom: -44px; z-index: 7; }
 @media (max-width: 719px) { .is-homepage .hero-demo .sticker-new { right: -8px; bottom: -40px; } }
 
-/* ---------- 上のメニュー：窓ごとの種（文字なし）。見たところまで弾けたポップコーンに ---------- */
 .nav-links { gap: 2px; }
 .nav-seed { position: relative; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; }
 .nav-seed img { grid-area: 1 / 1; display: block; object-fit: contain; }
@@ -1418,7 +1357,6 @@ html[lang="ja"] .order-card h3 { font-family: "CP Period", "DotGothic16", var(--
 .nav-seed:hover img { animation: win-hop .5s steps(5, end) infinite; }
 @media (prefers-reduced-motion: reduce) { .nav-seed.hop .seed-pop, .nav-seed:hover img { animation: none; } }
 
-/* ロゴが組み上がったあとで、文とボタンが順に出る */
 .hero.hold .hero-catch, .hero.hold .hero-lead, .hero.hold .hero-cta, .hero.hold .hero-hint { visibility: hidden; }
 .hero-copy .rise { animation: hero-rise .5s ease-out both; }
 @keyframes hero-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
@@ -1430,12 +1368,10 @@ html[lang="ja"] .order-card h3 { font-family: "CP Period", "DotGothic16", var(--
 .nav-links .nav-seed { display: grid; place-items: center; width: 34px; height: 34px; }
 .nav-links .nav-seed::before { content: none; display: none; }
 
-/* 音の確認：跳ねるのは芯芯 */
 .gate-corn, .gate-corn-art { width: 72px; height: 120px; }
 .gate-corn-art { display: block; image-rendering: pixelated; }
 @media (max-width: 420px) { .gate-corn, .gate-corn-art { width: 54px; height: 90px; } }
 
-/* ---------- 芯芯：トップののぞき・08 の紹介・最後の窓 ---------- */
 .hero-demo .crt { position: relative; z-index: 1; }
 .hero-peek { position: absolute; z-index: 0; right: 14%; bottom: calc(100% - 140px); width: 72px; height: 120px; image-rendering: pixelated; pointer-events: none; opacity: 0; }
 .hero:not(.hold) .hero-peek { opacity: 1; animation: xin-peek 1.2s steps(4, jump-none) 2.4s both; }
@@ -1472,7 +1408,6 @@ html[lang="ja"] .order-card h3 { font-family: "CP Period", "DotGothic16", var(--
 @media (max-width: 719px) { .xin-grid { grid-template-columns: 1fr; gap: 20px; } .xin-stage { width: 100%; } }
 @media (prefers-reduced-motion: reduce) { .xin-sprite, .finale-xin.hop, .hero:not(.hold) .hero-peek { animation: none; } .hero:not(.hold) .hero-peek { bottom: calc(100% - 62px); } }
 
-/* 1 列になる幅では、ロゴと文を中央に */
 @media (max-width: 979px) {
   .hero-copy { text-align: center; }
   .hero-copy .hero-logo-box { margin-inline: auto; }
@@ -1480,10 +1415,8 @@ html[lang="ja"] .order-card h3 { font-family: "CP Period", "DotGothic16", var(--
   .hero-copy .hero-cta { justify-content: center; }
 }
 
-/* 02：スマホでは、コードを大きめに */
 @media (max-width: 719px) { .order-card { padding-inline: 12px; } .order-code { font-size: clamp(11px, 3.3vw, 20px); } }
 
-/* 最初の窓と、ぼかしの背景：ぼかしをやめて、ドットの網掛けに */
 .gate, .gate-card:has(+ *), .gate-backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; }
 .gate {
   background-color: #26356f;
@@ -1492,15 +1425,12 @@ html[lang="ja"] .order-card h3 { font-family: "CP Period", "DotGothic16", var(--
   image-rendering: pixelated;
 }
 
-/* コマンドの欄：横に流さず、折り返す */
 .copy-box pre { white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: hidden; }
 
-/* 読みやすさ：04 の光る行は淡い黄色と濃い字、05 の見出し上の小さな字は濃い色 */
 .code .ln.hit { background: var(--yellow-l, #fff1b8); box-shadow: inset 4px 0 0 var(--yellow); }
 .code .ln.hit .t-kw, .code .ln.hit .t-pipe, .code .ln.hit .t-fn, .code .ln.hit .t-str, .code .ln.hit .t-num, .code .ln.hit .t-op { filter: brightness(.72) saturate(1.2); }
 .is-homepage .tools .section-head .eyebrow { color: var(--ink); }
 
-/* 音の確認の窓：芯芯もジャンプする（コマ送り） */
 .gate-corn-art.xin-sprite { width: 72px; height: 128px; background-size: 432px 128px; image-rendering: pixelated; animation: xin-frames-s 1.6s step-end infinite, xin-lift-s 1.6s step-end infinite; }
 .gate-corn { height: 128px; }
 @media (max-width: 420px) { .gate-corn-art.xin-sprite { width: 54px; height: 96px; background-size: 324px 96px; animation-name: xin-frames-m, xin-lift-m; } .gate-corn { height: 96px; } }
@@ -1514,7 +1444,6 @@ html[lang="ja"] .order-card h3 { font-family: "CP Period", "DotGothic16", var(--
 }
 @media (prefers-reduced-motion: reduce) { .gate-corn-art.xin-sprite { animation: none; } }
 
-/* 04：左の「結果」の下を、右の数字の並びの下にそろえる */
 @media (min-width: 960px) {
   .check-grid { align-items: stretch; row-gap: 22px; }
   .check-right { display: contents; }
@@ -1532,18 +1461,15 @@ html[lang="ja"] .order-card h3 { font-family: "CP Period", "DotGothic16", var(--
 .xin-grid { max-width: 980px; grid-template-columns: auto minmax(0, 1fr); align-items: start; }
 @media (max-width: 719px) { .xin-grid { grid-template-columns: minmax(0, 1fr); } .xin-stage { width: 100%; } }
 
-/* ブラウン管：外の筐体・黒い縁・画面の角丸を、同じ中心の丸みにそろえる（画面 16 → 縁 +8 → 筐体 +14） */
 .is-homepage .hero-demo .crt { border-radius: 38px 38px 16px 16px !important; }
 .is-homepage .crt .window.win, .is-homepage .crt .window { border-radius: 16px !important; }
 @media (max-width: 719px) { .is-homepage .hero-demo .crt { border-radius: 30px 30px 14px 14px !important; } }
 
-/* 足もとのバッジ：字が切れないよう、字の長さにあわせて広げる（最小は 88px） */
 .badge88 { width: auto; min-width: 88px; }
 .badge88 b, .badge88 i { flex: 0 0 auto; padding: 0 5px; }
 .badge88 b { flex-grow: 1; }
 .badge88 i { min-width: 24px; }
 
-/* 08：左の絵の枠と、右の文の枠の縦幅をそろえる */
 @media (min-width: 720px) { .xin-grid { align-items: stretch; } .xin-stage { align-content: end; padding-bottom: 16px; } }
 
 .xin-right { display: grid; gap: 14px; min-width: 0; grid-template-rows: auto 1fr; }

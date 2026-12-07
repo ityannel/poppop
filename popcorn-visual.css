@@ -1,12 +1,3 @@
-/*
- * PopCorn Playground — visual refinement layer
- *
- * This file intentionally sits after playground.css. It keeps the existing
- * layout and behaviour intact while making the everyday workspace quieter.
- * Pop is reserved for the logo colours, small print-like offsets and moments
- * that deserve attention.
- */
-
 :root {
   --pv-blue: #3979f6;
   --pv-cyan: #16b3d1;
@@ -73,7 +64,6 @@ body {
   font-feature-settings: "palt" 1;
 }
 
-/* Header: the logo carries the character, the surrounding chrome stays calm. */
 .app-header {
   height: 60px;
   gap: 18px;
@@ -122,7 +112,6 @@ body {
   transform: translateY(-50%) rotate(5deg);
 }
 
-/* Command bar: one obvious action, everything else quiet. */
 .toolbar {
   min-height: 46px;
   gap: 6px;
@@ -399,7 +388,6 @@ body.is-running #stopButton {
   background: var(--pv-border);
 }
 
-/* Workspace: editor first, support panes stable and deliberately quieter. */
 .workspace {
   position: relative;
   height: calc(100vh - 106px);
@@ -634,7 +622,6 @@ body.is-resizing-workspace {
   background: rgb(85 217 160 / 10%);
 }
 
-/* Editor and terminal belong to one visual family. */
 .pane-title {
   min-height: 40px;
   padding: 0 13px;
@@ -879,7 +866,6 @@ body[data-run-feedback="error"] .result-column {
   box-shadow: inset 0 3px 0 rgb(255 91 120 / 72%);
 }
 
-/* Tutor: warm and characterful, but never louder than the code. */
 .lesson-panel {
   gap: 9px;
   padding: 12px 14px;
@@ -1292,7 +1278,6 @@ body[data-run-feedback="error"] .result-column {
   display: none;
 }
 
-/* Keyboard focus is strong without making every idle control loud. */
 .button:focus-visible,
 .icon-button:focus-visible,
 .side-tab:focus-visible,
@@ -1321,7 +1306,6 @@ summary:focus-visible {
   outline-color: #2459a8;
 }
 
-/* Mid-size screens: preserve the run → result loop instead of squeezing 3 panes. */
 @media (max-width: 1080px) and (min-width: 901px) {
   .workspace-resizer {
     display: none;
