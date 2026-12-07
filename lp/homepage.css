@@ -1479,3 +1479,23 @@ html[lang="ja"] .order-card h3 { font-family: "CP Period", "DotGothic16", var(--
   .hero-copy .hero-lead { margin-inline: auto; }
   .hero-copy .hero-cta { justify-content: center; }
 }
+
+/* 02：スマホでは、コードを大きめに */
+@media (max-width: 719px) { .order-card { padding-inline: 12px; } .order-code { font-size: clamp(11px, 3.3vw, 20px); } }
+
+/* 最初の窓と、ぼかしの背景：ぼかしをやめて、ドットの網掛けに */
+.gate, .gate-card:has(+ *), .gate-backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.gate {
+  background-color: rgb(19 32 74 / 55%);
+  background-image: conic-gradient(rgb(19 32 74 / 55%) 25%, transparent 0 50%, rgb(19 32 74 / 55%) 0 75%, transparent 0);
+  background-size: 4px 4px;
+  image-rendering: pixelated;
+}
+
+/* コマンドの欄：横に流さず、折り返す */
+.copy-box pre { white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: hidden; }
+
+/* 読みやすさ：04 の光る行は淡い黄色と濃い字、05 の見出し上の小さな字は濃い色 */
+.code .ln.hit { background: var(--yellow-l, #fff1b8); box-shadow: inset 4px 0 0 var(--yellow); }
+.code .ln.hit .t-kw, .code .ln.hit .t-pipe, .code .ln.hit .t-fn, .code .ln.hit .t-str, .code .ln.hit .t-num, .code .ln.hit .t-op { filter: brightness(.72) saturate(1.2); }
+.is-homepage .tools .section-head .eyebrow { color: var(--ink); }
