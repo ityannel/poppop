@@ -600,3 +600,35 @@ html[lang="en"] .finale h2 { font-size: clamp(48px, 12vw, 96px); }
 @media (prefers-reduced-motion: reduce) {
   .is-homepage .hero-cta .btn-blue, .is-homepage .nav .btn-blue, .is-homepage #finaleBtn { animation: none; }
 }
+
+/* ---------- 足もと：info.pop。ロゴを横いっぱいに、その下にリンクとスタンプ ---------- */
+.is-homepage .footer-inner { display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px; }
+.is-homepage .footer-about { order: 0; }
+.is-homepage .footer-about img { display: block; width: 100%; height: auto; margin: 0; image-rendering: pixelated; }
+.is-homepage .footer-links { order: 1; display: flex; flex-wrap: wrap; gap: 10px; }
+.is-homepage .footer-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 2.5px solid var(--ink);
+  background-color: #fff;
+  background-image: var(--aero-gloss), var(--aero-depth);
+  color: var(--ink);
+  font: 700 15px/1.2 var(--jp);
+  text-decoration: none;
+}
+.is-homepage .footer-links li:nth-child(1) a { background-color: var(--blue); color: #fff; text-shadow: 0 1px 0 rgb(0 20 70 / 45%) !important; }
+.is-homepage .footer-links li:nth-child(2) a { background-color: var(--hp-lav-l); }
+.is-homepage .footer-links li:nth-child(3) a { background-color: var(--hp-mint-l); }
+.is-homepage .footer-links li:nth-child(4) a { background-color: var(--hp-pink-l); }
+.is-homepage .footer-links li:nth-child(5) a { background-color: var(--yellow); }
+.is-homepage .footer-links a:hover { transform: translate(-2px, -2px); }
+.is-homepage .footer-links a:active { transform: translate(2px, 2px); }
+.is-homepage .footer .badges { order: 2; }
+.is-homepage .footer .construction { order: 3; justify-self: start; }
+.is-homepage .footer-bgm { order: 4; }
+.is-homepage .footer-credit { order: 5; margin: 0; }
+@media (max-width: 719px) {
+  .is-homepage .footer-links a { min-height: 40px; padding: 6px 14px; font-size: 14px; }
+}

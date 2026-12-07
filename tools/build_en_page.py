@@ -152,10 +152,8 @@ TEXT = [
     (">Playground をひらく<", ">Open the Playground<"),
     ('空いている所をタップ', 'Tap anywhere'),
     # footer
-    ('函館高専の「いちゃ」がつくっている実験中のプログラミング言語', 'An experimental programming language by Itya, NIT Hakodate College'),
     (">言語仕様<", ">Language spec (Japanese)<"),
     ('デザイン・開発 <a href="https://itya.site/">いちゃ</a> ― 会いに行くデザイン。', 'Design and code by <a href="https://itya.site/">Itya</a> ― 会いに行くデザイン。'),
-    ("<span>コードは MIT ライセンス</span>", "<span>Code under the MIT License</span>"),
 ]
 
 # Japanese that stays on purpose: the language switch, Robot's Japanese name,
