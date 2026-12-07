@@ -42,14 +42,9 @@ PATHS = [
 # Longer texts first, so a short text never breaks a longer one.
 TEXT = [
     # head
-    ("PopCorn｜書いた順に動く、小さなプログラミング言語", "PopCorn | A tiny language that runs in the order you write"),
     (
-        "PopCorn は、値を >> で左から右へつないでいく、小さなプログラミング言語。読んだ順に、何が起きるかがわかります。ブラウザですぐに試せます。",
-        "PopCorn is a tiny programming language where values flow left to right through >>. Read it once and you know what happens. Try it right in your browser.",
-    ),
-    (
-        "値を >> で左から右へつないでいく、小さなプログラミング言語。ブラウザですぐに試せます。",
-        "A tiny programming language where values flow left to right through >>. Try it right in your browser.",
+        "ポップポップポップポップ！ポップなプログラミングを楽しんでください。",
+        "Pop pop pop pop! Enjoy pop programming.",
     ),
     # nav
     (">本文へ<", ">Skip to content<"),
