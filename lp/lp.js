@@ -1274,14 +1274,14 @@
     whenVisible($("#labTrack"), () => { if (!labSeen) { labSeen = true; renderLab(0); } });
   }
 
-  /* ---------- 03 標準関数図鑑：タイプで分けて、ページをめくって、えらぶと画面に出る ---------- */
+  /* ---------- 03 標準関数図鑑：タイプで分けて、ページをめくって、えらぶと流れの図が出る ---------- */
   const DEX = window.POP_DEX;
   if (DEX && $("#zukan")) {
     const PAGE = 12;
     const SEEN_KEY = "pc-dex-seen";
     const all = DEX.entries;
     const typeName = Object.fromEntries(DEX.types.map((t) => [t.id, L(t.ja, t.en)]));
-    const dex = { type: "all", page: 0, no: 1 };
+    const dex = { type: "all", page: 0, no: 1, input: 0 };
     let seen = new Set();
     try { seen = new Set(JSON.parse(store.get(SEEN_KEY) || "[]")); } catch { seen = new Set(); }
     const saveSeen = () => store.set(SEEN_KEY, JSON.stringify([...seen]));
@@ -1289,22 +1289,58 @@
     const shown = () => (dex.type === "all" ? all : all.filter((e) => e.type === dex.type));
     const screen = $("#dexScreen");
     const grid = $("#dexGrid");
-    let typing = 0;
+    const TYPE_WORD = { Any: L("なんでも", "Any"), Block: L("式", "Block"), Error: L("エラー", "Error") };
+    const TYPE_RE = /(Any|Block|Bool|Dict|Error|List|Num|Str|Tuple|null)/;
 
-    function typeOut(el, text) {
-      const token = ++typing;
-      if (reduced) { el.textContent = text; return; }
-      const chars = Array.from(text);
-      const step = Math.max(1, Math.ceil(chars.length / 18));
-      let n = 0;
-      const tick = () => {
-        if (token !== typing) return;
-        n = Math.min(chars.length, n + step);
-        el.textContent = chars.slice(0, n).join("");
-        if (n < chars.length) setTimeout(tick, 28);
+    const chips = (text) => text.split(TYPE_RE).map((part, i) => (i % 2
+      ? `<span class="dex-t" data-t="${part}">${esc(TYPE_WORD[part] || part)}</span>`
+      : part.trim() ? `<span class="dex-p">${esc(part.trim())}</span>` : "")).join("");
+
+    function sigLine(e) {
+      const [given, args, out] = e.sig;
+      const name = e.name.split(" ")[0];
+      const call = `<code class="dex-sig-fn">${esc(name)}</code>${args ? `<span class="dex-p">(</span>${chips(args)}<span class="dex-p">)</span>` : ""}`;
+      const pipe = '<b class="dex-pipe-op" aria-hidden="true">&gt;&gt;</b>';
+      return `<p class="dex-sig" aria-label="${esc(L("入力と出力の形", "Input and output"))}">${given ? `<span class="dex-sig-part">${chips(given)}</span>${pipe}` : ""}<span class="dex-sig-part">${call}</span>${pipe}<span class="dex-sig-part">${chips(out)}</span></p>`;
+    }
+
+    function flowHtml(e) {
+      const flow = e.flows[dex.input];
+      const headFn = flow.length === e.fns.length;
+      const many = e.flows.length > 1;
+      const last = flow.length - 1;
+      const parts = [];
+      const value = ([text, type], k, step) => {
+        const isIn = !headFn && k === 0;
+        const isOut = k === last;
+        const note = isOut && e.out ? L(e.out, e.outEn) : "";
+        const tag = isIn ? "IN" : isOut ? "OUT" : "";
+        const body = `${tag ? `<span class="dex-tag">${tag}</span>` : ""}<span class="dex-v${note ? " is-note" : ""}">${esc(note || text)}</span><span class="dex-vt">${chips(type)}</span>`;
+        const t = esc(type.split(" ")[0]);
+        if (isIn && many) {
+          const label = `${L("入力を変える", "Change the input")} ${dex.input + 1}/${e.flows.length}: ${text}`;
+          return `<button type="button" class="dex-val is-in is-tap" data-t="${t}" style="--s:${step}" aria-label="${esc(label)}">${body}<span class="dex-cycle" aria-hidden="true"><svg><use href="#i-tap"/></svg>${dex.input + 1}/${e.flows.length}</span></button>`;
+        }
+        return `<div class="dex-val${isIn ? " is-in" : ""}${isOut ? " is-out" : ""}" data-t="${t}" style="--s:${step}">${body}</div>`;
       };
-      el.textContent = "";
-      setTimeout(tick, 120);
+      const pipe = (step, end) => `<span class="dex-link${end ? " is-end" : ""}" style="--s:${step}" aria-hidden="true"><i></i></span>`;
+      if (!headFn) parts.push(value(flow[0], 0, 0));
+      e.fns.forEach((fn, i) => {
+        const k = headFn ? i : i + 1;
+        if (!headFn || i > 0) parts.push(pipe(i));
+        parts.push(`<pre class="dex-fn code code-dark${i === e.focus ? " is-focus" : ""}" style="--s:${i}">${highlight(fn)}</pre>`);
+        parts.push(pipe(i, true));
+        parts.push(value(flow[k], k, i + 1));
+      });
+      return parts.join("");
+    }
+
+    function playFlow() {
+      const flow = $(".dex-flow", screen);
+      if (!flow) return;
+      flow.classList.remove("go");
+      void flow.offsetWidth;
+      flow.classList.add("go");
     }
 
     function renderTabs() {
@@ -1323,22 +1359,24 @@
           <span class="dex-tile-no">${no3(e.no)}</span><span class="dex-tile-name">${esc(e.name)}</span>
         </button></li>`).join("");
       $("#dexPageNo").textContent = `${dex.page + 1} / ${pages}`;
+      $("#dexFound").innerHTML = `${L("みつけた", "Found")} <b>${seen.size}</b> / ${all.length}`;
+    }
+
+    function renderFlow() {
+      $(".dex-flow", screen).innerHTML = flowHtml(all[dex.no - 1]);
+      playFlow();
     }
 
     function renderScreen() {
       const e = all[dex.no - 1];
-      const out = EN && e.outEn ? e.outEn : e.out;
       screen.innerHTML = `
         <div class="dex-head"><span class="dex-no">No.${no3(e.no)}</span><span class="dex-type ty-${e.type}">${esc(typeName[e.type])}</span></div>
         <h3 class="dex-name">${esc(e.name)}</h3>
         <p class="dex-say">${esc(L(e.ja, e.en))}</p>
-        <pre class="dex-code code code-dark">${highlight(e.code)}</pre>
-        <p class="dex-out"><span class="dex-arrow" aria-hidden="true">▶</span><output></output></p>
-        <div class="dex-foot">
-          <span class="dex-found">${L("みつけた", "Found")} <b>${seen.size}</b> / ${all.length}</span>
-          ${e.play ? `<a class="btn btn-small btn-blue dex-open" href="${playgroundUrl(e.play)}">${L("Playground で試す", "Try in Playground")}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>` : ""}
-        </div>`;
-      typeOut($(".dex-out output", screen), out);
+        ${sigLine(e)}
+        ${e.setup ? `<pre class="dex-setup code code-dark">${highlight(e.setup)}</pre>` : ""}
+        <div class="dex-flow"></div>`;
+      renderFlow();
       screen.classList.remove("blink");
       void screen.offsetWidth;
       screen.classList.add("blink");
@@ -1346,6 +1384,7 @@
 
     function pick(no) {
       dex.no = no;
+      dex.input = 0;
       const name = all[no - 1].name;
       if (!seen.has(name)) { seen.add(name); saveSeen(); }
       renderScreen();
@@ -1375,6 +1414,16 @@
       const box = screen.getBoundingClientRect();
       if (box.top < 60 || box.top > window.innerHeight * 0.6) screen.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
     });
+    screen.addEventListener("click", (event) => {
+      const input = event.target.closest(".dex-val.is-tap");
+      if (!input) return;
+      const e = all[dex.no - 1];
+      dex.input = (dex.input + 1) % e.flows.length;
+      track("pc_lp_dex_input", e.name);
+      burstAt(input, 0.35);
+      renderFlow();
+      $(".dex-val.is-tap", screen)?.focus({ preventScroll: true });
+    });
     const turn = (dir, button) => {
       dex.page += dir;
       burstAt(button, 0.35);
@@ -1382,10 +1431,10 @@
     };
     $("#dexPrev").addEventListener("click", (event) => turn(-1, event.currentTarget));
     $("#dexNext").addEventListener("click", (event) => turn(1, event.currentTarget));
-    screen.addEventListener("click", (event) => { if (event.target.closest(".dex-open")) track("pc_lp_open", "dex"); });
 
     renderTabs();
     pick(1);
+    whenVisible(screen, playFlow);
   }
 
   /* ---------- 04 fizzbuzz ---------- */
