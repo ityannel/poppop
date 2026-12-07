@@ -236,7 +236,7 @@
 
   /* ---------- BGM：🔊 を押したときだけ、フェードで入ってループする ---------- */
   const BGM = DATA.bgm && DATA.bgm.src ? DATA.bgm : null;
-  const BGM_VOLUME = 0.32;
+  const BGM_VOLUME = 0.6;
   let bgmGain = null;
   let bgmTimer = 0;
   const POP = DATA.popSound && DATA.popSound.src && DATA.popSound.count ? DATA.popSound : null;
