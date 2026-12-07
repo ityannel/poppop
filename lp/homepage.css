@@ -632,3 +632,8 @@ html[lang="en"] .finale h2 { font-size: clamp(48px, 12vw, 96px); }
 @media (max-width: 719px) {
   .is-homepage .footer-links a { min-height: 40px; padding: 6px 14px; font-size: 14px; }
 }
+
+/* ---------- ゲーム機とスピーカーも、ポップコーンと同じドット絵 ---------- */
+.icon-btn:has(.px-ico) { padding: 0; }
+.icon-btn .px-ico { width: 30px; min-width: 30px; height: 30px; flex: none; }
+.btn .px-ico { width: 24px; height: 24px; flex: none; }
