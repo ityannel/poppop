@@ -409,7 +409,7 @@ window.POPCORN_LP = {
   ],
   "bgm": {
     "src": "lp/audio/theme.mp3",
-    "title": "PopCorn",
+    "title": "なんかワクワクするネ",
     "loopStart": 2,
     "fade": 2500
   },
