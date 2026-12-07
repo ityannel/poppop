@@ -1441,7 +1441,7 @@
   });
   function stopFbAuto() {
     fbAuto = false;
-    $("#fbPlay").lastChild.textContent = L("1 から順に", "Count from 1");
+    $("#fbPlay").lastChild.textContent = L("再生", "Play");
   }
   $("#fbPlay").addEventListener("click", async () => {
     if (fbAuto) { stopFbAuto(); return; }

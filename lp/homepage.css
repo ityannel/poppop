@@ -1080,3 +1080,7 @@ html[lang="en"] .is-homepage .hero-catch em, html[lang="en"].is-homepage .hero-c
   .ide-bar .ide-run kbd { display: none; }
   .ide-bar .window-dots { display: none; }
 }
+
+/* ---------- 04 FizzBuzz：凡例はなし。再生ボタンは中央 ---------- */
+.fb-legend { justify-content: center; }
+.fb-legend .btn { margin-left: 0; }

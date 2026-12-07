@@ -80,7 +80,7 @@ TEXT = [
     ("<span>02</span>読みやすさ", "<span>02</span>Reading"),
     ('<h2>読む順が<br class="sp">そのまま動く順</h2>', '<h2>Read order<br class="sp"> is run order</h2>'),
     ("<h3>入れ子の書き方</h3>", "<h3>Nested calls</h3>"),
-    ("</svg>もう一度動かす</button>", "</svg>Play again</button>"),
+    ("</svg>もう一度再生</button>", "</svg>Play again</button>"),
     # 03 zukan
     ("<span>03</span>図鑑", "<span>03</span>Dex"),
     ("<h2>標準関数図鑑</h2>", "<h2>Function Dex</h2>"),
@@ -91,8 +91,7 @@ TEXT = [
     ("<span>04</span>条件分岐", "<span>04</span>Conditions"),
     ('<h2>条件は<br class="sp">上から順に</h2>', '<h2>Conditions,<br class="sp"> top to bottom</h2>'),
     ('aria-label="1 から 30 までの数"', 'aria-label="Numbers 1 to 30"'),
-    ('<span class="lg lg-n">そのまま</span>', '<span class="lg lg-n">Number</span>'),
-    ("</svg>1 から順に</button>", "</svg>Count from 1</button>"),
+    ("</svg>再生</button>", "</svg>Play</button>"),
     # 05 tools
     ("<span>05</span>道具", "<span>05</span>Tools"),
     ('<h2>ちょっと便利な記号と<br class="sp">やさしいエラー</h2>', '<h2>Handy symbols,<br class="sp"> clear errors</h2>'),
