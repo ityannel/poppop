@@ -727,63 +727,39 @@
     wrap.textContent = label.textContent.trim();
     label.replaceWith(wrap, " ");
   });
-  $$(".nav-links a").forEach((link) => {
-    link.addEventListener("pointerenter", () => scramble(link, 380));
-    link.addEventListener("focus", () => scramble(link, 380));
-  });
 
-  /* ---------- 上のメニュー：いる節までは弾けたポップコーン、先の節はまだ種 ---------- */
-  const NAV_ART = {
-    popped: ["..kk..kk..", ".kffkkffk.", "kfhffffffk", "kffffhfffk", "kfffffffk.", ".kffffffk.", "..kkkkkk.."],
-    kernel: ["..kkk..", ".kfffk.", "kffhffk", "kfffffk", "kfffffk", ".kfffk.", "..kkk.."],
-  };
-  const navArt = (kind) => {
-    const rows = NAV_ART[kind];
-    let rects = "";
-    rows.forEach((row, y) => {
-      for (let x = 0; x < row.length;) {
-        let n = 1;
-        while (row[x + n] === row[x]) n += 1;
-        if (row[x] !== ".") rects += `<rect class="n-${row[x]}" x="${x}" y="${y}" width="${n}" height="1"/>`;
-        x += n;
-      }
-    });
-    return `<svg viewBox="0 0 ${rows[0].length} ${rows.length}" shape-rendering="crispEdges" aria-hidden="true">${rects}</svg>`;
-  };
+  /* ---------- 上のメニュー：窓（.pop / .exe）ごとに種をひとつ。見たところまで自動で弾けていく ---------- */
   const chapters = $$("section[data-win], .finale[data-win]");
-  const navLinks = $$(".nav-links a").map((link) => {
-    const target = $(link.getAttribute("href"));
-    const icon = document.createElement("i");
-    icon.className = "nav-pop";
-    link.prepend(icon);
-    return { link, icon, index: chapters.indexOf(target), target, popped: null };
-  });
-  function paintNav(force) {
+  const navBox = $(".nav-links");
+  navBox.innerHTML = chapters.map((chapter, i) => (
+    `<a class="nav-seed" href="#${chapter.id}" title="${esc(chapter.dataset.win)}" aria-label="${esc(chapter.dataset.win)}"><img class="seed-kernel" src="${rootUrl(`lp/img/kernel/kernel-${String(1 + ((i * 2) % 15)).padStart(2, "0")}.webp`)}" alt="" width="20" height="24" draggable="false"><img class="seed-pop" src="${rootUrl(`lp/img/pop/pop-${String(1 + ((i * 4 + 1) % 15)).padStart(2, "0")}.webp`)}" alt="" width="24" height="24" draggable="false"></a>`
+  )).join("");
+  const navLinks = $$(".nav-seed", navBox).map((link, index) => ({ link, index, popped: null }));
+  function paintNav() {
     let current = -1;
-    chapters.forEach((chapter, i) => { if (chapter.getBoundingClientRect().top < window.innerHeight * 0.45) current = i; });
+    chapters.forEach((chapter, i) => { if (chapter.getBoundingClientRect().top < window.innerHeight * 0.55) current = i; });
     navLinks.forEach((item) => {
-      const on = item.index >= 0 && item.index <= current;
-      if (item.popped === on && !force) return;
+      const on = item.index <= current;
+      if (item.popped === on) return;
       const first = item.popped === null;
       item.popped = on;
-      const color = item.target ? getComputedStyle(item.target).getPropertyValue("--win").trim() : "";
-      if (color) item.icon.style.setProperty("--c", color);
-      item.icon.className = `nav-pop ${on ? "is-popped" : "is-kernel"}`;
-      item.icon.innerHTML = navArt(on ? "popped" : "kernel");
+      item.link.classList.toggle("is-popped", on);
       if (on && !first && !reduced) {
-        item.icon.classList.add("hop");
-        const r = item.icon.getBoundingClientRect();
+        item.link.classList.remove("hop");
+        void item.link.offsetWidth;
+        item.link.classList.add("hop");
+        const r = item.link.getBoundingClientRect();
         burst(r.left + r.width / 2, r.top + r.height / 2, 0.4, true);
       }
     });
   }
-  paintNav(true);
+  paintNav();
   let navRaf = 0;
   window.addEventListener("scroll", () => {
     if (navRaf) return;
-    navRaf = requestAnimationFrame(() => { navRaf = 0; paintNav(false); });
+    navRaf = requestAnimationFrame(() => { navRaf = 0; paintNav(); });
   }, { passive: true });
-  window.addEventListener("load", () => paintNav(true));
+  window.addEventListener("load", paintNav);
 
   /* ---------- reveal ---------- */
   const revealer = "IntersectionObserver" in window
@@ -870,7 +846,7 @@
   if (logoBox && !reduced) {
     const src = $(".hero-logo", logoBox).getAttribute("src");
     logoBox.classList.add("building");
-    $(".hero-copy").classList.add("hold");
+    $(".hero").classList.add("hold");
     logoBox.insertAdjacentHTML("beforeend", `<span class="logo-pieces" aria-hidden="true">${LOGO_CUTS.slice(1).map((end, i) => {
       const a = LOGO_CUTS[i] / 136 * 100;
       const w = (end - LOGO_CUTS[i]) / 136 * 100;
@@ -914,7 +890,7 @@
     await wait(420);
     logoBox.classList.remove("building");
     $(".logo-pieces", logoBox).remove();
-    const copy = $(".hero-copy");
+    const copy = $(".hero");
     copy.classList.remove("hold");
     [".hero-catch", ".hero-lead", ".hero-cta", ".hero-hint"].forEach((sel, i) => {
       const el = $(sel, copy);

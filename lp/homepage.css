@@ -1300,39 +1300,9 @@ html[lang="ja"] .order-card h3 { font-family: "CP Period", "DotGothic16", var(--
 @keyframes dex-fn-smooth { 0%, 100% { background: var(--night-2); } 50% { background: #2d4392; } }
 @media (prefers-reduced-motion: reduce) { .dex-screen.swap > *, .dex-flow.go .dex-val, .dex-flow.go .dex-fn { animation: none; } }
 
-/* ---------- トップは画面いっぱい。ロゴとキャッチを真ん中に大きく、デモはその下 ---------- */
-.is-homepage .hero { --nav-h: 64px; padding: 0 0 72px; }
-@media (min-width: 860px) { .is-homepage .hero { --nav-h: 72px; } }
-.is-homepage .hero-inner { display: flex; flex-direction: column; align-items: center; gap: 0; }
-.is-homepage .hero-copy {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  min-height: calc(100svh - var(--nav-h));
-  padding: 20px 0 28px;
-  text-align: center;
-}
-.is-homepage .hero-title { width: 100%; }
-.hero-logo-box { position: relative; display: block; width: min(100%, 816px); margin: 0 auto; }
+/* ---------- トップは、左にロゴと文、右にコンピューター ---------- */
+.hero-logo-box { position: relative; display: block; width: min(100%, 544px); }
 .is-homepage .hero-logo { display: block; width: 100%; animation: none; }
-.is-homepage .hero-catch { margin-top: 22px; }
-html[lang="ja"] .hero-catch { font-size: round(down, clamp(45px, 9.2vw, 90px), 15px); }
-html[lang="en"] .hero-catch { font-size: clamp(44px, 9vw, 96px); }
-.is-homepage .hero-lead { margin: 20px auto 0; }
-.is-homepage .hero-cta { justify-content: center; }
-.is-homepage .hero-hint { margin-top: 28px; }
-.is-homepage .hero-demo { width: min(100%, 980px); }
-
-@media (min-width: 900px) { .is-homepage .hero-lead { max-width: 38em; font-size: 20px; } }
-@media (min-width: 600px) {
-  .is-homepage .hero-lines { min-height: 0; padding: 18px 0 20px; font-size: clamp(15px, 2.1vw, 22px); }
-  .is-homepage .hero-line { min-height: 64px; padding-left: 58px; }
-  .is-homepage .hero-line::before { left: 20px; font-size: 14px; }
-  .is-homepage .hero-line .rider { left: 28px; width: 28px; height: 28px; }
-  .is-homepage .hero-line .val { padding: 3px 14px; font-size: clamp(14px, 1.8vw, 19px); }
-}
 
 /* ロゴ：粒が弾けて 1 文字ずつ組み上がる（コマ送り） */
 .hero-logo-box.building .hero-logo { visibility: hidden; }
@@ -1401,17 +1371,6 @@ html[lang="en"] .hero-catch { font-size: clamp(44px, 9vw, 96px); }
   .hero-line.zap .t-pipe, .hero-line.shown .val, .hero-demo .crt.boom, .hero-demo .crt.boom .hero-line:last-child .val, .hero-demo .crt.boom .hero-readout > b { animation: none; }
 }
 
-/* 大きい画面では、ロゴとキャッチを画面に合わせてもっと大きく */
-@media (min-width: 900px) {
-  .hero-logo-box { width: min(100%, 1360px, calc((100svh - var(--nav-h) - 400px) * 5)); }
-  html[lang="ja"] .hero-catch { font-size: round(down, clamp(60px, 6.6vw, 165px), 15px); }
-  html[lang="en"] .hero-catch { font-size: clamp(60px, 7vw, 170px); }
-  .is-homepage .hero-lead { max-width: none; font-size: clamp(18px, 1.35vw, 28px); }
-  .is-homepage .hero-inner { max-width: 1480px; }
-  .is-homepage .hero-cta .btn.btn-big { padding: .8em 1.6em; font-size: clamp(18px, 1.3vw, 26px); }
-  .is-homepage .hero-hint .kernel { width: clamp(44px, 3vw, 64px); height: auto; aspect-ratio: 44 / 52; }
-}
-
 /* 説明の中の >> は、枠の上下まんなかに */
 .hero-lead .pipe-chip { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; height: 1.6em; padding: 0 .4em .32em; line-height: 1; vertical-align: .05em; }
 
@@ -1454,24 +1413,25 @@ html[lang="en"] .hero-catch { font-size: clamp(44px, 9vw, 96px); }
 .is-homepage .hero-demo .sticker-new { top: auto; left: auto; right: -34px; bottom: -44px; z-index: 7; }
 @media (max-width: 719px) { .is-homepage .hero-demo .sticker-new { right: -8px; bottom: -40px; } }
 
-/* ---------- 上のメニュー：数字のかわりに、章の色のポップコーン ---------- */
-.is-homepage .nav-links a::before, .is-homepage .nav-links a:hover::before, .is-homepage .nav-links a:focus-visible::before { content: none; display: none; }
-.nav-links a { align-items: center; }
-.nav-pop { display: inline-grid; place-items: center; width: 28px; height: 24px; --c: var(--pink); }
-.nav-pop svg { width: 100%; height: auto; max-height: 100%; }
-.nav-pop .n-k { fill: var(--ink); }
-.nav-pop .n-f { fill: var(--c); }
-.nav-pop .n-h { fill: #fff; }
-.nav-pop.is-kernel svg { width: 70%; }
-.nav-pop.is-kernel .n-f { fill: color-mix(in srgb, var(--c) 35%, #b8a98a); }
-.nav-pop.is-kernel { opacity: .8; }
-.nav-pop.hop svg { animation: nav-pop-in .4s steps(5, end); }
-@keyframes nav-pop-in { 0% { transform: scale(.4); } 50% { transform: scale(1.5) translateY(-3px); } 100% { transform: none; } }
-.nav-links a:hover .nav-pop svg { animation: win-hop .5s steps(5, end) infinite; }
-@media (prefers-reduced-motion: reduce) { .nav-pop.hop svg, .nav-links a:hover .nav-pop svg { animation: none; } }
+/* ---------- 上のメニュー：窓ごとの種（文字なし）。見たところまで弾けたポップコーンに ---------- */
+.nav-links { gap: 2px; }
+.nav-seed { position: relative; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; }
+.nav-seed img { grid-area: 1 / 1; display: block; object-fit: contain; }
+.nav-seed .seed-kernel { width: 20px; height: 24px; opacity: .85; }
+.nav-seed .seed-pop { width: 28px; height: 28px; opacity: 0; transform: scale(.3); }
+.nav-seed.is-popped .seed-kernel { opacity: 0; }
+.nav-seed.is-popped .seed-pop { opacity: 1; transform: none; }
+.nav-seed.hop .seed-pop { animation: seed-pop .45s steps(5, end); }
+@keyframes seed-pop { 0% { transform: scale(.3); } 50% { transform: scale(1.5) translateY(-4px); } 100% { transform: none; } }
+.nav-seed:hover { background: rgb(255 255 255 / 55%); }
+.nav-seed:hover img { animation: win-hop .5s steps(5, end) infinite; }
+@media (prefers-reduced-motion: reduce) { .nav-seed.hop .seed-pop, .nav-seed:hover img { animation: none; } }
 
 /* ロゴが組み上がったあとで、文とボタンが順に出る */
-.hero-copy.hold .hero-catch, .hero-copy.hold .hero-lead, .hero-copy.hold .hero-cta, .hero-copy.hold .hero-hint { visibility: hidden; }
+.hero.hold .hero-catch, .hero.hold .hero-lead, .hero.hold .hero-cta, .hero.hold .hero-hint { visibility: hidden; }
 .hero-copy .rise { animation: hero-rise .5s ease-out both; }
 @keyframes hero-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .hero-copy .rise { animation: none; } }
+.nav-seed::before, .nav-seed:hover::before, .nav-seed:focus-visible::before { content: none !important; display: none !important; }
+.nav-links .nav-seed { padding: 0; border-radius: 0; gap: 0; }
+.nav-links .nav-seed:hover { background: rgb(255 255 255 / 55%); color: inherit; }
