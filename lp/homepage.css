@@ -1429,3 +1429,8 @@ html[lang="ja"] .order-card h3 { font-family: "CP Period", "DotGothic16", var(--
 
 .nav-links .nav-seed { display: grid; place-items: center; width: 34px; height: 34px; }
 .nav-links .nav-seed::before { content: none; display: none; }
+
+/* 音の確認：跳ねるのは芯芯 */
+.gate-corn, .gate-corn-art { width: 72px; height: 120px; }
+.gate-corn-art { display: block; image-rendering: pixelated; }
+@media (max-width: 420px) { .gate-corn, .gate-corn-art { width: 54px; height: 90px; } }
