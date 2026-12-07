@@ -55,7 +55,7 @@
     demo.insertAdjacentHTML("beforeend", `<span class="sticker sticker-new" aria-hidden="true"><b>NEW!</b><strong>+110</strong><small>${esc(L("標準ライブラリ", "functions"))}</small></span>`);
   }
 
-  /* ---------- 足もと：バッジと、工事中の看板 ---------- */
+  /* ---------- 足もと（info.pop）：バッジと、行番号 ---------- */
   const footer = document.querySelector(".footer-inner");
   if (footer) {
     const BADGES = [
@@ -67,8 +67,17 @@
       ["MADE IN", "HAKODATE", "b-lav"],
     ];
     footer.insertAdjacentHTML("beforeend", `
-      <div class="badges" aria-hidden="true">${BADGES.map(([a, b, c], i) => `<span class="badge88 ${c}${i === 2 ? " blink" : ""}"><b>${esc(a)}</b><i>${esc(b)}</i></span>`).join("")}</div>
-      <p class="construction"><span aria-hidden="true">🚧</span>${esc(L("ただいま工事中", "Under construction"))}<span aria-hidden="true">🚧</span></p>`);
+      <div class="badges" aria-hidden="true">${BADGES.map(([a, b, c], i) => `<span class="badge88 ${c}${i === 2 ? " blink" : ""}"><b>${esc(a)}</b><i>${esc(b)}</i></span>`).join("")}</div>`);
+    const gutter = document.querySelector(".file-gutter");
+    if (gutter && "ResizeObserver" in window) {
+      let lines = 0;
+      new ResizeObserver(() => {
+        const n = Math.max(1, Math.floor(footer.offsetHeight / 24));
+        if (n === lines) return;
+        lines = n;
+        gutter.textContent = Array.from({ length: n }, (_, i) => i + 1).join("\n");
+      }).observe(footer);
+    }
   }
 
   /* ---------- 昔のゲームの音：音がオンのときだけ、小さく ---------- */

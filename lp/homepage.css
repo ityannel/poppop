@@ -209,7 +209,6 @@ html.is-homepage { background: #cdeaff; }
   .sticker-new small { font-size: 9px; max-width: 68px; }
 }
 
-.is-homepage .hero-facts li { background: rgb(255 255 255 / 78%); }
 .hero-catch .nw { display: inline-block; }
 .hero-lead { word-break: auto-phrase; text-wrap: pretty; }
 
@@ -567,36 +566,85 @@ html[lang="en"] .finale h2 { font-size: clamp(48px, 12vw, 96px); }
   .is-homepage .hero-cta .btn-blue, .is-homepage .nav .btn-blue, .is-homepage #finaleBtn { animation: none; }
 }
 
-/* ---------- 足もと：info.pop。ロゴを横いっぱいに、その下にリンクとスタンプ ---------- */
-.is-homepage .footer-inner { display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px; }
-.is-homepage .footer-about { order: 0; }
-.is-homepage .footer-about img { display: block; width: 100%; height: auto; margin: 0; image-rendering: pixelated; }
-.is-homepage .footer-links { order: 1; display: flex; flex-wrap: wrap; gap: 10px; }
+/* ---------- 足もと：info.pop というファイルを開いた見た目。メニュー、行番号、下の帯。中は中央揃え ---------- */
+.is-homepage .footer.win { position: relative; padding: 42px 0 0 !important; overflow: hidden; }
+.file-menu {
+  display: flex;
+  gap: 4px;
+  padding: 4px 10px;
+  border-bottom: 2px solid var(--ink);
+  background: #fff;
+  font: 700 11px/1.6 "Silkscreen", "DotGothic16", monospace;
+  color: var(--ink);
+}
+.file-menu span { padding: 1px 8px; }
+.file-menu span::first-letter { text-decoration: underline; text-underline-offset: 2px; }
+.file-body { display: grid; grid-template-columns: 46px minmax(0, 1fr); }
+.file-gutter {
+  overflow: hidden;
+  padding: 0 10px 0 0;
+  border-right: 2px solid rgb(19 32 74 / 14%);
+  background: rgb(19 32 74 / 4%);
+  color: #a3abc8;
+  font: 400 12px/24px "DotGothic16", monospace;
+  text-align: right;
+  white-space: pre;
+}
+.is-homepage .footer-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 24px;
+  padding: 48px clamp(16px, 5vw, 56px) 48px;
+  text-align: center;
+}
+.is-homepage .footer-about { order: 0; width: 100%; padding: 24px 0; }
+.is-homepage .footer-about img { display: block; width: 100%; height: auto; margin: 0 auto; image-rendering: pixelated; }
+.is-homepage .footer-links { order: 1; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin: 0; }
+.is-homepage .footer .badges { order: 2; justify-content: center; }
 .is-homepage .footer-links a {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
-  padding: 8px 18px;
-  border: 2.5px solid var(--ink);
-  background-color: #fff;
-  background-image: var(--aero-gloss), var(--aero-depth);
+  justify-content: center;
+  height: 36px;
+  padding: 0 12px;
+  border: 2px solid var(--ink);
+  background: #fff;
   color: var(--ink);
-  font: 700 15px/1.2 var(--jp);
+  font: 400 13px/1 "DotGothic16", var(--jp);
   text-decoration: none;
 }
-.is-homepage .footer-links li:nth-child(1) a { background-color: var(--blue); color: #fff; text-shadow: 0 1px 0 rgb(0 20 70 / 45%) !important; }
-.is-homepage .footer-links li:nth-child(2) a { background-color: var(--hp-lav-l); }
-.is-homepage .footer-links li:nth-child(3) a { background-color: var(--hp-mint-l); }
-.is-homepage .footer-links li:nth-child(4) a { background-color: var(--hp-pink-l); }
-.is-homepage .footer-links li:nth-child(5) a { background-color: var(--yellow); }
-.is-homepage .footer-links a:hover { transform: translate(-2px, -2px); }
-.is-homepage .footer-links a:active { transform: translate(2px, 2px); }
-.is-homepage .footer .badges { order: 2; }
-.is-homepage .footer .construction { order: 3; justify-self: start; }
-.is-homepage .footer-bgm { order: 4; }
-.is-homepage .footer-credit { order: 5; margin: 0; }
+.is-homepage .footer-links .ft-icon { width: 36px; padding: 0; }
+.is-homepage .footer-links .ft-icon .px-ico { width: 24px; height: 24px; }
+.is-homepage .footer-links a:hover { background: var(--yellow-l); }
+.is-homepage .footer-links a:active { transform: translate(1px, 1px); }
+.file-status {
+  display: flex;
+  flex-wrap: wrap;
+  border-top: 2px solid var(--ink);
+  background: var(--ink);
+  color: #dbe3ff;
+  font: 700 10px/1 "Silkscreen", "DotGothic16", monospace;
+  letter-spacing: .04em;
+}
+.file-status span { padding: 6px 12px; border-right: 1px solid rgb(255 255 255 / 18%); }
+.file-status span:last-child { margin-left: auto; border-right: 0; border-left: 1px solid rgb(255 255 255 / 18%); }
+/* クレジットは窓の外、いちばん下に */
+.is-homepage .footer.win { margin-bottom: 20px; }
+.is-homepage .footer-bgm {
+  width: min(1200px, calc(100% - 48px));
+  margin: 0 auto 36px;
+  color: var(--ink-2);
+  font-size: 12px;
+  text-align: center;
+}
 @media (max-width: 719px) {
-  .is-homepage .footer-links a { min-height: 40px; padding: 6px 14px; font-size: 14px; }
+  .is-homepage .footer.win { padding-top: 36px !important; }
+  .file-body { grid-template-columns: 34px minmax(0, 1fr); }
+  .file-gutter { padding-right: 6px; font-size: 10px; }
+  .is-homepage .footer-inner { padding: 28px 14px 32px; gap: 18px; }
+  .is-homepage .footer-about { padding: 12px 0; }
+  .is-homepage .footer-bgm { width: calc(100% - 20px); }
 }
 
 /* ---------- ゲーム機とスピーカーも、ポップコーンと同じドット絵 ---------- */
@@ -635,11 +683,316 @@ html[lang="ja"] .finale h2 { font-size: 45px; font-size: round(down, clamp(45px,
 .is-homepage .win { margin: 40px auto; }
 .is-homepage .section.win { padding: 84px 0 52px; }
 .is-homepage .finale.win { padding: 100px 0 88px; }
-.is-homepage .footer.win { padding: 72px 0 36px; }
 .section-head { margin-bottom: 24px; }
 @media (max-width: 719px) {
   .is-homepage .win { margin: 24px auto; }
   .is-homepage .section.win { padding: 66px 0 36px; }
   .is-homepage .finale.win { padding: 80px 0 72px; }
-  .is-homepage .footer.win { padding: 60px 0 30px; }
+}
+
+/* ---------- 動きはゲーム風に：回したり斜めにしたりせず、コマ送りで跳ねる・弾む・ふるえる ---------- */
+@keyframes fl-rise {
+  0% { transform: translateY(0); opacity: 0; }
+  6% { opacity: 1; }
+  92% { opacity: 1; }
+  100% { transform: translateY(calc(-100vh - 140px)); opacity: 0; }
+}
+@keyframes win-spin {
+  0%, 55%, 100% { translate: 0 0; animation-timing-function: steps(1, end); }
+  65% { translate: 0 -3px; animation-timing-function: steps(1, end); }
+  75% { translate: 0 -5px; animation-timing-function: steps(1, end); }
+  85% { translate: 0 -2px; animation-timing-function: steps(1, end); }
+}
+@keyframes sticker-bob {
+  0%, 100% { rotate: -8deg; scale: 1; animation-timing-function: steps(1, end); }
+  50% { rotate: -8deg; scale: 1.08; animation-timing-function: steps(1, end); }
+}
+@keyframes sticker-spin {
+  0%, 100% { rotate: 0deg; scale: 1; animation-timing-function: steps(1, end); }
+  50% { rotate: 0deg; scale: 1.06; animation-timing-function: steps(1, end); }
+}
+@keyframes spark {
+  from { transform: translate(0, 0) scale(1); opacity: 1; animation-timing-function: steps(6, end); }
+  to { transform: translate(var(--dx), var(--dy)) scale(.2); opacity: 0; }
+}
+@keyframes logo-in {
+  0% { opacity: 0; transform: translateY(-36px); animation-timing-function: steps(3, end); }
+  40% { opacity: 1; transform: translateY(0); animation-timing-function: steps(2, end); }
+  58% { transform: translateY(-12px); animation-timing-function: steps(2, end); }
+  74% { transform: translateY(0); animation-timing-function: steps(1, end); }
+  86% { transform: translateY(-4px); animation-timing-function: steps(1, end); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes bump {
+  0% { transform: none; animation-timing-function: steps(1, end); }
+  30% { transform: translateY(-4px) scale(1.12); animation-timing-function: steps(1, end); }
+  65% { transform: translateY(1px) scale(.98); animation-timing-function: steps(1, end); }
+  100% { transform: none; }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); animation-timing-function: steps(4, end); }
+  50% { transform: translateY(-8px); animation-timing-function: steps(4, end); }
+}
+@keyframes wobble {
+  0%, 100% { transform: translateX(0); animation-timing-function: steps(1, end); }
+  25% { transform: translateX(-2px); animation-timing-function: steps(1, end); }
+  75% { transform: translateX(2px); animation-timing-function: steps(1, end); }
+}
+@keyframes popin {
+  0% { transform: scale(.2); animation-timing-function: steps(3, end); }
+  60% { transform: scale(1.5); animation-timing-function: steps(2, end); }
+  100% { transform: scale(1.25); }
+}
+@keyframes regrow {
+  from { transform: scale(0); animation-timing-function: steps(4, end); }
+  to { transform: none; }
+}
+@keyframes robot-bob { 0%, 100% { transform: none; animation-timing-function: steps(1, end); } 50% { transform: translateY(-6px); animation-timing-function: steps(1, end); } }
+@keyframes robot-jump {
+  0% { transform: none; animation-timing-function: steps(3, end); }
+  35% { transform: translateY(-22px); animation-timing-function: steps(3, end); }
+  100% { transform: none; }
+}
+@keyframes how-wiggle {
+  0%, 100% { transform: none; animation-timing-function: steps(1, end); }
+  30% { transform: translateY(-4px); animation-timing-function: steps(1, end); }
+  60% { transform: translateY(1px); animation-timing-function: steps(1, end); }
+}
+@keyframes die-hop {
+  0% { transform: none; animation-timing-function: steps(3, end); }
+  30% { transform: translateY(-16px); animation-timing-function: steps(3, end); }
+  60% { transform: translateY(0); animation-timing-function: steps(1, end); }
+  75% { transform: translateY(-4px); animation-timing-function: steps(1, end); }
+  100% { transform: none; }
+}
+
+/* ---------- 05 道具（ピンクの地）：見出しの上の説明とさわり方も白に ---------- */
+.is-homepage .tools .section-head .eyebrow,
+.is-homepage .tools .section-head .eyebrow span,
+.is-homepage .tools .section-head .eyebrow .hows .how { color: #fff; }
+.is-homepage .tools .section-head .how[role="button"]:hover { color: var(--yellow); }
+
+/* ---------- 03 はじめの値：数は −/+ で、数字は玉をタップ。サイコロは名前つきのボタン ---------- */
+.st-source .src-ball { color: var(--ink); cursor: pointer; }
+.st-source .src-ball:hover { outline: 2px solid var(--ink); outline-offset: 1px; }
+.src-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.src-count { display: inline-flex; align-items: stretch; height: 34px; border: 2px solid var(--ink); background: var(--paper); }
+.src-count button {
+  width: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 700 18px/1 var(--mono);
+  cursor: pointer;
+}
+.src-count button:hover { background: var(--yellow); }
+.src-count button:disabled { opacity: .3; cursor: default; background: none; }
+.src-count output {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  padding: 0 6px;
+  border-inline: 2px solid var(--ink);
+  font: 700 14px/1 var(--mono);
+  white-space: nowrap;
+}
+.src-roll {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 34px;
+  padding: 0 12px 0 4px;
+  border: 2px solid var(--ink);
+  background: var(--yellow);
+  color: var(--ink);
+  font: 700 13px/1 var(--jp);
+  cursor: pointer;
+}
+.src-roll:hover { background: var(--yellow-l); }
+.src-roll .die { width: 28px; height: 28px; cursor: inherit; }
+.src-roll .die-cube { width: 20px; height: 20px; }
+.src-roll .die-face { padding: 2px; }
+.src-roll .die-face b { width: 3.5px; height: 3.5px; }
+.src-roll .die-face.f1 b { width: 5.5px; height: 5.5px; }
+.src-roll .die-face.f1 { transform: translateZ(10px); }
+.src-roll .die-face.f2 { transform: rotateY(90deg) translateZ(10px); }
+.src-roll .die-face.f3 { transform: rotateX(90deg) translateZ(10px); }
+.src-roll .die-face.f4 { transform: rotateX(-90deg) translateZ(10px); }
+.src-roll .die-face.f5 { transform: rotateY(-90deg) translateZ(10px); }
+.src-roll .die-face.f6 { transform: rotateY(180deg) translateZ(10px); }
+
+/* ---------- 02 読む順：動き終わったら右端に大きな顔（入れ子はぐるぐる、PopCorn は大笑い） ---------- */
+.order-card { position: relative; }
+.order-face {
+  position: absolute;
+  top: 50%;
+  right: 28px;
+  width: 80px;
+  height: 80px;
+  margin-top: -40px;
+  visibility: hidden;
+  pointer-events: none;
+}
+.order-face.on { visibility: visible; animation: face-pop .48s both; }
+.order-pop .order-face.on { animation-delay: .18s; }
+@keyframes face-pop {
+  0% { transform: scale(0); animation-timing-function: steps(3, end); }
+  55% { transform: translateY(-10px) scale(1.15); animation-timing-function: steps(2, end); }
+  100% { transform: none; }
+}
+@media (max-width: 719px) {
+  .order-face { top: -18px; right: -6px; width: 60px; height: 60px; margin-top: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .order-face.on { animation: none; }
+}
+@media (min-width: 900px) {
+  .order-face { right: 40px; width: 100px; height: 100px; margin-top: -50px; }
+}
+
+/* ---------- 03 標準関数図鑑：左が画面、右がタイプ・一覧・ページ送り。板は工作室と同じ有孔ボード ---------- */
+.dex {
+  display: grid;
+  gap: 16px;
+  padding: 16px;
+  border: 3px solid var(--ink);
+  background: var(--pink);
+  box-shadow: 8px 8px 0 var(--ink);
+}
+@media (min-width: 900px) {
+  .dex { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 22px; padding: 22px; align-items: stretch; }
+}
+.dex .ty-all { --tc: var(--ink); }
+.dex .ty-flow { --tc: var(--yellow); }
+.dex .ty-num { --tc: #8fb8ff; }
+.dex .ty-text { --tc: #ff9fc0; }
+.dex .ty-list { --tc: var(--hp-mint); }
+.dex .ty-conv { --tc: var(--orange); }
+.dex .ty-time { --tc: var(--hp-lav); }
+.dex .ty-io { --tc: var(--cyan); }
+.dex .ty-test { --tc: #ff7a8a; }
+
+.dex-screen {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 340px;
+  padding: 18px;
+  border: 3px solid var(--ink);
+  background:
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 4%) 0 1px, transparent 1px 4px),
+    #101b40;
+  color: #fff;
+}
+.dex-screen.blink { animation: dex-on .3s both; }
+@keyframes dex-on {
+  0% { opacity: .15; animation-timing-function: steps(1, end); }
+  40% { opacity: 1; animation-timing-function: steps(1, end); }
+  70% { opacity: .55; animation-timing-function: steps(1, end); }
+  100% { opacity: 1; }
+}
+.dex-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.dex-no { font: 700 13px/1 "Silkscreen", monospace; color: var(--yellow); letter-spacing: .04em; }
+.dex-type {
+  padding: 4px 10px;
+  border: 2px solid #fff;
+  background: var(--tc);
+  color: var(--ink);
+  font: 700 12px/1 var(--jp);
+}
+.dex-name {
+  margin: 14px 0 4px;
+  color: #fff;
+  font: 700 clamp(26px, 6vw, 38px)/1.15 var(--mono);
+  overflow-wrap: anywhere;
+}
+.dex-say { margin: 0 0 14px; color: rgb(255 255 255 / 82%); font-size: 15px; }
+.dex-screen .dex-code {
+  margin: 0;
+  padding: 12px 14px;
+  border: 2px dashed rgb(255 255 255 / 28%);
+  background: rgb(255 255 255 / 5%);
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.dex-out { display: flex; align-items: baseline; gap: 10px; min-height: 1.6em; margin: 12px 0 0; font: 700 18px/1.5 var(--mono); color: var(--yellow); }
+.dex-out output { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.dex-arrow { flex: none; color: var(--pink); animation: twinkle .9s steps(2) infinite; }
+.dex-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 18px; }
+.dex-found { color: rgb(255 255 255 / 72%); font: 700 12px/1 var(--jp); }
+.dex-found b { color: var(--yellow); font-size: 15px; }
+
+.dex-side { min-width: 0; padding: 14px; border: 3px solid var(--ink); background: var(--cream); }
+.dex-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.dex-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 9px;
+  border: 2px solid var(--ink);
+  background: #fff;
+  color: var(--ink);
+  font: 700 13px/1 var(--jp);
+  cursor: pointer;
+}
+.dex-tab::before { content: ""; width: 10px; height: 10px; border: 2px solid var(--ink); background: var(--tc); }
+.dex-tab small { color: var(--muted); font: 700 11px/1 var(--mono); }
+.dex-tab:hover { background: var(--yellow-l); }
+.dex-tab[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.dex-tab[aria-pressed="true"] small { color: rgb(255 255 255 / 70%); }
+.dex-tab[aria-pressed="true"]::before { border-color: #fff; }
+
+.dex-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+@media (min-width: 520px) { .dex-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.dex-tile {
+  display: grid;
+  align-content: center;
+  gap: 3px;
+  width: 100%;
+  height: 58px;
+  padding: 6px 8px 6px 10px;
+  border: 2px solid var(--ink);
+  border-left: 8px solid var(--tc);
+  background: radial-gradient(circle at 1px 1px, rgb(19 32 74 / 14%) 1px, transparent 1.5px) 0 0 / 6px 6px, #f3eee2;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: transform .12s, background-color .12s;
+}
+.dex-tile.seen { background: #fff; }
+.dex-tile:hover { transform: translateY(-2px); background-color: var(--yellow-l); }
+.dex-tile.on { background: var(--yellow); box-shadow: inset 0 0 0 2px var(--ink); }
+.dex-tile-no { color: var(--muted); font: 700 10px/1 "Silkscreen", monospace; }
+.dex-tile-name { overflow: hidden; font: 700 13px/1.2 var(--mono); text-overflow: ellipsis; white-space: nowrap; }
+.dex-tile:not(.seen) .dex-tile-name { color: var(--ink-2); }
+.dex-pager { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 14px; }
+.dex-page {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 34px;
+  padding: 0;
+  border: 2px solid var(--ink);
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+}
+.dex-page svg { width: 14px; height: 14px; }
+.dex-page:hover { background: var(--yellow); }
+#dexPrev svg { transform: scaleX(-1); }
+.dex-page-no { min-width: 64px; text-align: center; font: 700 13px/1 "Silkscreen", monospace; }
+@media (max-width: 719px) {
+  .dex { padding: 12px; gap: 12px; box-shadow: 6px 6px 0 var(--ink); }
+  .dex-screen { min-height: 0; padding: 14px; }
+  .dex-side { padding: 10px; }
+  .dex-tab { height: 28px; padding: 0 7px; font-size: 12px; }
+  .dex-tile { height: 52px; padding: 5px 6px 5px 8px; border-left-width: 6px; }
+  .dex-tile-name { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dex-screen.blink, .dex-arrow { animation: none; }
 }

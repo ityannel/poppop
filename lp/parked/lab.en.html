@@ -1,0 +1,28 @@
+<!-- English version of lab.html, for reference. en/index.html is built by tools/build_en_page.py -->
+    <section class="section lab" id="lab" data-win="03_lab.pop">
+      <div class="wrap">
+        <header class="section-head reveal">
+          <p class="eyebrow"><span>03</span>Play<span class="hows"><span class="sr-only">How to play: </span><span class="how how-tap"><svg aria-hidden="true"><use href="#i-tap"/></svg>Tap</span><span class="how how-drag"><svg aria-hidden="true"><use href="#i-drag"/></svg>Drag</span><span class="how how-hold"><svg aria-hidden="true"><use href="#i-hold"/></svg>Hold</span></span></p>
+          <h2>Pipeline workshop</h2>
+        </header>
+        <div class="lab-board reveal" data-nopop>
+          <div class="lab-presets">
+            <span class="lab-label">Try these</span>
+            <div class="chip-row" id="labPresets"></div>
+          </div>
+          <div class="lab-palette" id="labPalette" aria-label="Blocks"></div>
+          <ol class="lab-track" id="labTrack" aria-live="polite"></ol>
+          <div class="lab-code">
+            <div class="lab-code-head">
+              <span class="lab-label">The code</span>
+              <div class="lab-actions">
+                <button class="btn btn-small btn-yellow" id="labReplay" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg>Run it again</button>
+                <a class="btn btn-small btn-blue" id="labOpen" href="../playground/">Open in Playground<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+                <button class="btn btn-small btn-paper hold-btn" id="labClear" type="button">Remove all<small>hold</small></button>
+              </div>
+            </div>
+            <pre class="code code-dark" id="labCode"></pre>
+          </div>
+        </div>
+      </div>
+    </section>

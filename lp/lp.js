@@ -350,7 +350,7 @@
       return;
     }
     bgmTo(bgmGain ? BGM_VOLUME : Math.min(1, BGM_VOLUME * level()), 1400);
-    if (announce) toast(`♪ ${BGM.title}`, "sound", 2400);
+    if (announce) toast(BGM.title, "sound", 2400);
   }
 
   function bgmStop(ms = 600) {
@@ -944,282 +944,453 @@
   window.addEventListener("resize", relayoutOrder);
   if (document.fonts?.ready) document.fonts.ready.then(relayoutOrder);
   relayoutOrder();
-  $("#orderPlay").addEventListener("click", async (event) => {
+  const orderFaces = $$(".order-face");
+  async function playOrder() {
     const run = ++orderRun;
-    burstAt(event.currentTarget, 0.8);
-    track("pc_lp_order");
+    orderFaces.forEach((face) => face.classList.remove("on"));
     for (let n = 1; n <= 4; n += 1) {
       orderStep = n;
       relayoutOrder();
       await wait(reduced ? 0 : 750);
       if (run !== orderRun) return;
     }
+    orderFaces.forEach((face) => face.classList.add("on"));
+  }
+  $("#orderPlay").addEventListener("click", (event) => {
+    burstAt(event.currentTarget, 0.8);
+    track("pc_lp_order");
+    playOrder();
   });
+  if ("IntersectionObserver" in window) {
+    const orderSeen = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      orderSeen.disconnect();
+      setTimeout(() => { if (!orderRun) playOrder(); }, reduced ? 0 : 500);
+    }, { threshold: 0.6 });
+    orderSeen.observe($(".order-grid"));
+  } else {
+    playOrder();
+  }
 
-  /* ---------- 03 lab ---------- */
-  const STAGES = new Map(DATA.lab.stages.map((stage) => [stage.id, stage]));
-  const GROUPS = [["pick", L("えらぶ", "Pick")], ["change", L("かえる", "Change")], ["order", L("ならべる", "Arrange")], ["fold", L("まとめる", "Combine")]];
-  const MAX_STAGES = 6;
-  const BALL_COLORS = ["#ffffff", "#fff1b8", "#ffd9e7", "#c9f3e4", "#d7e5ff", "#ffe2c2", "#ecf9b8", "#e6ddff", "#cdf3fb", "#ffe9b0"];
-  const lab = { source: DATA.lab.source.slice(), stages: ["even", "double", "sum"] };
+  /* ---------- 03 lab（いまはしまってある。lp/parked/lab.html を戻すと動く） ---------- */
+  if ($("#lab")) {
+    const STAGES = new Map(DATA.lab.stages.map((stage) => [stage.id, stage]));
+    const GROUPS = [["pick", L("えらぶ", "Pick")], ["change", L("かえる", "Change")], ["order", L("ならべる", "Arrange")], ["fold", L("まとめる", "Combine")]];
+    const MAX_STAGES = 6;
+    const BALL_COLORS = ["#ffffff", "#fff1b8", "#ffd9e7", "#c9f3e4", "#d7e5ff", "#ffe2c2", "#ecf9b8", "#e6ddff", "#cdf3fb", "#ffe9b0"];
+    const lab = { source: DATA.lab.source.slice(), stages: ["even", "double", "sum"], face: 5 };
+    const SRC_MIN = 1;
+    const SRC_MAX = 10;
+    const digit = () => 1 + Math.floor(Math.random() * 9);
 
-  function pyMod(a, b) { return a - b * Math.trunc(a / b); }
+    function pyMod(a, b) { return a - b * Math.trunc(a / b); }
 
-  function applyStage(stage, value) {
-    if (!Array.isArray(value)) return { error: stage.numError };
-    const v = value;
-    switch (stage.id) {
-      case "even": return { value: v.filter((x) => pyMod(x, 2) === 0), dropped: v.filter((x) => pyMod(x, 2) !== 0) };
-      case "big": return { value: v.filter((x) => x > 4), dropped: v.filter((x) => !(x > 4)) };
-      case "double": return { value: v.map((x) => x * 2) };
-      case "inc": return { value: v.map((x) => x + 1) };
-      case "square": return { value: v.map((x) => x * x) };
-      case "sort": return { value: v.slice().sort((a, b) => a - b) };
-      case "desc": return { value: v.slice().sort((a, b) => b - a) };
-      case "reverse": return { value: v.slice().reverse() };
-      case "unique": {
-        const kept = [];
-        const dropped = [];
-        for (const x of v) (kept.includes(x) ? dropped : kept).push(x);
-        return { value: kept, dropped };
+    function applyStage(stage, value) {
+      if (!Array.isArray(value)) return { error: stage.numError };
+      const v = value;
+      switch (stage.id) {
+        case "even": return { value: v.filter((x) => pyMod(x, 2) === 0), dropped: v.filter((x) => pyMod(x, 2) !== 0) };
+        case "big": return { value: v.filter((x) => x > 4), dropped: v.filter((x) => !(x > 4)) };
+        case "double": return { value: v.map((x) => x * 2) };
+        case "inc": return { value: v.map((x) => x + 1) };
+        case "square": return { value: v.map((x) => x * x) };
+        case "sort": return { value: v.slice().sort((a, b) => a - b) };
+        case "desc": return { value: v.slice().sort((a, b) => b - a) };
+        case "reverse": return { value: v.slice().reverse() };
+        case "unique": {
+          const kept = [];
+          const dropped = [];
+          for (const x of v) (kept.includes(x) ? dropped : kept).push(x);
+          return { value: kept, dropped };
+        }
+        case "top3": return { value: v.slice(0, 3), dropped: v.slice(3) };
+        case "sum": return { value: v.reduce((a, b) => a + b, 0) };
+        case "max": return v.length ? { value: Math.max(...v) } : { error: stage.emptyError };
+        case "min": return v.length ? { value: Math.min(...v) } : { error: stage.emptyError };
+        case "length": return { value: v.length };
+        case "average": return v.length ? { value: v.reduce((a, b) => a + b, 0) / v.length } : { error: stage.emptyError };
+        default: return { error: "RuntimeError: unknown stage" };
       }
-      case "top3": return { value: v.slice(0, 3), dropped: v.slice(3) };
-      case "sum": return { value: v.reduce((a, b) => a + b, 0) };
-      case "max": return v.length ? { value: Math.max(...v) } : { error: stage.emptyError };
-      case "min": return v.length ? { value: Math.min(...v) } : { error: stage.emptyError };
-      case "length": return { value: v.length };
-      case "average": return v.length ? { value: v.reduce((a, b) => a + b, 0) / v.length } : { error: stage.emptyError };
-      default: return { error: "RuntimeError: unknown stage" };
     }
-  }
 
-  function labCode() {
-    const head = fmt(lab.source);
-    const steps = lab.stages.map((id) => STAGES.get(id).code);
-    if (steps.length < 2) return `${[head, ...steps, "result."].join(" >> ")}\n\nresult >> Display.`;
-    return `${head}\n${steps.map((s) => `    >> ${s}`).join("\n")}\n    >> result.\n\nresult >> Display.`;
-  }
-
-  function balls(value, index) {
-    if (Array.isArray(value)) {
-      if (!value.length) return `<span class="ball-empty" style="--i:${index}">[]${L("（空っぽ）", " (empty)")}</span>`;
-      return value.map((x, j) => `<span class="ball" style="--i:${index};--j:${j};--b:${BALL_COLORS[Math.abs(Math.round(x)) % BALL_COLORS.length]}">${esc(fmt(x))}</span>`).join("");
+    function labCode() {
+      const head = fmt(lab.source);
+      const steps = lab.stages.map((id) => STAGES.get(id).code);
+      if (steps.length < 2) return `${[head, ...steps, "result."].join(" >> ")}\n\nresult >> Display.`;
+      return `${head}\n${steps.map((s) => `    >> ${s}`).join("\n")}\n    >> result.\n\nresult >> Display.`;
     }
-    return `<span class="ball big" style="--i:${index}">${esc(fmt(value))}</span>`;
-  }
 
-  function renderPalette() {
-    const full = lab.stages.length >= MAX_STAGES;
-    $("#labPalette").innerHTML = GROUPS.map(([group, name]) => `
-      <div class="pal-group">
-        <h4>${name}</h4>
-        ${DATA.lab.stages.filter((s) => s.group === group).map((s) => `
-          <button class="blk g-${group}" type="button" data-add="${s.id}" ${full ? "disabled" : ""} title="${esc(L(`${s.code} を足す`, `Add ${s.code}`))}"><code>${esc(s.code)}</code>${esc(s.label)}</button>`).join("")}
-      </div>`).join("");
-  }
-
-  function renderLab(animateFrom = 0) {
-    const track = $("#labTrack");
-    let value = lab.source;
-    let failed = false;
-    const items = [];
-    items.push(`
-      <li class="st st-source" style="--i:0">
-        <div class="st-head"><span class="st-name">${L("はじめの値", "Start")}</span><div class="st-tools"><button type="button" id="labShuffle" class="die" title="${L("サイコロをふる", "Roll the die")}" aria-label="${L("サイコロをふって、数を作り直す", "Roll the die for new numbers")}">${FX.dieHtml(Math.min(6, Math.max(1, value.length)))}</button></div></div>
-        <div class="st-out">${balls(value, 0)}</div>
-      </li>`);
-    if (!lab.stages.length) {
-      items.push(`<li class="pipe-link" aria-hidden="true"><span>&gt;&gt;</span></li><li class="st-empty">${L("上のブロックをタップしてここにつなごう", "Tap a block above to connect it here")}</li>`);
+    function balls(value, index) {
+      if (Array.isArray(value)) {
+        if (!value.length) return `<span class="ball-empty" style="--i:${index}">[]${L("（空っぽ）", " (empty)")}</span>`;
+        return value.map((x, j) => `<span class="ball" style="--i:${index};--j:${j};--b:${BALL_COLORS[Math.abs(Math.round(x)) % BALL_COLORS.length]}">${esc(fmt(x))}</span>`).join("");
+      }
+      return `<span class="ball big" style="--i:${index}">${esc(fmt(value))}</span>`;
     }
-    lab.stages.forEach((id, k) => {
-      const stage = STAGES.get(id);
-      const i = k + 1;
-      items.push(`<li class="pipe-link" aria-hidden="true"><span>&gt;&gt;</span></li>`);
-      const tools = `<div class="st-tools">
-          <button type="button" data-move="${k}" data-dir="-1" aria-label="${L("左へ", "Move left")}" ${k === 0 ? "disabled" : ""}>←</button>
-          <button type="button" data-move="${k}" data-dir="1" aria-label="${L("右へ", "Move right")}" ${k === lab.stages.length - 1 ? "disabled" : ""}>→</button>
-          <button type="button" class="rm" data-remove="${k}" aria-label="${L("外す", "Remove")}">×</button>
-        </div>`;
-      if (failed) {
-        items.push(`<li class="st g-${stage.group} off" style="--i:${i}" data-index="${k}" draggable="true">
+
+    function renderPalette() {
+      const full = lab.stages.length >= MAX_STAGES;
+      $("#labPalette").innerHTML = GROUPS.map(([group, name]) => `
+        <div class="pal-group">
+          <h4>${name}</h4>
+          ${DATA.lab.stages.filter((s) => s.group === group).map((s) => `
+            <button class="blk g-${group}" type="button" data-add="${s.id}" ${full ? "disabled" : ""} title="${esc(L(`${s.code} を足す`, `Add ${s.code}`))}"><code>${esc(s.code)}</code>${esc(s.label)}</button>`).join("")}
+        </div>`).join("");
+    }
+
+    function renderLab(animateFrom = 0) {
+      const track = $("#labTrack");
+      let value = lab.source;
+      let failed = false;
+      const items = [];
+      const n = value.length;
+      items.push(`
+        <li class="st st-source" style="--i:0">
+          <div class="st-head"><span class="st-name">${L("はじめの値", "Start")}</span></div>
+          <div class="st-out">${value.map((x, j) => `<button type="button" class="ball src-ball" data-src-i="${j}" style="--i:0;--j:${j};--b:${BALL_COLORS[x % BALL_COLORS.length]}" aria-label="${esc(L(`${x}（タップで数を変える）`, `${x} (tap to change)`))}">${x}</button>`).join("")}</div>
+          <div class="src-tools">
+            <div class="src-count">
+              <button type="button" data-src-n="-1" aria-label="${L("1 こ減らす", "One less")}" ${n <= SRC_MIN ? "disabled" : ""}>−</button>
+              <output aria-live="polite">${L(`${n} こ`, `${n}`)}</output>
+              <button type="button" data-src-n="1" aria-label="${L("1 こ増やす", "One more")}" ${n >= SRC_MAX ? "disabled" : ""}>+</button>
+            </div>
+            <button type="button" id="labShuffle" class="src-roll" title="${L("サイコロをふる", "Roll the die")}" aria-label="${L("サイコロをふって数をふり直す", "Roll the die for new numbers")}"><span class="die">${FX.dieHtml(lab.face)}</span>${L("ふる", "Roll")}</button>
+          </div>
+        </li>`);
+      if (!lab.stages.length) {
+        items.push(`<li class="pipe-link" aria-hidden="true"><span>&gt;&gt;</span></li><li class="st-empty">${L("上のブロックをタップしてここにつなごう", "Tap a block above to connect it here")}</li>`);
+      }
+      lab.stages.forEach((id, k) => {
+        const stage = STAGES.get(id);
+        const i = k + 1;
+        items.push(`<li class="pipe-link" aria-hidden="true"><span>&gt;&gt;</span></li>`);
+        const tools = `<div class="st-tools">
+            <button type="button" data-move="${k}" data-dir="-1" aria-label="${L("左へ", "Move left")}" ${k === 0 ? "disabled" : ""}>←</button>
+            <button type="button" data-move="${k}" data-dir="1" aria-label="${L("右へ", "Move right")}" ${k === lab.stages.length - 1 ? "disabled" : ""}>→</button>
+            <button type="button" class="rm" data-remove="${k}" aria-label="${L("外す", "Remove")}">×</button>
+          </div>`;
+        if (failed) {
+          items.push(`<li class="st g-${stage.group} off" style="--i:${i}" data-index="${k}" draggable="true">
+            <div class="st-head"><code>${esc(stage.code)}</code>${tools}</div>
+            <span class="st-name">${esc(stage.label)}</span>
+            <span class="st-off">${L("エラーで止まったのでここは動きません", "The error stopped the flow, so this step doesn't run")}</span>
+          </li>`);
+          return;
+        }
+        const result = applyStage(stage, value);
+        if (result.error) {
+          failed = true;
+          const hint = Array.isArray(value)
+            ? L("空っぽのリストからは選べません", "There's nothing to pick from an empty list.")
+            : L("数になったあとはリスト用のブロックをつなげません", "Once it's a single number, list blocks can't follow.");
+          items.push(`<li class="st g-${stage.group} err" style="--i:${i}" data-index="${k}" draggable="true">
+            <div class="st-head"><code>${esc(stage.code)}</code>${tools}</div>
+            <p class="st-err">${esc(localize(result.error))}</p>
+            <p class="st-hint">${hint}</p>
+          </li>`);
+          return;
+        }
+        value = result.value;
+        const drop = result.dropped && result.dropped.length
+          ? `<div class="st-drop">${stage.id === "unique" ? L("消えた", "Removed") : stage.id === "top3" ? L("入らなかった", "Left out") : L("えらばれなかった", "Not picked")} ${result.dropped.map((x, j) => `<span class="ball" style="--i:${i};--j:${j};--b:${BALL_COLORS[Math.abs(x) % BALL_COLORS.length]}">${esc(fmt(x))}</span>`).join("")}</div>`
+          : "";
+        items.push(`<li class="st g-${stage.group}" style="--i:${i}" data-index="${k}" draggable="true">
           <div class="st-head"><code>${esc(stage.code)}</code>${tools}</div>
           <span class="st-name">${esc(stage.label)}</span>
-          <span class="st-off">${L("エラーで止まったのでここは動きません", "The error stopped the flow, so this step doesn't run")}</span>
+          <div class="st-out">${balls(value, i)}</div>
+          ${drop}
         </li>`);
-        return;
-      }
-      const result = applyStage(stage, value);
-      if (result.error) {
-        failed = true;
-        const hint = Array.isArray(value)
-          ? L("空っぽのリストからは選べません", "There's nothing to pick from an empty list.")
-          : L("数になったあとはリスト用のブロックをつなげません", "Once it's a single number, list blocks can't follow.");
-        items.push(`<li class="st g-${stage.group} err" style="--i:${i}" data-index="${k}" draggable="true">
-          <div class="st-head"><code>${esc(stage.code)}</code>${tools}</div>
-          <p class="st-err">${esc(localize(result.error))}</p>
-          <p class="st-hint">${hint}</p>
-        </li>`);
-        return;
-      }
-      value = result.value;
-      const drop = result.dropped && result.dropped.length
-        ? `<div class="st-drop">${stage.id === "unique" ? L("消えた", "Removed") : stage.id === "top3" ? L("入らなかった", "Left out") : L("えらばれなかった", "Not picked")} ${result.dropped.map((x, j) => `<span class="ball" style="--i:${i};--j:${j};--b:${BALL_COLORS[Math.abs(x) % BALL_COLORS.length]}">${esc(fmt(x))}</span>`).join("")}</div>`
-        : "";
-      items.push(`<li class="st g-${stage.group}" style="--i:${i}" data-index="${k}" draggable="true">
-        <div class="st-head"><code>${esc(stage.code)}</code>${tools}</div>
-        <span class="st-name">${esc(stage.label)}</span>
-        <div class="st-out">${balls(value, i)}</div>
-        ${drop}
+      });
+      const last = lab.stages.length + 1;
+      items.push(`<li class="pipe-link" aria-hidden="true"><span>&gt;&gt;</span></li>`);
+      items.push(`<li class="st st-result" style="--i:${last}">
+        <div class="st-head"><code>result.</code></div>
+        <span class="st-name">${failed ? L("エラーで止まりました", "Stopped by an error") : L("名前を付けてできあがり", "Named. Done!")}</span>
+        <div class="st-out">${failed ? '<span class="ball big">—</span>' : Array.isArray(value) ? balls(value, last) : '<span class="flap" id="labFlap"></span>'}</div>
       </li>`);
-    });
-    const last = lab.stages.length + 1;
-    items.push(`<li class="pipe-link" aria-hidden="true"><span>&gt;&gt;</span></li>`);
-    items.push(`<li class="st st-result" style="--i:${last}">
-      <div class="st-head"><code>result.</code></div>
-      <span class="st-name">${failed ? L("エラーで止まりました", "Stopped by an error") : L("名前を付けてできあがり", "Named. Done!")}</span>
-      <div class="st-out">${failed ? '<span class="ball big">—</span>' : Array.isArray(value) ? balls(value, last) : '<span class="flap" id="labFlap"></span>'}</div>
-    </li>`);
-    track.innerHTML = items.join("");
-    track.querySelectorAll(".st").forEach((el) => {
-      const i = Number(el.style.getPropertyValue("--i"));
-      if (i < animateFrom) el.style.setProperty("--i", "-50");
-      else el.style.setProperty("--i", String(i - animateFrom));
-    });
-    $$(".ball, .ball-empty", track).forEach((b) => {
-      const st = b.closest(".st");
-      if (st) b.style.setProperty("--i", st.style.getPropertyValue("--i"));
-    });
-    track.classList.remove("flow");
-    if (!reduced) {
-      void track.offsetWidth;
-      track.classList.add("flow");
+      track.innerHTML = items.join("");
+      track.querySelectorAll(".st").forEach((el) => {
+        const i = Number(el.style.getPropertyValue("--i"));
+        if (i < animateFrom) el.style.setProperty("--i", "-50");
+        else el.style.setProperty("--i", String(i - animateFrom));
+      });
+      $$(".ball, .ball-empty", track).forEach((b) => {
+        const st = b.closest(".st");
+        if (st) b.style.setProperty("--i", st.style.getPropertyValue("--i"));
+      });
+      track.classList.remove("flow");
+      if (!reduced) {
+        void track.offsetWidth;
+        track.classList.add("flow");
+      }
+      const flapEl = $("#labFlap");
+      if (flapEl) FX.flap(flapEl, fmt(value), { delay: reduced ? 0 : Math.max(0, last - animateFrom) * 420 });
+      const code = labCode();
+      $("#labCode").innerHTML = highlight(code);
+      $("#labOpen").href = playgroundUrl(code);
+      renderPalette();
     }
-    const flapEl = $("#labFlap");
-    if (flapEl) FX.flap(flapEl, fmt(value), { delay: reduced ? 0 : Math.max(0, last - animateFrom) * 420 });
-    const code = labCode();
-    $("#labCode").innerHTML = highlight(code);
-    $("#labOpen").href = playgroundUrl(code);
-    renderPalette();
-  }
 
-  $("#labPresets").innerHTML = DATA.lab.presets.map((p, i) => `<button class="chip" type="button" data-preset="${i}">${esc(p.label)}</button>`).join("");
-  $("#labPresets").addEventListener("click", (event) => {
-    const chip = event.target.closest("[data-preset]");
-    if (!chip) return;
-    lab.stages = DATA.lab.presets[Number(chip.dataset.preset)].stages.slice();
-    track("pc_lp_lab_preset", chip.textContent);
-    renderLab(0);
-    burstAt(chip, 0.7);
-  });
-  $("#labPalette").addEventListener("click", (event) => {
-    const button = event.target.closest("[data-add]");
-    if (!button || lab.stages.length >= MAX_STAGES) return;
-    lab.stages.push(button.dataset.add);
-    track("pc_lp_lab_add", button.dataset.add);
-    renderLab(lab.stages.length);
-    burstAt(button, 0.6);
-    if (lab.stages.length >= MAX_STAGES) toast(L(`ブロックは ${MAX_STAGES} こまでです`, `Up to ${MAX_STAGES} blocks`));
-  });
-  let labBusy = false;
-  $("#labTrack").addEventListener("click", async (event) => {
-    const remove = event.target.closest("[data-remove]");
-    const move = event.target.closest("[data-move]");
-    const shuffle = event.target.closest("#labShuffle");
-    if (labBusy && (remove || shuffle)) return;
-    if (remove) {
-      const k = Number(remove.dataset.remove);
+    $("#labPresets").innerHTML = DATA.lab.presets.map((p, i) => `<button class="chip" type="button" data-preset="${i}">${esc(p.label)}</button>`).join("");
+    $("#labPresets").addEventListener("click", (event) => {
+      const chip = event.target.closest("[data-preset]");
+      if (!chip) return;
+      lab.stages = DATA.lab.presets[Number(chip.dataset.preset)].stages.slice();
+      track("pc_lp_lab_preset", chip.textContent);
+      renderLab(0);
+      burstAt(chip, 0.7);
+    });
+    $("#labPalette").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-add]");
+      if (!button || lab.stages.length >= MAX_STAGES) return;
+      lab.stages.push(button.dataset.add);
+      track("pc_lp_lab_add", button.dataset.add);
+      renderLab(lab.stages.length);
+      burstAt(button, 0.6);
+      if (lab.stages.length >= MAX_STAGES) toast(L(`ブロックは ${MAX_STAGES} こまでです`, `Up to ${MAX_STAGES} blocks`));
+    });
+    let labBusy = false;
+    function popIn(el) {
+      if (!el || reduced || !el.animate) return;
+      el.animate([{ transform: "scale(.4)" }, { transform: "scale(1.25)" }, { transform: "none" }], { duration: 240, easing: "steps(3, end)" });
+    }
+    $("#labTrack").addEventListener("click", async (event) => {
+      const remove = event.target.closest("[data-remove]");
+      const move = event.target.closest("[data-move]");
+      const shuffle = event.target.closest("#labShuffle");
+      const step = event.target.closest("[data-src-n]");
+      const srcBall = event.target.closest("[data-src-i]");
+      if (labBusy && (remove || shuffle || step || srcBall)) return;
+      if (remove) {
+        const k = Number(remove.dataset.remove);
+        labBusy = true;
+        await dust(remove.closest(".st"));
+        labBusy = false;
+        lab.stages.splice(k, 1);
+        renderLab(k + 1);
+      } else if (move) {
+        const k = Number(move.dataset.move);
+        const to = k + Number(move.dataset.dir);
+        if (to < 0 || to >= lab.stages.length) return;
+        [lab.stages[k], lab.stages[to]] = [lab.stages[to], lab.stages[k]];
+        renderLab(Math.min(k, to) + 1);
+      } else if (shuffle) {
+        lab.face = 1 + Math.floor(Math.random() * 6);
+        labBusy = true;
+        track("pc_lp_lab_dice", lab.face);
+        await FX.rollDie($(".die", shuffle), lab.face);
+        labBusy = false;
+        burstAt(shuffle, 0.5);
+        lab.source = lab.source.map(digit);
+        renderLab(0);
+        $("#labShuffle")?.focus({ preventScroll: true });
+      } else if (step) {
+        const dir = Number(step.dataset.srcN);
+        const n = lab.source.length + dir;
+        if (n < SRC_MIN || n > SRC_MAX) return;
+        if (dir > 0) lab.source.push(digit());
+        else lab.source.pop();
+        track("pc_lp_lab_count", n);
+        burstAt(step, 0.4);
+        renderLab(1);
+        if (dir > 0) popIn($(`[data-src-i="${n - 1}"]`));
+        const again = $(`[data-src-n="${dir}"]`);
+        (again && !again.disabled ? again : $(`[data-src-n="${-dir}"]`))?.focus({ preventScroll: true });
+      } else if (srcBall) {
+        const j = Number(srcBall.dataset.srcI);
+        lab.source[j] = lab.source[j] % 9 + 1;
+        burstAt(srcBall, 0.3);
+        renderLab(1);
+        const ball = $(`[data-src-i="${j}"]`);
+        popIn(ball);
+        ball?.focus({ preventScroll: true });
+      }
+    });
+    let dragFrom = -1;
+    $("#labTrack").addEventListener("dragstart", (event) => {
+      const st = event.target.closest(".st[data-index]");
+      if (!st) return;
+      dragFrom = Number(st.dataset.index);
+      st.classList.add("dragging");
+      event.dataTransfer.effectAllowed = "move";
+      event.dataTransfer.setData("text/plain", String(dragFrom));
+    });
+    $("#labTrack").addEventListener("dragover", (event) => {
+      const st = event.target.closest(".st[data-index]");
+      if (!st || dragFrom < 0) return;
+      event.preventDefault();
+      $$(".drop-target").forEach((el) => el !== st && el.classList.remove("drop-target"));
+      st.classList.add("drop-target");
+    });
+    $("#labTrack").addEventListener("drop", (event) => {
+      const st = event.target.closest(".st[data-index]");
+      if (!st || dragFrom < 0) return;
+      event.preventDefault();
+      const to = Number(st.dataset.index);
+      const [moved] = lab.stages.splice(dragFrom, 1);
+      lab.stages.splice(to, 0, moved);
+      const from = Math.min(dragFrom, to);
+      dragFrom = -1;
+      renderLab(from + 1);
+    });
+    $("#labTrack").addEventListener("dragend", () => {
+      dragFrom = -1;
+      $$(".dragging, .drop-target").forEach((el) => el.classList.remove("dragging", "drop-target"));
+    });
+    $("#labReplay").addEventListener("click", (event) => { renderLab(0); burstAt(event.currentTarget, 0.5); });
+    const clearBtn = $("#labClear");
+    const HOLD_MS = 750;
+    let holdTimer = 0;
+    async function clearAll() {
+      if (labBusy) return;
+      if (!lab.stages.length) { toast(L("外すブロックがありません", "No blocks to remove"), "info", 1600); return; }
       labBusy = true;
-      await dust(remove.closest(".st"));
+      track("pc_lp_lab_clear");
+      const cards = $$("#labTrack .st[data-index]");
+      await Promise.all(cards.map((card, i) => wait(i * 80).then(() => dust(card))));
       labBusy = false;
-      lab.stages.splice(k, 1);
-      renderLab(k + 1);
-    } else if (move) {
-      const k = Number(move.dataset.move);
-      const to = k + Number(move.dataset.dir);
-      if (to < 0 || to >= lab.stages.length) return;
-      [lab.stages[k], lab.stages[to]] = [lab.stages[to], lab.stages[k]];
-      renderLab(Math.min(k, to) + 1);
-    } else if (shuffle) {
-      const n = 3 + Math.floor(Math.random() * 4);
-      labBusy = true;
-      track("pc_lp_lab_dice", n);
-      await FX.rollDie(shuffle, n);
-      labBusy = false;
-      burstAt(shuffle, 0.5);
-      lab.source = Array.from({ length: n }, () => 1 + Math.floor(Math.random() * 9));
+      lab.stages = [];
       renderLab(0);
     }
-  });
-  let dragFrom = -1;
-  $("#labTrack").addEventListener("dragstart", (event) => {
-    const st = event.target.closest(".st[data-index]");
-    if (!st) return;
-    dragFrom = Number(st.dataset.index);
-    st.classList.add("dragging");
-    event.dataTransfer.effectAllowed = "move";
-    event.dataTransfer.setData("text/plain", String(dragFrom));
-  });
-  $("#labTrack").addEventListener("dragover", (event) => {
-    const st = event.target.closest(".st[data-index]");
-    if (!st || dragFrom < 0) return;
-    event.preventDefault();
-    $$(".drop-target").forEach((el) => el !== st && el.classList.remove("drop-target"));
-    st.classList.add("drop-target");
-  });
-  $("#labTrack").addEventListener("drop", (event) => {
-    const st = event.target.closest(".st[data-index]");
-    if (!st || dragFrom < 0) return;
-    event.preventDefault();
-    const to = Number(st.dataset.index);
-    const [moved] = lab.stages.splice(dragFrom, 1);
-    lab.stages.splice(to, 0, moved);
-    const from = Math.min(dragFrom, to);
-    dragFrom = -1;
-    renderLab(from + 1);
-  });
-  $("#labTrack").addEventListener("dragend", () => {
-    dragFrom = -1;
-    $$(".dragging, .drop-target").forEach((el) => el.classList.remove("dragging", "drop-target"));
-  });
-  $("#labReplay").addEventListener("click", (event) => { renderLab(0); burstAt(event.currentTarget, 0.5); });
-  const clearBtn = $("#labClear");
-  const HOLD_MS = 750;
-  let holdTimer = 0;
-  async function clearAll() {
-    if (labBusy) return;
-    if (!lab.stages.length) { toast(L("外すブロックがありません", "No blocks to remove"), "info", 1600); return; }
-    labBusy = true;
-    track("pc_lp_lab_clear");
-    const cards = $$("#labTrack .st[data-index]");
-    await Promise.all(cards.map((card, i) => wait(i * 80).then(() => dust(card))));
-    labBusy = false;
-    lab.stages = [];
+    function holdStop() {
+      clearTimeout(holdTimer);
+      holdTimer = 0;
+      clearBtn.classList.remove("holding");
+      clearBtn.style.setProperty("--hold", "0");
+    }
+    clearBtn.style.setProperty("--hold-ms", `${HOLD_MS}ms`);
+    clearBtn.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0) return;
+      clearBtn.classList.add("holding");
+      clearBtn.style.setProperty("--hold", "1");
+      holdTimer = setTimeout(() => { holdStop(); clearAll(); }, HOLD_MS);
+    });
+    ["pointerup", "pointerleave", "pointercancel"].forEach((type) => clearBtn.addEventListener(type, () => {
+      if (!holdTimer) return;
+      holdStop();
+      toast(L("長押しするとぜんぶ外せます", "Press and hold to remove them all"), "info", 1800);
+    }));
+    clearBtn.addEventListener("click", (event) => { if (event.detail === 0) clearAll(); });
+    clearBtn.addEventListener("contextmenu", (event) => event.preventDefault());
+    $("#labOpen").addEventListener("click", () => track("pc_lp_open", "lab"));
     renderLab(0);
+    let labSeen = false;
+    whenVisible($("#labTrack"), () => { if (!labSeen) { labSeen = true; renderLab(0); } });
   }
-  function holdStop() {
-    clearTimeout(holdTimer);
-    holdTimer = 0;
-    clearBtn.classList.remove("holding");
-    clearBtn.style.setProperty("--hold", "0");
+
+  /* ---------- 03 標準関数図鑑：タイプで分けて、ページをめくって、えらぶと画面に出る ---------- */
+  const DEX = window.POP_DEX;
+  if (DEX && $("#zukan")) {
+    const PAGE = 12;
+    const SEEN_KEY = "pc-dex-seen";
+    const all = DEX.entries;
+    const typeName = Object.fromEntries(DEX.types.map((t) => [t.id, L(t.ja, t.en)]));
+    const dex = { type: "all", page: 0, no: 1 };
+    let seen = new Set();
+    try { seen = new Set(JSON.parse(store.get(SEEN_KEY) || "[]")); } catch { seen = new Set(); }
+    const saveSeen = () => store.set(SEEN_KEY, JSON.stringify([...seen]));
+    const no3 = (n) => String(n).padStart(3, "0");
+    const shown = () => (dex.type === "all" ? all : all.filter((e) => e.type === dex.type));
+    const screen = $("#dexScreen");
+    const grid = $("#dexGrid");
+    let typing = 0;
+
+    function typeOut(el, text) {
+      const token = ++typing;
+      if (reduced) { el.textContent = text; return; }
+      const chars = Array.from(text);
+      const step = Math.max(1, Math.ceil(chars.length / 18));
+      let n = 0;
+      const tick = () => {
+        if (token !== typing) return;
+        n = Math.min(chars.length, n + step);
+        el.textContent = chars.slice(0, n).join("");
+        if (n < chars.length) setTimeout(tick, 28);
+      };
+      el.textContent = "";
+      setTimeout(tick, 120);
+    }
+
+    function renderTabs() {
+      const counts = { all: all.length };
+      all.forEach((e) => { counts[e.type] = (counts[e.type] || 0) + 1; });
+      $("#dexTabs").innerHTML = [["all", L("すべて", "All")], ...DEX.types.map((t) => [t.id, typeName[t.id]])]
+        .map(([id, name]) => `<button type="button" class="dex-tab ty-${id}" data-type="${id}" aria-pressed="${dex.type === id}">${esc(name)}<small>${counts[id]}</small></button>`).join("");
+    }
+
+    function renderGrid() {
+      const list = shown();
+      const pages = Math.max(1, Math.ceil(list.length / PAGE));
+      dex.page = (dex.page + pages) % pages;
+      grid.innerHTML = list.slice(dex.page * PAGE, dex.page * PAGE + PAGE).map((e) => `
+        <li><button type="button" class="dex-tile ty-${e.type}${seen.has(e.name) ? " seen" : ""}${e.no === dex.no ? " on" : ""}" data-no="${e.no}" aria-pressed="${e.no === dex.no}">
+          <span class="dex-tile-no">${no3(e.no)}</span><span class="dex-tile-name">${esc(e.name)}</span>
+        </button></li>`).join("");
+      $("#dexPageNo").textContent = `${dex.page + 1} / ${pages}`;
+    }
+
+    function renderScreen() {
+      const e = all[dex.no - 1];
+      const out = EN && e.outEn ? e.outEn : e.out;
+      screen.innerHTML = `
+        <div class="dex-head"><span class="dex-no">No.${no3(e.no)}</span><span class="dex-type ty-${e.type}">${esc(typeName[e.type])}</span></div>
+        <h3 class="dex-name">${esc(e.name)}</h3>
+        <p class="dex-say">${esc(L(e.ja, e.en))}</p>
+        <pre class="dex-code code code-dark">${highlight(e.code)}</pre>
+        <p class="dex-out"><span class="dex-arrow" aria-hidden="true">▶</span><output></output></p>
+        <div class="dex-foot">
+          <span class="dex-found">${L("みつけた", "Found")} <b>${seen.size}</b> / ${all.length}</span>
+          ${e.play ? `<a class="btn btn-small btn-blue dex-open" href="${playgroundUrl(e.play)}">${L("Playground で試す", "Try in Playground")}<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>` : ""}
+        </div>`;
+      typeOut($(".dex-out output", screen), out);
+      screen.classList.remove("blink");
+      void screen.offsetWidth;
+      screen.classList.add("blink");
+    }
+
+    function pick(no) {
+      dex.no = no;
+      const name = all[no - 1].name;
+      if (!seen.has(name)) { seen.add(name); saveSeen(); }
+      renderScreen();
+      renderGrid();
+    }
+
+    $("#dexTabs").addEventListener("click", (event) => {
+      const tab = event.target.closest("[data-type]");
+      if (!tab || tab.dataset.type === dex.type) return;
+      dex.type = tab.dataset.type;
+      dex.page = 0;
+      track("pc_lp_dex_type", dex.type);
+      burstAt(tab, 0.4);
+      renderTabs();
+      renderGrid();
+      const first = shown()[0];
+      if (first) pick(first.no);
+      $(`[data-type="${dex.type}"]`)?.focus({ preventScroll: true });
+    });
+    grid.addEventListener("click", (event) => {
+      const tile = event.target.closest("[data-no]");
+      if (!tile) return;
+      track("pc_lp_dex_pick", all[Number(tile.dataset.no) - 1].name);
+      burstAt(tile, 0.35);
+      pick(Number(tile.dataset.no));
+      $(`[data-no="${tile.dataset.no}"]`)?.focus({ preventScroll: true });
+      const box = screen.getBoundingClientRect();
+      if (box.top < 60 || box.top > window.innerHeight * 0.6) screen.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+    });
+    const turn = (dir, button) => {
+      dex.page += dir;
+      burstAt(button, 0.35);
+      renderGrid();
+    };
+    $("#dexPrev").addEventListener("click", (event) => turn(-1, event.currentTarget));
+    $("#dexNext").addEventListener("click", (event) => turn(1, event.currentTarget));
+    screen.addEventListener("click", (event) => { if (event.target.closest(".dex-open")) track("pc_lp_open", "dex"); });
+
+    renderTabs();
+    pick(1);
   }
-  clearBtn.style.setProperty("--hold-ms", `${HOLD_MS}ms`);
-  clearBtn.addEventListener("pointerdown", (event) => {
-    if (event.button !== 0) return;
-    clearBtn.classList.add("holding");
-    clearBtn.style.setProperty("--hold", "1");
-    holdTimer = setTimeout(() => { holdStop(); clearAll(); }, HOLD_MS);
-  });
-  ["pointerup", "pointerleave", "pointercancel"].forEach((type) => clearBtn.addEventListener(type, () => {
-    if (!holdTimer) return;
-    holdStop();
-    toast(L("長押しするとぜんぶ外せます", "Press and hold to remove them all"), "info", 1800);
-  }));
-  clearBtn.addEventListener("click", (event) => { if (event.detail === 0) clearAll(); });
-  clearBtn.addEventListener("contextmenu", (event) => event.preventDefault());
-  $("#labOpen").addEventListener("click", () => track("pc_lp_open", "lab"));
-  renderLab(0);
-  let labSeen = false;
-  whenVisible($("#labTrack"), () => { if (!labSeen) { labSeen = true; renderLab(0); } });
 
   /* ---------- 04 fizzbuzz ---------- */
   const fbLines = DATA.fizzbuzz.code.split("\n");

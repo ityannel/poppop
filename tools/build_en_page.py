@@ -37,7 +37,7 @@ PATHS = [
         '<a class="lang-link" href="en/" hreflang="en" lang="en" title="English">EN</a>',
         '<a class="lang-link" href="../" hreflang="ja" lang="ja" title="日本語">JA</a>',
     ),
-    ('<li><a href="en/" hreflang="en" lang="en">English</a></li>', '<li><a href="../" hreflang="ja" lang="ja">日本語</a></li>'),
+    ('<li><a class="ft-text" href="en/" hreflang="en" lang="en">English</a></li>', '<li><a class="ft-text" href="../" hreflang="ja" lang="ja">日本語</a></li>'),
 ]
 
 # Longer texts first, so a short text never breaks a longer one.
@@ -57,7 +57,7 @@ TEXT = [
     ('aria-label="PopCorn のトップへ"', 'aria-label="PopCorn home"'),
     ('aria-label="ページの中"', 'aria-label="On this page"'),
     ('<a href="#rules">きまり</a>', '<a href="#rules">Rules</a>'),
-    ('<a href="#lab">遊ぶ</a>', '<a href="#lab">Play</a>'),
+    ('<a href="#zukan">図鑑</a>', '<a href="#zukan">Dex</a>'),
     ('<a href="#try">試す</a>', '<a href="#try">Try</a>'),
     ('<a href="#learn">学ぶ</a>', '<a href="#learn">Learn</a>'),
     ('title="ポップした数"', 'title="Pops"'),
@@ -69,17 +69,12 @@ TEXT = [
     ('PopCorn は、値や関数を <code class="pipe-chip">&gt;&gt;</code> で繋げて結果に導く、究極のフロー型言語です！', 'PopCorn chains values and functions with <code class="pipe-chip">&gt;&gt;</code> and leads you to the result: the ultimate flow language!'),
     (">ブラウザで試す<", ">Try it in your browser<"),
     (">さわって遊ぶ<", ">Play with it<"),
-    ("<li>インストールなしで動く</li>", "<li>No install</li>"),
-    ("<li>エラーは日本語</li>", "<li>Made for beginners</li>"),
-    ("<li>テストも書ける</li>", "<li>Tests built in</li>"),
     ('aria-label="パイプラインの例"', 'aria-label="A pipeline example"'),
     (">もう一回<", ">Replay<"),
     ('aria-label="ポップコーンの粒"', 'aria-label="Popcorn kernels"'),
     # how chips
     ('<span class="sr-only">さわり方：</span>', '<span class="sr-only">How to play: </span>'),
     ("</svg>タップ</span>", "</svg>Tap</span>"),
-    ("</svg>ドラッグ</span>", "</svg>Drag</span>"),
-    ("</svg>長押し</span>", "</svg>Hold</span>"),
     ("</svg>入力</span>", "</svg>Type</span>"),
     ("</svg>つかんで投げる</span>", "</svg>Grab and throw</span>"),
     # 01 rules
@@ -89,16 +84,14 @@ TEXT = [
     ("<span>02</span>読みやすさ", "<span>02</span>Reading"),
     ('<h2>読む順が<br class="sp">そのまま動く順</h2>', '<h2>Read order<br class="sp"> is run order</h2>'),
     ("<h3>入れ子の書き方</h3>", "<h3>Nested calls</h3>"),
-    ("</svg>動く順に光らせる</button>", "</svg>Light it up in run order</button>"),
-    # 03 lab
-    ("<span>03</span>遊ぶ", "<span>03</span>Play"),
-    ("<h2>パイプライン工作室</h2>", "<h2>Pipeline workshop</h2>"),
-    ('<span class="lab-label">おすすめ</span>', '<span class="lab-label">Try these</span>'),
-    ('aria-label="ブロック置き場"', 'aria-label="Blocks"'),
-    ('<span class="lab-label">いまのコード</span>', '<span class="lab-label">The code</span>'),
-    ("</svg>もう一度流す</button>", "</svg>Run it again</button>"),
+    ("</svg>もう一度動かす</button>", "</svg>Play again</button>"),
     (">Playground で開く<", ">Open in Playground<"),
-    ("ぜんぶ外す<small>長押し</small>", "Remove all<small>hold</small>"),
+    # 03 zukan
+    ("<span>03</span>図鑑", "<span>03</span>Dex"),
+    ("<h2>標準関数図鑑</h2>", "<h2>Function Dex</h2>"),
+    ('aria-label="種類"', 'aria-label="Types"'),
+    ('aria-label="前のページ"', 'aria-label="Previous page"'),
+    ('aria-label="次のページ"', 'aria-label="Next page"'),
     # 04 check
     ("<span>04</span>条件分岐", "<span>04</span>Conditions"),
     ('<h2>条件は<br class="sp">上から順に</h2>', '<h2>Conditions,<br class="sp"> top to bottom</h2>'),
@@ -149,8 +142,22 @@ TEXT = [
     (">Playground をひらく<", ">Open the Playground<"),
     ('空いている所をタップ', 'Tap anywhere'),
     # footer
+    ('title="言語仕様"', 'title="Language spec (Japanese)"'),
     (">言語仕様<", ">Language spec (Japanese)<"),
-    ('デザイン・開発 <a href="https://itya.site/">いちゃ</a> ― 会いに行くデザイン。', 'Design and code by <a href="https://itya.site/">Itya</a> ― 会いに行くデザイン。'),
+]
+
+# 03 Pipeline workshop. It is parked in lp/parked/lab.html for now; these are
+# used again as soon as the section is back in index.html.
+LAB = [
+    ("</svg>ドラッグ</span>", "</svg>Drag</span>"),
+    ("</svg>長押し</span>", "</svg>Hold</span>"),
+    ("<span>03</span>遊ぶ", "<span>03</span>Play"),
+    ("<h2>パイプライン工作室</h2>", "<h2>Pipeline workshop</h2>"),
+    ('<span class="lab-label">おすすめ</span>', '<span class="lab-label">Try these</span>'),
+    ('aria-label="ブロック置き場"', 'aria-label="Blocks"'),
+    ('<span class="lab-label">いまのコード</span>', '<span class="lab-label">The code</span>'),
+    ("</svg>もう一度流す</button>", "</svg>Run it again</button>"),
+    ("ぜんぶ外す<small>長押し</small>", "Remove all<small>hold</small>"),
 ]
 
 # Japanese that stays on purpose: the language switch, Robot's Japanese name,
@@ -161,7 +168,7 @@ JAPANESE = re.compile(r"[぀-ヿ㐀-鿿！-｠]")
 
 def build(source: str) -> str:
     page = source
-    for old, new in PATHS + TEXT:
+    for old, new in PATHS + TEXT + (LAB if 'id="lab"' in source else []):
         if old not in page:
             raise ValueError(f"Not found in index.html: {old[:60]!r}")
         page = page.replace(old, new)
