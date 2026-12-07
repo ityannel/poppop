@@ -732,6 +732,59 @@
     link.addEventListener("focus", () => scramble(link, 380));
   });
 
+  /* ---------- 上のメニュー：いる節までは弾けたポップコーン、先の節はまだ種 ---------- */
+  const NAV_ART = {
+    popped: ["..kk..kk..", ".kffkkffk.", "kfhffffffk", "kffffhfffk", "kfffffffk.", ".kffffffk.", "..kkkkkk.."],
+    kernel: ["..kkk..", ".kfffk.", "kffhffk", "kfffffk", "kfffffk", ".kfffk.", "..kkk.."],
+  };
+  const navArt = (kind) => {
+    const rows = NAV_ART[kind];
+    let rects = "";
+    rows.forEach((row, y) => {
+      for (let x = 0; x < row.length;) {
+        let n = 1;
+        while (row[x + n] === row[x]) n += 1;
+        if (row[x] !== ".") rects += `<rect class="n-${row[x]}" x="${x}" y="${y}" width="${n}" height="1"/>`;
+        x += n;
+      }
+    });
+    return `<svg viewBox="0 0 ${rows[0].length} ${rows.length}" shape-rendering="crispEdges" aria-hidden="true">${rects}</svg>`;
+  };
+  const chapters = $$("section[data-win], .finale[data-win]");
+  const navLinks = $$(".nav-links a").map((link) => {
+    const target = $(link.getAttribute("href"));
+    const icon = document.createElement("i");
+    icon.className = "nav-pop";
+    link.prepend(icon);
+    return { link, icon, index: chapters.indexOf(target), target, popped: null };
+  });
+  function paintNav(force) {
+    let current = -1;
+    chapters.forEach((chapter, i) => { if (chapter.getBoundingClientRect().top < window.innerHeight * 0.45) current = i; });
+    navLinks.forEach((item) => {
+      const on = item.index >= 0 && item.index <= current;
+      if (item.popped === on && !force) return;
+      const first = item.popped === null;
+      item.popped = on;
+      const color = item.target ? getComputedStyle(item.target).getPropertyValue("--win").trim() : "";
+      if (color) item.icon.style.setProperty("--c", color);
+      item.icon.className = `nav-pop ${on ? "is-popped" : "is-kernel"}`;
+      item.icon.innerHTML = navArt(on ? "popped" : "kernel");
+      if (on && !first && !reduced) {
+        item.icon.classList.add("hop");
+        const r = item.icon.getBoundingClientRect();
+        burst(r.left + r.width / 2, r.top + r.height / 2, 0.4, true);
+      }
+    });
+  }
+  paintNav(true);
+  let navRaf = 0;
+  window.addEventListener("scroll", () => {
+    if (navRaf) return;
+    navRaf = requestAnimationFrame(() => { navRaf = 0; paintNav(false); });
+  }, { passive: true });
+  window.addEventListener("load", () => paintNav(true));
+
   /* ---------- reveal ---------- */
   const revealer = "IntersectionObserver" in window
     ? new IntersectionObserver((entries) => {

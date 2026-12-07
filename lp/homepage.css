@@ -1452,3 +1452,19 @@ html[lang="en"] .hero-catch { font-size: clamp(44px, 9vw, 96px); }
 @media (prefers-reduced-motion: reduce) { .is-homepage .hero-demo.boom, .hero-demo.boom .hero-line:last-child .val, .hero-demo.boom .hero-readout > b { animation: none; } }
 .is-homepage .hero-demo .sticker-new { top: auto; left: auto; right: -34px; bottom: -44px; z-index: 7; }
 @media (max-width: 719px) { .is-homepage .hero-demo .sticker-new { right: -8px; bottom: -40px; } }
+
+/* ---------- 上のメニュー：数字のかわりに、章の色のポップコーン ---------- */
+.is-homepage .nav-links a::before, .is-homepage .nav-links a:hover::before, .is-homepage .nav-links a:focus-visible::before { content: none; display: none; }
+.nav-links a { align-items: center; }
+.nav-pop { display: inline-grid; place-items: center; width: 28px; height: 24px; --c: var(--pink); }
+.nav-pop svg { width: 100%; height: auto; max-height: 100%; }
+.nav-pop .n-k { fill: var(--ink); }
+.nav-pop .n-f { fill: var(--c); }
+.nav-pop .n-h { fill: #fff; }
+.nav-pop.is-kernel svg { width: 70%; }
+.nav-pop.is-kernel .n-f { fill: color-mix(in srgb, var(--c) 35%, #b8a98a); }
+.nav-pop.is-kernel { opacity: .8; }
+.nav-pop.hop svg { animation: nav-pop-in .4s steps(5, end); }
+@keyframes nav-pop-in { 0% { transform: scale(.4); } 50% { transform: scale(1.5) translateY(-3px); } 100% { transform: none; } }
+.nav-links a:hover .nav-pop svg { animation: win-hop .5s steps(5, end) infinite; }
+@media (prefers-reduced-motion: reduce) { .nav-pop.hop svg, .nav-links a:hover .nav-pop svg { animation: none; } }
