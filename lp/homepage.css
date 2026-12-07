@@ -1545,3 +1545,21 @@ html[lang="ja"] .order-card h3 { font-family: "CP Period", "DotGothic16", var(--
 
 /* 08：左の絵の枠と、右の文の枠の縦幅をそろえる */
 @media (min-width: 720px) { .xin-grid { align-items: stretch; } .xin-stage { align-content: end; padding-bottom: 16px; } }
+
+.xin-right { display: grid; gap: 14px; min-width: 0; grid-template-rows: auto 1fr; }
+.xin-poses { display: flex; justify-content: space-between; align-items: flex-end; gap: 4px; padding: 0 6px; }
+.xin-pose { display: block; flex: 0 0 auto; width: 72px; height: 128px; background: url("img/xinxin-poses.png") 0 0 / 360px 128px no-repeat; image-rendering: pixelated; animation: xin-bob 1s step-end infinite; }
+.xin-pose:nth-child(2) { background-position: -72px 0; animation-delay: -.2s; }
+.xin-pose:nth-child(3) { background-position: -144px 0; animation-delay: -.4s; }
+.xin-pose:nth-child(4) { background-position: -216px 0; animation-delay: -.6s; }
+.xin-pose:nth-child(5) { background-position: -288px 0; animation-delay: -.8s; }
+@keyframes xin-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@media (max-width: 719px) { .xin-pose { width: 54px; height: 96px; background-size: 270px 96px; } .xin-pose:nth-child(2) { background-position: -54px 0; } .xin-pose:nth-child(3) { background-position: -108px 0; } .xin-pose:nth-child(4) { background-position: -162px 0; } .xin-pose:nth-child(5) { background-position: -216px 0; } }
+@media (max-width: 420px) { .xin-pose { width: 48px; height: 85px; background-size: 240px 85px; } .xin-pose:nth-child(2) { background-position: -48px 0; } .xin-pose:nth-child(3) { background-position: -96px 0; } .xin-pose:nth-child(4) { background-position: -144px 0; } .xin-pose:nth-child(5) { background-position: -192px 0; } }
+@media (prefers-reduced-motion: reduce) { .xin-pose { animation: none; } }
+.xin-right { display: contents; }
+.xin-poses { grid-column: 1 / -1; justify-content: space-around; padding: 0; }
+@media (min-width: 720px) { .xin-poses { padding: 0 40px; } }
+.xin-poses { grid-row: 1; }
+.xin-stage, .xin-story { grid-row: 2; }
+@media (max-width: 719px) { .xin-stage { grid-row: 2; } .xin-story { grid-row: 3; } }
