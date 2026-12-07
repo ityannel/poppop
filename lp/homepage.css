@@ -1435,3 +1435,6 @@ html[lang="ja"] .order-card h3 { font-family: "CP Period", "DotGothic16", var(--
 .nav-seed::before, .nav-seed:hover::before, .nav-seed:focus-visible::before { content: none !important; display: none !important; }
 .nav-links .nav-seed { padding: 0; border-radius: 0; gap: 0; }
 .nav-links .nav-seed:hover { background: rgb(255 255 255 / 55%); color: inherit; }
+
+.nav-links .nav-seed { display: grid; place-items: center; width: 34px; height: 34px; }
+.nav-links .nav-seed::before { content: none; display: none; }
