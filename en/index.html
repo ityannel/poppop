@@ -194,7 +194,7 @@
     </a>
     <nav class="nav-links" aria-label="On this page">
       <a href="#rules">Rules</a>
-      <a href="#lab">Play</a>
+      <a href="#zukan">Dex</a>
       <a href="#try">Try</a>
       <a href="#learn">Learn</a>
     </nav>
@@ -220,7 +220,7 @@
           <p class="hero-lead">PopCorn chains values and functions with <code class="pipe-chip">&gt;&gt;</code> and leads you to the result: the ultimate flow language!</p>
           <div class="hero-cta">
             <a class="btn btn-big btn-blue" href="../playground/">Try it in your browser<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-            <a class="btn btn-big btn-paper" href="#lab">Play with it</a>
+            <a class="btn btn-big btn-paper" href="#zukan">Play with it</a>
           </div>
         </div>
         <figure class="hero-demo" aria-label="A pipeline example">
@@ -276,29 +276,22 @@
       </div>
     </section>
 
-    <section class="section lab" id="lab" data-win="03_lab.pop">
+    <section class="section lab zukan" id="zukan" data-win="03_zukan.pop">
       <div class="wrap">
         <header class="section-head reveal">
-          <p class="eyebrow"><span>03</span>Play<span class="hows"><span class="sr-only">How to play: </span><span class="how how-tap"><svg aria-hidden="true"><use href="#i-tap"/></svg>Tap</span><span class="how how-drag"><svg aria-hidden="true"><use href="#i-drag"/></svg>Drag</span><span class="how how-hold"><svg aria-hidden="true"><use href="#i-hold"/></svg>Hold</span></span></p>
-          <h2>Pipeline workshop</h2>
+          <p class="eyebrow"><span>03</span>Dex<span class="hows"><span class="sr-only">How to play: </span><span class="how how-tap"><svg aria-hidden="true"><use href="#i-tap"/></svg>Tap</span></span></p>
+          <h2>Function Dex</h2>
         </header>
-        <div class="lab-board reveal" data-nopop>
-          <div class="lab-presets">
-            <span class="lab-label">Try these</span>
-            <div class="chip-row" id="labPresets"></div>
-          </div>
-          <div class="lab-palette" id="labPalette" aria-label="Blocks"></div>
-          <ol class="lab-track" id="labTrack" aria-live="polite"></ol>
-          <div class="lab-code">
-            <div class="lab-code-head">
-              <span class="lab-label">The code</span>
-              <div class="lab-actions">
-                <button class="btn btn-small btn-yellow" id="labReplay" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg>Run it again</button>
-                <a class="btn btn-small btn-blue" id="labOpen" href="../playground/">Open in Playground<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-                <button class="btn btn-small btn-paper hold-btn" id="labClear" type="button">Remove all<small>hold</small></button>
-              </div>
+        <div class="dex reveal" data-nopop>
+          <div class="dex-screen" id="dexScreen" aria-live="polite"></div>
+          <div class="dex-side">
+            <div class="dex-tabs" id="dexTabs" role="tablist" aria-label="Types"></div>
+            <ol class="dex-grid" id="dexGrid"></ol>
+            <div class="dex-pager">
+              <button class="dex-page" id="dexPrev" type="button" aria-label="Previous page"><svg aria-hidden="true"><use href="#i-play"/></svg></button>
+              <span class="dex-page-no" id="dexPageNo"></span>
+              <button class="dex-page" id="dexNext" type="button" aria-label="Next page"><svg aria-hidden="true"><use href="#i-play"/></svg></button>
             </div>
-            <pre class="code code-dark" id="labCode"></pre>
           </div>
         </div>
       </div>
@@ -519,6 +512,7 @@ popcorn program.pop</pre>
 
   <script src="../lp/data.js"></script>
   <script src="../lp/data.en.js"></script>
+  <script src="../lp/zukan-data.js"></script>
   <script src="../lp/play.js"></script>
   <script src="../lp/lp.js"></script>
   <script src="../lp/homepage.js"></script>
