@@ -1444,9 +1444,10 @@ html[lang="en"] .hero-catch { font-size: clamp(44px, 9vw, 96px); }
 }
 @media (prefers-reduced-motion: reduce) { .win-spin:hover img, .win-prev:hover svg, .win-next:hover svg { animation: none; } }
 
-/* ---------- トップのデモも、ほかの節と同じ窓に ---------- */
-.is-homepage .hero-demo.win { --win: var(--yellow); width: min(100%, 980px); margin: 0 auto; padding-top: 46px; border-radius: 0; background: var(--night); }
-.is-homepage .hero-demo .window { border: 0; border-radius: 0; background: transparent; transform: none; overflow: visible; }
+/* ---------- トップのデモは、ブラウン管の筐体のまま。中のタブ（窓のバー）は、ほかの窓と同じ作り ---------- */
+.is-homepage .hero-demo .crt { transform: none; }
+.is-homepage .crt .window.win { width: auto; margin: 0; padding-top: 46px; border: 0; border-radius: 16px / 22px; background: var(--night); overflow: hidden; }
+.is-homepage .crt .window .win-bar { --win: var(--yellow); }
 .is-homepage .hero-demo.boom { animation: crt-boom .5s ease-out; }
 .hero-demo.boom .hero-line:last-child .val, .hero-demo.boom .hero-readout > b { animation: val-glow .9s ease-out; }
 @media (prefers-reduced-motion: reduce) { .is-homepage .hero-demo.boom, .hero-demo.boom .hero-line:last-child .val, .hero-demo.boom .hero-readout > b { animation: none; } }
@@ -1468,3 +1469,9 @@ html[lang="en"] .hero-catch { font-size: clamp(44px, 9vw, 96px); }
 @keyframes nav-pop-in { 0% { transform: scale(.4); } 50% { transform: scale(1.5) translateY(-3px); } 100% { transform: none; } }
 .nav-links a:hover .nav-pop svg { animation: win-hop .5s steps(5, end) infinite; }
 @media (prefers-reduced-motion: reduce) { .nav-pop.hop svg, .nav-links a:hover .nav-pop svg { animation: none; } }
+
+/* ロゴが組み上がったあとで、文とボタンが順に出る */
+.hero-copy.hold .hero-catch, .hero-copy.hold .hero-lead, .hero-copy.hold .hero-cta, .hero-copy.hold .hero-hint { visibility: hidden; }
+.hero-copy .rise { animation: hero-rise .5s ease-out both; }
+@keyframes hero-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .hero-copy .rise { animation: none; } }
