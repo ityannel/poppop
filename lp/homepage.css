@@ -1439,8 +1439,8 @@ html[lang="ja"] .order-card h3 { font-family: "CP Period", "DotGothic16", var(--
 .hero-demo .crt { position: relative; z-index: 1; }
 .hero-peek { position: absolute; z-index: 0; right: 14%; bottom: calc(100% - 140px); width: 72px; height: 120px; image-rendering: pixelated; pointer-events: none; opacity: 0; }
 .hero:not(.hold) .hero-peek { opacity: 1; animation: xin-peek 1.2s steps(4, jump-none) 2.4s both; }
-@keyframes xin-peek { 0% { bottom: calc(100% - 140px); } 100% { bottom: calc(100% - 30px); } }
-@media (max-width: 719px) { .hero-peek { width: 48px; height: 80px; bottom: calc(100% - 100px); } @keyframes xin-peek { 0% { bottom: calc(100% - 100px); } 100% { bottom: calc(100% - 20px); } } }
+@keyframes xin-peek { 0% { bottom: calc(100% - 140px); } 100% { bottom: calc(100% - 62px); } }
+@media (max-width: 719px) { .hero-peek { width: 48px; height: 80px; bottom: calc(100% - 100px); } @keyframes xin-peek { 0% { bottom: calc(100% - 100px); } 100% { bottom: calc(100% - 40px); } } }
 .is-homepage .xinxin { --win: var(--hp-pink-l); background: #fffaf0; }
 .xin-grid { display: grid; grid-template-columns: auto 1fr; gap: 36px; align-items: center; justify-content: center; max-width: 720px; margin: 0 auto; }
 .xin-stage { display: grid; place-items: end center; width: 240px; padding: 96px 0 8px; border: 3px solid var(--ink); background: #fff; }
@@ -1470,7 +1470,7 @@ html[lang="ja"] .order-card h3 { font-family: "CP Period", "DotGothic16", var(--
   54% { transform: translateY(-42px); } 60% { transform: translateY(-28px); } 66% { transform: translateY(-12px); } 72% { transform: none; }
 }
 @media (max-width: 719px) { .xin-grid { grid-template-columns: 1fr; gap: 20px; } .xin-stage { width: 100%; } }
-@media (prefers-reduced-motion: reduce) { .xin-sprite, .finale-xin.hop, .hero:not(.hold) .hero-peek { animation: none; } .hero:not(.hold) .hero-peek { bottom: calc(100% - 30px); } }
+@media (prefers-reduced-motion: reduce) { .xin-sprite, .finale-xin.hop, .hero:not(.hold) .hero-peek { animation: none; } .hero:not(.hold) .hero-peek { bottom: calc(100% - 62px); } }
 
 /* 1 列になる幅では、ロゴと文を中央に */
 @media (max-width: 979px) {
@@ -1499,3 +1499,17 @@ html[lang="ja"] .order-card h3 { font-family: "CP Period", "DotGothic16", var(--
 .code .ln.hit { background: var(--yellow-l, #fff1b8); box-shadow: inset 4px 0 0 var(--yellow); }
 .code .ln.hit .t-kw, .code .ln.hit .t-pipe, .code .ln.hit .t-fn, .code .ln.hit .t-str, .code .ln.hit .t-num, .code .ln.hit .t-op { filter: brightness(.72) saturate(1.2); }
 .is-homepage .tools .section-head .eyebrow { color: var(--ink); }
+
+/* 音の確認の窓：芯芯もジャンプする（コマ送り） */
+.gate-corn-art.xin-sprite { width: 72px; height: 128px; background-size: 432px 128px; image-rendering: pixelated; animation: xin-frames-s 1.6s step-end infinite, xin-lift-s 1.6s step-end infinite; }
+.gate-corn { height: 128px; }
+@media (max-width: 420px) { .gate-corn-art.xin-sprite { width: 54px; height: 96px; background-size: 324px 96px; animation-name: xin-frames-m, xin-lift-m; } .gate-corn { height: 96px; } }
+@keyframes xin-frames-m {
+  0% { background-position: 0 0; } 24% { background-position: -54px 0; } 34% { background-position: -108px 0; }
+  46% { background-position: -162px 0; } 60% { background-position: -216px 0; } 72% { background-position: -270px 0; } 84% { background-position: 0 0; }
+}
+@keyframes xin-lift-m {
+  0% { transform: none; } 34% { transform: translateY(-16px); } 40% { transform: translateY(-28px); } 46% { transform: translateY(-38px); }
+  54% { transform: translateY(-32px); } 60% { transform: translateY(-20px); } 66% { transform: translateY(-9px); } 72% { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .gate-corn-art.xin-sprite { animation: none; } }

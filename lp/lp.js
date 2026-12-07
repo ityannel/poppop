@@ -500,7 +500,7 @@
         <div class="gate-bar" aria-hidden="true"><span class="window-dots"><i></i><i></i><i></i></span><span>sound-check.pop</span></div>
         <div class="gate-stage">
           ${pixelArt(PIXELS.speaker, "gate-speaker")}
-          <div class="gate-corn"><img class="gate-corn-art" src="${rootUrl("lp/img/xinxin.png")}" alt="" width="36" height="60" draggable="false"><span class="gate-shadow"></span></div>
+          <div class="gate-corn"><span class="gate-corn-art xin-sprite" aria-hidden="true"></span><span class="gate-shadow"></span></div>
           ${pixelArt(PIXELS.speaker, "gate-speaker gate-speaker-r")}
           ${pixelArt(PIXELS.note, "gate-note gate-note-a")}
           ${pixelArt(PIXELS.note, "gate-note gate-note-b")}
