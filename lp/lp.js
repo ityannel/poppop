@@ -217,7 +217,6 @@
     volume = Math.max(0, Math.min(VOLUME_STEPS, n));
     store.set("popcorn.lp.volume", String(volume));
     if (master) master.gain.value = level();
-    if (bgmEl && !bgmGain && !bgmEl.paused) bgmEl.volume = Math.min(1, BGM_VOLUME * level());
   }
   const soundToggle = $("#soundToggle");
   soundToggle.setAttribute("aria-pressed", String(soundOn));
@@ -238,27 +237,14 @@
   /* ---------- BGM：🔊 を押したときだけ、フェードで入ってループする ---------- */
   const BGM = DATA.bgm && DATA.bgm.src ? DATA.bgm : null;
   const BGM_VOLUME = 0.32;
-  let bgmEl = null;
   let bgmGain = null;
   let bgmTimer = 0;
-  let bgmRamp = 0;
   const POP = DATA.popSound && DATA.popSound.src && DATA.popSound.count ? DATA.popSound : null;
-  if (BGM || (POP && POP.credit)) {
-    const credit = $("#bgmCredit");
-    const link = (text, url) => (url ? `<a href="${esc(url)}" rel="noopener">${esc(text)}</a>` : esc(text));
-    const parts = [];
-    if (BGM) {
-      soundToggle.title = L("音（BGM とポップ）", "Sound (music and pops)");
-      $(".sr-only", soundToggle).textContent = soundToggle.title;
-      parts.push(EN
-        ? `Music: “${esc(BGM.title)}” by ${link(BGM.author, BGM.authorUrl)}${BGM.license ? ` (${link(BGM.license, BGM.licenseUrl)})` : ""}`
-        : `BGM：「${esc(BGM.title)}」${link(BGM.author, BGM.authorUrl)}${BGM.license ? `（${link(BGM.license, BGM.licenseUrl)}）` : ""}`);
-    }
-    if (POP && POP.credit) parts.push(`${L("ポップの音：", "Pop sound: ")}${link(POP.credit, POP.creditUrl)}`);
-    if (!EN) parts.push(`<span class="nw">見出しの文字：</span><span class="nw">チェックポイント．（ピリオド）</span> <span class="nw">マルセ（${link("よく飛ばない鳥", "https://yokutobanaitori.web.fc2.com/")}）</span>`);
-    credit.innerHTML = parts.map((part) => `<span class="credit-part">${part}</span>`).join("<span class=\"credit-sep\"> ／ </span>");
-    credit.hidden = false;
+  if (BGM) {
+    soundToggle.title = L("音（BGM とポップ）", "Sound (music and pops)");
+    $(".sr-only", soundToggle).textContent = soundToggle.title;
   }
+
 
   /* ---------- ポップの音：録音した粒を、はじけるたびにランダムに鳴らす ---------- */
   let popBytes = null;
@@ -301,63 +287,70 @@
 
   if (soundOn) popFetch();
 
-  function bgmSetup() {
-    if (bgmEl) return;
-    bgmEl = new Audio();
-    bgmEl.crossOrigin = "anonymous";
-    bgmEl.loop = true;
-    bgmEl.preload = "auto";
-    bgmEl.src = rootUrl(BGM.src);
-    try {
-      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-      const source = audio.createMediaElementSource(bgmEl);
-      bgmGain = audio.createGain();
-      bgmGain.gain.value = 0;
-      source.connect(bgmGain).connect(out());
-    } catch {
-      bgmGain = null;
-      bgmEl.volume = 0;
+  let bgmBuf = null;
+  let bgmLoading = null;
+  let bgmSrc = null;
+  let bgmSession = 0;
+
+  function bgmLoad() {
+    if (!bgmLoading) {
+      bgmLoading = fetch(rootUrl(BGM.src))
+        .then((r) => r.arrayBuffer())
+        .then((data) => new Promise((ok, ng) => audio.decodeAudioData(data, ok, ng)))
+        .then((buf) => { bgmBuf = buf; return buf; });
+      bgmLoading.catch(() => { bgmLoading = null; });
     }
+    return bgmLoading;
+  }
+
+  function bgmSetup() {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    if (bgmGain) return;
+    bgmGain = audio.createGain();
+    bgmGain.gain.value = 0;
+    bgmGain.connect(out());
   }
 
   function bgmTo(target, ms) {
-    if (!bgmEl) return;
-    if (bgmGain) {
-      const t = audio.currentTime;
-      bgmGain.gain.cancelScheduledValues(t);
-      bgmGain.gain.setValueAtTime(bgmGain.gain.value, t);
-      bgmGain.gain.linearRampToValueAtTime(target, t + ms / 1000);
-      return;
-    }
-    clearInterval(bgmRamp);
-    const from = bgmEl.volume;
-    const start = performance.now();
-    bgmRamp = setInterval(() => {
-      const k = Math.min(1, (performance.now() - start) / ms);
-      try { bgmEl.volume = from + (target - from) * k; } catch { /* 音量を変えられない端末もある */ }
-      if (k >= 1) clearInterval(bgmRamp);
-    }, 40);
+    if (!bgmGain) return;
+    const t = audio.currentTime;
+    bgmGain.gain.cancelScheduledValues(t);
+    bgmGain.gain.setValueAtTime(bgmGain.gain.value, t);
+    bgmGain.gain.linearRampToValueAtTime(target, t + ms / 1000);
   }
 
   async function bgmPlay(announce = false) {
-    if (!BGM || !soundOn || document.hidden) return;
-    bgmSetup();
+    if (!BGM || !soundOn || document.hidden || bgmSrc) return;
+    const mine = ++bgmSession;
     clearTimeout(bgmTimer);
     try {
-      if (audio && audio.state === "suspended") await audio.resume();
-      await bgmEl.play();
+      bgmSetup();
+      if (audio.state === "suspended") await audio.resume();
+      const buf = bgmBuf || await bgmLoad();
+      if (mine !== bgmSession || !soundOn || bgmSrc) return;
+      const src = audio.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+      src.loopStart = BGM.loopStart || 0;
+      src.loopEnd = buf.duration;
+      src.connect(bgmGain);
+      src.start();
+      bgmSrc = src;
     } catch {
       return;
     }
-    bgmTo(bgmGain ? BGM_VOLUME : Math.min(1, BGM_VOLUME * level()), 1400);
+    bgmTo(BGM_VOLUME, BGM.fade || 1400);
     if (announce) toast(BGM.title, "sound", 2400);
   }
 
   function bgmStop(ms = 600) {
-    if (!bgmEl || bgmEl.paused) return;
+    bgmSession++;
+    if (!bgmSrc) return;
+    const src = bgmSrc;
+    bgmSrc = null;
     bgmTo(0, ms);
     clearTimeout(bgmTimer);
-    bgmTimer = setTimeout(() => bgmEl.pause(), ms + 40);
+    bgmTimer = setTimeout(() => { try { src.stop(); } catch { /* もう止まっている */ } }, ms + 40);
   }
 
   if (BGM) {
@@ -372,7 +365,7 @@
     }
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) bgmStop(300);
-      else if (soundOn && bgmEl) bgmPlay();
+      else if (soundOn) bgmPlay();
     });
   }
 
