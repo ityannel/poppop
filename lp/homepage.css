@@ -1563,3 +1563,8 @@ html[lang="ja"] .order-card h3 { font-family: "CP Period", "DotGothic16", var(--
 .xin-poses { grid-row: 1; }
 .xin-stage, .xin-story { grid-row: 2; }
 @media (max-width: 719px) { .xin-stage { grid-row: 2; } .xin-story { grid-row: 3; } }
+
+.is-homepage .footer .credits { order: 3; display: grid; justify-items: center; gap: 4px; margin: 0; font-size: 13px; line-height: 1.6; color: var(--ink-2); text-align: center; }
+.is-homepage .footer .credits a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.is-homepage .footer .credits a:hover { color: var(--ink); }
+@media (max-width: 480px) { .is-homepage .footer .credits { font-size: 12px; padding: 0 6px; } .is-homepage .footer .credits span { text-wrap: balance; } }
