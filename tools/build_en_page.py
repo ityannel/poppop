@@ -37,7 +37,7 @@ PATHS = [
         '<a class="lang-link" href="en/" hreflang="en" lang="en" title="English">EN</a>',
         '<a class="lang-link" href="../" hreflang="ja" lang="ja" title="日本語">JA</a>',
     ),
-    ('<li><a href="en/" hreflang="en" lang="en">English</a></li>', '<li><a href="../" hreflang="ja" lang="ja">日本語</a></li>'),
+    ('<li><a class="ft-text" href="en/" hreflang="en" lang="en">English</a></li>', '<li><a class="ft-text" href="../" hreflang="ja" lang="ja">日本語</a></li>'),
 ]
 
 # Longer texts first, so a short text never breaks a longer one.
@@ -69,9 +69,6 @@ TEXT = [
     ('PopCorn は、値や関数を <code class="pipe-chip">&gt;&gt;</code> で繋げて結果に導く、究極のフロー型言語です！', 'PopCorn chains values and functions with <code class="pipe-chip">&gt;&gt;</code> and leads you to the result: the ultimate flow language!'),
     (">ブラウザで試す<", ">Try it in your browser<"),
     (">さわって遊ぶ<", ">Play with it<"),
-    ("<li>インストールなしで動く</li>", "<li>No install</li>"),
-    ("<li>エラーは日本語</li>", "<li>Made for beginners</li>"),
-    ("<li>テストも書ける</li>", "<li>Tests built in</li>"),
     ('aria-label="パイプラインの例"', 'aria-label="A pipeline example"'),
     (">もう一回<", ">Replay<"),
     ('aria-label="ポップコーンの粒"', 'aria-label="Popcorn kernels"'),
@@ -89,7 +86,7 @@ TEXT = [
     ("<span>02</span>読みやすさ", "<span>02</span>Reading"),
     ('<h2>読む順が<br class="sp">そのまま動く順</h2>', '<h2>Read order<br class="sp"> is run order</h2>'),
     ("<h3>入れ子の書き方</h3>", "<h3>Nested calls</h3>"),
-    ("</svg>動く順に光らせる</button>", "</svg>Light it up in run order</button>"),
+    ("</svg>もう一度動かす</button>", "</svg>Play again</button>"),
     # 03 lab
     ("<span>03</span>遊ぶ", "<span>03</span>Play"),
     ("<h2>パイプライン工作室</h2>", "<h2>Pipeline workshop</h2>"),
@@ -149,8 +146,8 @@ TEXT = [
     (">Playground をひらく<", ">Open the Playground<"),
     ('空いている所をタップ', 'Tap anywhere'),
     # footer
+    ('title="言語仕様"', 'title="Language spec (Japanese)"'),
     (">言語仕様<", ">Language spec (Japanese)<"),
-    ('デザイン・開発 <a href="https://itya.site/">いちゃ</a> ― 会いに行くデザイン。', 'Design and code by <a href="https://itya.site/">Itya</a> ― 会いに行くデザイン。'),
 ]
 
 # Japanese that stays on purpose: the language switch, Robot's Japanese name,

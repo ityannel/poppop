@@ -378,34 +378,6 @@ b { font-weight: 800; }
   font-weight: 700;
 }
 .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
-.hero-facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 22px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.hero-facts li {
-  padding: 3px 12px 3px 28px;
-  border-radius: 999px;
-  background: rgb(19 32 74 / 7%);
-  font-size: 13.5px;
-  font-weight: 700;
-  position: relative;
-}
-.hero-facts li::before {
-  content: "";
-  position: absolute;
-  left: 9px; top: 50%;
-  width: 12px; height: 12px;
-  border-radius: 50%;
-  background: var(--mint);
-  border: 2px solid var(--ink);
-  transform: translateY(-50%);
-}
-.hero-facts li:nth-child(2)::before { background: var(--yellow); }
-.hero-facts li:nth-child(3)::before { background: var(--pink); }
 
 @keyframes logo-in {
   from { opacity: 0; transform: translateY(18px) scale(.86) rotate(-3deg); }

@@ -350,7 +350,7 @@
       return;
     }
     bgmTo(bgmGain ? BGM_VOLUME : Math.min(1, BGM_VOLUME * level()), 1400);
-    if (announce) toast(`♪ ${BGM.title}`, "sound", 2400);
+    if (announce) toast(BGM.title, "sound", 2400);
   }
 
   function bgmStop(ms = 600) {
@@ -944,24 +944,43 @@
   window.addEventListener("resize", relayoutOrder);
   if (document.fonts?.ready) document.fonts.ready.then(relayoutOrder);
   relayoutOrder();
-  $("#orderPlay").addEventListener("click", async (event) => {
+  const orderFaces = $$(".order-face");
+  async function playOrder() {
     const run = ++orderRun;
-    burstAt(event.currentTarget, 0.8);
-    track("pc_lp_order");
+    orderFaces.forEach((face) => face.classList.remove("on"));
     for (let n = 1; n <= 4; n += 1) {
       orderStep = n;
       relayoutOrder();
       await wait(reduced ? 0 : 750);
       if (run !== orderRun) return;
     }
+    orderFaces.forEach((face) => face.classList.add("on"));
+  }
+  $("#orderPlay").addEventListener("click", (event) => {
+    burstAt(event.currentTarget, 0.8);
+    track("pc_lp_order");
+    playOrder();
   });
+  if ("IntersectionObserver" in window) {
+    const orderSeen = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      orderSeen.disconnect();
+      setTimeout(() => { if (!orderRun) playOrder(); }, reduced ? 0 : 500);
+    }, { threshold: 0.6 });
+    orderSeen.observe($(".order-grid"));
+  } else {
+    playOrder();
+  }
 
   /* ---------- 03 lab ---------- */
   const STAGES = new Map(DATA.lab.stages.map((stage) => [stage.id, stage]));
   const GROUPS = [["pick", L("えらぶ", "Pick")], ["change", L("かえる", "Change")], ["order", L("ならべる", "Arrange")], ["fold", L("まとめる", "Combine")]];
   const MAX_STAGES = 6;
   const BALL_COLORS = ["#ffffff", "#fff1b8", "#ffd9e7", "#c9f3e4", "#d7e5ff", "#ffe2c2", "#ecf9b8", "#e6ddff", "#cdf3fb", "#ffe9b0"];
-  const lab = { source: DATA.lab.source.slice(), stages: ["even", "double", "sum"] };
+  const lab = { source: DATA.lab.source.slice(), stages: ["even", "double", "sum"], face: 5 };
+  const SRC_MIN = 1;
+  const SRC_MAX = 10;
+  const digit = () => 1 + Math.floor(Math.random() * 9);
 
   function pyMod(a, b) { return a - b * Math.trunc(a / b); }
 
@@ -1023,10 +1042,19 @@
     let value = lab.source;
     let failed = false;
     const items = [];
+    const n = value.length;
     items.push(`
       <li class="st st-source" style="--i:0">
-        <div class="st-head"><span class="st-name">${L("はじめの値", "Start")}</span><div class="st-tools"><button type="button" id="labShuffle" class="die" title="${L("サイコロをふる", "Roll the die")}" aria-label="${L("サイコロをふって、数を作り直す", "Roll the die for new numbers")}">${FX.dieHtml(Math.min(6, Math.max(1, value.length)))}</button></div></div>
-        <div class="st-out">${balls(value, 0)}</div>
+        <div class="st-head"><span class="st-name">${L("はじめの値", "Start")}</span></div>
+        <div class="st-out">${value.map((x, j) => `<button type="button" class="ball src-ball" data-src-i="${j}" style="--i:0;--j:${j};--b:${BALL_COLORS[x % BALL_COLORS.length]}" aria-label="${esc(L(`${x}（タップで数を変える）`, `${x} (tap to change)`))}">${x}</button>`).join("")}</div>
+        <div class="src-tools">
+          <div class="src-count">
+            <button type="button" data-src-n="-1" aria-label="${L("1 こ減らす", "One less")}" ${n <= SRC_MIN ? "disabled" : ""}>−</button>
+            <output aria-live="polite">${L(`${n} こ`, `${n}`)}</output>
+            <button type="button" data-src-n="1" aria-label="${L("1 こ増やす", "One more")}" ${n >= SRC_MAX ? "disabled" : ""}>+</button>
+          </div>
+          <button type="button" id="labShuffle" class="src-roll" title="${L("サイコロをふる", "Roll the die")}" aria-label="${L("サイコロをふって数をふり直す", "Roll the die for new numbers")}"><span class="die">${FX.dieHtml(lab.face)}</span>${L("ふる", "Roll")}</button>
+        </div>
       </li>`);
     if (!lab.stages.length) {
       items.push(`<li class="pipe-link" aria-hidden="true"><span>&gt;&gt;</span></li><li class="st-empty">${L("上のブロックをタップしてここにつなごう", "Tap a block above to connect it here")}</li>`);
@@ -1121,11 +1149,17 @@
     if (lab.stages.length >= MAX_STAGES) toast(L(`ブロックは ${MAX_STAGES} こまでです`, `Up to ${MAX_STAGES} blocks`));
   });
   let labBusy = false;
+  function popIn(el) {
+    if (!el || reduced || !el.animate) return;
+    el.animate([{ transform: "scale(.4)" }, { transform: "scale(1.25)" }, { transform: "none" }], { duration: 240, easing: "steps(3, end)" });
+  }
   $("#labTrack").addEventListener("click", async (event) => {
     const remove = event.target.closest("[data-remove]");
     const move = event.target.closest("[data-move]");
     const shuffle = event.target.closest("#labShuffle");
-    if (labBusy && (remove || shuffle)) return;
+    const step = event.target.closest("[data-src-n]");
+    const srcBall = event.target.closest("[data-src-i]");
+    if (labBusy && (remove || shuffle || step || srcBall)) return;
     if (remove) {
       const k = Number(remove.dataset.remove);
       labBusy = true;
@@ -1140,14 +1174,35 @@
       [lab.stages[k], lab.stages[to]] = [lab.stages[to], lab.stages[k]];
       renderLab(Math.min(k, to) + 1);
     } else if (shuffle) {
-      const n = 3 + Math.floor(Math.random() * 4);
+      lab.face = 1 + Math.floor(Math.random() * 6);
       labBusy = true;
-      track("pc_lp_lab_dice", n);
-      await FX.rollDie(shuffle, n);
+      track("pc_lp_lab_dice", lab.face);
+      await FX.rollDie($(".die", shuffle), lab.face);
       labBusy = false;
       burstAt(shuffle, 0.5);
-      lab.source = Array.from({ length: n }, () => 1 + Math.floor(Math.random() * 9));
+      lab.source = lab.source.map(digit);
       renderLab(0);
+      $("#labShuffle")?.focus({ preventScroll: true });
+    } else if (step) {
+      const dir = Number(step.dataset.srcN);
+      const n = lab.source.length + dir;
+      if (n < SRC_MIN || n > SRC_MAX) return;
+      if (dir > 0) lab.source.push(digit());
+      else lab.source.pop();
+      track("pc_lp_lab_count", n);
+      burstAt(step, 0.4);
+      renderLab(1);
+      if (dir > 0) popIn($(`[data-src-i="${n - 1}"]`));
+      const again = $(`[data-src-n="${dir}"]`);
+      (again && !again.disabled ? again : $(`[data-src-n="${-dir}"]`))?.focus({ preventScroll: true });
+    } else if (srcBall) {
+      const j = Number(srcBall.dataset.srcI);
+      lab.source[j] = lab.source[j] % 9 + 1;
+      burstAt(srcBall, 0.3);
+      renderLab(1);
+      const ball = $(`[data-src-i="${j}"]`);
+      popIn(ball);
+      ball?.focus({ preventScroll: true });
     }
   });
   let dragFrom = -1;
