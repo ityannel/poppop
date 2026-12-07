@@ -827,21 +827,23 @@
     const layer = document.createElement("div");
     layer.className = "pop-rain";
     layer.setAttribute("aria-hidden", "true");
-    const n = window.innerWidth < 600 ? 26 : 48;
+    const area = window.innerWidth * window.innerHeight;
+    const n = Math.min(380, Math.max(110, Math.round(area / 3200)));
+    const high = window.innerHeight + 120;
     let last = 0;
     for (let i = 0; i < n; i += 1) {
       const piece = document.createElement("span");
-      const size = 26 + Math.random() * 34;
-      const delay = Math.random() * 900;
-      const time = 1300 + Math.random() * 700;
+      const size = 28 + Math.random() * 46;
+      const delay = Math.random() * 2000;
+      const time = 1500 + Math.random() * 1100;
       last = Math.max(last, delay + time);
       piece.style.cssText = `left:${Math.random() * 100}%;width:${size}px;height:${size}px`;
       piece.innerHTML = FX.popImg();
       layer.append(piece);
-      const drift = (Math.random() - 0.5) * 80;
+      const drift = (Math.random() - 0.5) * 120;
       piece.animate([
         { transform: `translate(-50%, -${size + 20}px)` },
-        { transform: `translate(calc(-50% + ${drift}px), calc(100vh + 40px))` },
+        { transform: `translate(calc(-50% + ${drift}px), ${high}px)` },
       ], { duration: time, delay, easing: "cubic-bezier(.45, 0, .9, .6)", fill: "both" });
     }
     document.body.append(layer);
