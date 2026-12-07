@@ -886,20 +886,34 @@
     else $("b", heroReadout).textContent = DATA.hero.values[i];
   }
   function flyVal(from, to) {
-    if (reduced || !from || !to || !from.offsetParent || !to.offsetParent) return;
+    if (reduced || !from || !to || !from.offsetParent || !to.offsetParent) return wait(0);
     const a = from.getBoundingClientRect();
     const b = to.getBoundingClientRect();
+    const pipe = $(".t-pipe", to.closest(".hero-line"));
+    const p = pipe ? pipe.getBoundingClientRect() : b;
     const chip = document.createElement("span");
     chip.className = "hero-fly";
     chip.setAttribute("aria-hidden", "true");
     chip.textContent = from.textContent;
     chip.style.cssText = `left:${a.left}px;top:${a.top}px;font:${getComputedStyle(from).font}`;
     document.body.append(chip);
-    chip.animate([
-      { transform: "translate(0, 0)" },
-      { transform: `translate(${b.right - a.right}px, ${b.top - a.top}px)`, opacity: 1, offset: 0.85 },
-      { transform: `translate(${b.right - a.right}px, ${b.top - a.top}px)`, opacity: 0 },
-    ], { duration: 420, easing: "cubic-bezier(.5, 0, .3, 1)" }).onfinish = () => chip.remove();
+    const mx = p.right + 10 - a.left;
+    const my = b.top - a.top + (b.height - a.height) / 2;
+    const ex = b.right - a.right;
+    return new Promise((resolve) => {
+      chip.animate([
+        { transform: "translate(0, 0) scale(1)" },
+        { transform: `translate(${mx * 0.55}px, ${my * 0.25 - 26}px) scale(1.18)`, offset: 0.3 },
+        { transform: `translate(${mx}px, ${my}px) scale(.9, 1.1)`, offset: 0.6 },
+        { transform: `translate(${ex}px, ${my}px) scale(1.15, .9)`, opacity: 1, offset: 0.9 },
+        { transform: `translate(${ex}px, ${my}px) scale(1)`, opacity: 0 },
+      ], { duration: 640, easing: "cubic-bezier(.4, 0, .3, 1)" }).onfinish = () => { chip.remove(); resolve(); };
+    });
+  }
+  function zap(li) {
+    li.classList.remove("zap");
+    void li.offsetWidth;
+    li.classList.add("zap");
   }
   let heroRun = 0;
   let heroVisible = false;
@@ -917,22 +931,30 @@
       if (run !== heroRun) return;
       heroItems.forEach((li, j) => li.classList.toggle("on", j === i));
       heroItems[i].classList.add("typed");
-      await wait(heroCode[i].length * 32 + 120);
+      await wait(heroCode[i].length * 26 + 100);
       if (run !== heroRun) return;
       if (i > 0) {
-        flyVal($(".val", heroItems[i - 1]), $(".val", heroItems[i]));
-        await wait(360);
+        zap(heroItems[i]);
+        await flyVal($(".val", heroItems[i - 1]), $(".val", heroItems[i]));
         if (run !== heroRun) return;
       }
       heroItems[i].classList.add("shown");
+      const landed = $(".val", heroItems[i]);
+      if (landed.offsetParent) burst(landed.getBoundingClientRect().left + 12, landed.getBoundingClientRect().top + 8, i === heroItems.length - 1 ? 0.2 : 0.3, true);
       if (i === heroItems.length - 1) FX.flap($(".val", heroItems[i]), DATA.hero.values[i]);
       showReadout(i);
       await wait(i === heroItems.length - 1 ? 300 : 650);
     }
     if (run !== heroRun) return;
     const lastVal = $(".val", heroItems[heroItems.length - 1]);
-    burstAt(lastVal.offsetParent ? lastVal : $("b", heroReadout), 0.5);
-    await wait(3200);
+    const crt = $(".hero-demo .crt");
+    crt.classList.remove("boom");
+    void crt.offsetWidth;
+    crt.classList.add("boom");
+    const target = lastVal.offsetParent ? lastVal : $("b", heroReadout);
+    burstAt(target, 1.3);
+    setTimeout(() => burstAt(target, 0.8), 140);
+    await wait(3400);
     if (run === heroRun && heroVisible) playHero();
   }
   whenVisible($(".hero-demo"), () => { if (!heroVisible) { heroVisible = true; playHero(); } }, () => { heroVisible = false; heroRun += 1; });
