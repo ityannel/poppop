@@ -1359,12 +1359,33 @@
           <span class="dex-tile-no">${no3(e.no)}</span><span class="dex-tile-name">${esc(e.name)}</span>
         </button></li>`).join("");
       $("#dexPageNo").textContent = `${dex.page + 1} / ${pages}`;
-      $("#dexFound").innerHTML = `${L("みつけた", "Found")} <b>${seen.size}</b> / ${all.length}`;
     }
 
     function renderFlow() {
       $(".dex-flow", screen).innerHTML = flowHtml(all[dex.no - 1]);
       playFlow();
+    }
+
+    function neighbors(e) {
+      const list = shown();
+      const i = Math.max(0, list.findIndex((x) => x.no === e.no));
+      return [list[(i - 1 + list.length) % list.length], list[(i + 1) % list.length]];
+    }
+
+    function stepsHtml(e) {
+      const [prev, next] = neighbors(e);
+      return `<div class="dex-steps">
+          <button type="button" class="dex-step" data-step="${prev.no}" aria-label="${esc(L("前の関数", "Previous function"))}: ${esc(prev.name)}"><svg aria-hidden="true"><use href="#i-play"/></svg><span>${esc(prev.name)}</span></button>
+          <button type="button" class="dex-step is-next" data-step="${next.no}" aria-label="${esc(L("次の関数", "Next function"))}: ${esc(next.name)}"><span>${esc(next.name)}</span><svg aria-hidden="true"><use href="#i-play"/></svg></button>
+        </div>`;
+    }
+
+    function step(no, button) {
+      const list = shown();
+      dex.page = Math.floor(list.findIndex((x) => x.no === no) / PAGE);
+      track("pc_lp_dex_step", all[no - 1].name);
+      if (button) burstAt(button, 0.3);
+      pick(no);
     }
 
     function renderScreen() {
@@ -1375,7 +1396,8 @@
         <p class="dex-say">${esc(L(e.ja, e.en))}</p>
         ${sigLine(e)}
         ${e.setup ? `<pre class="dex-setup code code-dark">${highlight(e.setup)}</pre>` : ""}
-        <div class="dex-flow"></div>`;
+        <div class="dex-flow"></div>
+        ${stepsHtml(e)}`;
       renderFlow();
       screen.classList.remove("blink");
       void screen.offsetWidth;
@@ -1414,7 +1436,23 @@
       const box = screen.getBoundingClientRect();
       if (box.top < 60 || box.top > window.innerHeight * 0.6) screen.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
     });
+    let touchX = null;
+    screen.addEventListener("touchstart", (event) => { touchX = event.touches.length === 1 ? event.touches[0].clientX : null; }, { passive: true });
+    screen.addEventListener("touchend", (event) => {
+      if (touchX === null || window.innerWidth >= 900) return;
+      const dx = event.changedTouches[0].clientX - touchX;
+      touchX = null;
+      if (Math.abs(dx) < 60) return;
+      const [prev, next] = neighbors(all[dex.no - 1]);
+      step((dx < 0 ? next : prev).no);
+    }, { passive: true });
     screen.addEventListener("click", (event) => {
+      const stepBtn = event.target.closest("[data-step]");
+      if (stepBtn) {
+        step(Number(stepBtn.dataset.step), stepBtn);
+        $(`.dex-step${stepBtn.classList.contains("is-next") ? ".is-next" : ":not(.is-next)"}`, screen)?.focus({ preventScroll: true });
+        return;
+      }
       const input = event.target.closest(".dex-val.is-tap");
       if (!input) return;
       const e = all[dex.no - 1];
