@@ -18,7 +18,7 @@
   const desk = document.createElement("div");
   desk.className = "desk";
   desk.setAttribute("aria-hidden", "true");
-  const KINDS = ["star", "star", "pop", "ring", "star", "pop", "plus"];
+  const KINDS = ["star", "bubble", "pop", "ring", "star", "bubble", "pop", "plus", "bubble"];
   const COLORS = ["#ff5fa8", "#ffd23f", "#3ddc97", "#59b8ff", "#a98bff", "#ff9f1c"];
   const count = window.innerWidth < 720 ? 10 : 18;
   let html = "";

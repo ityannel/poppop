@@ -21,7 +21,10 @@ OUTPUT = ROOT / "en" / "index.html"
 
 PATHS = [
     ('<html lang="ja">', '<html lang="en">'),
-    ("family=DotGothic16&family=Silkscreen", "family=DotGothic16&family=Jersey+10+Charted&family=Silkscreen"),
+    (
+        '<link rel="stylesheet" href="lp/lp.css">',
+        '<link href="https://api.fontshare.com/v2/css?f[]=array@400,600,700&display=swap" rel="stylesheet">\n  <link rel="stylesheet" href="lp/lp.css">',
+    ),
     ('href="lp/', 'href="../lp/'),
     ('src="lp/', 'src="../lp/'),
     ('href="playground/"', 'href="../playground/"'),
@@ -149,10 +152,8 @@ TEXT = [
     (">Playground をひらく<", ">Open the Playground<"),
     ('空いている所をタップ', 'Tap anywhere'),
     # footer
-    ('函館高専の「いちゃ」がつくっている実験中のプログラミング言語', 'An experimental programming language by Itya, NIT Hakodate College'),
     (">言語仕様<", ">Language spec (Japanese)<"),
     ('デザイン・開発 <a href="https://itya.site/">いちゃ</a> ― 会いに行くデザイン。', 'Design and code by <a href="https://itya.site/">Itya</a> ― 会いに行くデザイン。'),
-    ("<span>コードは MIT ライセンス</span>", "<span>Code under the MIT License</span>"),
 ]
 
 # Japanese that stays on purpose: the language switch, Robot's Japanese name,
