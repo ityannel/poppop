@@ -681,6 +681,10 @@
   const onScroll = () => nav.classList.toggle("scrolled", window.scrollY > 8);
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
+  const heroLogo = $(".hero-logo");
+  if (heroLogo && "IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => nav.classList.toggle("nav-away", entry.isIntersecting), { rootMargin: "-64px 0px 0px 0px" }).observe(heroLogo);
+  }
 
   /* ---------- 文字がほどける（見出しの札と、メニュー） ---------- */
   const GLYPHS_HALF = ">@.:#%*+=";
@@ -1362,7 +1366,9 @@
     }
 
     function renderFlow() {
-      $(".dex-flow", screen).innerHTML = flowHtml(all[dex.no - 1]);
+      const flow = $(".dex-flow", screen);
+      flow.dataset.n = all[dex.no - 1].fns.length;
+      flow.innerHTML = flowHtml(all[dex.no - 1]);
       playFlow();
     }
 
