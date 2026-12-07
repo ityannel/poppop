@@ -44,10 +44,9 @@
     L("ようこそ！ PopCorn のホームページへ", "Welcome to the PopCorn homepage!"),
     L("標準ライブラリが 110 こ ふえました", "110 new functions in the standard library"),
     L("エラーは日本語でかえってくる", "Errors come back in plain words"),
-    L("インストールなしで、ブラウザで動く", "Runs in your browser, nothing to install"),
+    L("インストールなしでブラウザで動く", "Runs in your browser, nothing to install"),
     L("AI にも聞ける（Ask）", "Ask the AI from your code (Ask)"),
-    L("ただいまアルファ版", "Now in alpha"),
-    L("ポップコーンは、さわるとはじける", "Tap the popcorn and it pops"),
+    L("ポップコーンはさわるとはじける", "Tap the popcorn and it pops"),
   ];
   const nav = document.getElementById("nav");
   if (nav) {
@@ -72,7 +71,7 @@
   /* ---------- トップのステッカー ---------- */
   const demo = document.querySelector(".hero-demo");
   if (demo) {
-    demo.insertAdjacentHTML("beforeend", `<span class="sticker sticker-new" aria-hidden="true"><b>NEW!</b><small>${esc(L("標準ライブラリ +110", "+110 functions"))}</small></span>`);
+    demo.insertAdjacentHTML("beforeend", `<span class="sticker sticker-new" aria-hidden="true"><b>NEW!</b><strong>+110</strong><small>${esc(L("標準ライブラリ", "functions"))}</small></span>`);
   }
 
   /* ---------- 足もと：バッジと、工事中の看板 ---------- */
@@ -89,15 +88,166 @@
     ];
     footer.insertAdjacentHTML("beforeend", `
       <div class="badges" aria-hidden="true">${BADGES.map(([a, b, c], i) => `<span class="badge88 ${c}${i === 2 ? " blink" : ""}"><b>${esc(a)}</b><i>${esc(b)}</i></span>`).join("")}</div>
-      <p class="construction"><span aria-hidden="true">🚧</span>${esc(L("アルファ版：ただいま工事中", "Alpha: under construction"))}<span aria-hidden="true">🚧</span></p>`);
+      <p class="construction"><span aria-hidden="true">🚧</span>${esc(L("ただいま工事中", "Under construction"))}<span aria-hidden="true">🚧</span></p>`);
   }
 
-  /* ---------- マウスのキラキラ ---------- */
-  if (reduced || !fine) return;
+  /* ---------- 昔のゲームの音：音がオンのときだけ、小さく ---------- */
+  const soundIsOn = () => document.getElementById("soundToggle")?.getAttribute("aria-pressed") === "true";
+  let audio = null;
+  const blip = (freq, len = 0.04, vol = 0.03) => {
+    if (!soundIsOn()) return;
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      const t = audio.currentTime;
+      const osc = audio.createOscillator();
+      const gain = audio.createGain();
+      osc.type = "square";
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(vol, t);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      osc.connect(gain).connect(audio.destination);
+      osc.start(t);
+      osc.stop(t + len + 0.02);
+    } catch (error) { /* 音が出せない端末では鳴らさない */ }
+  };
+
+  /* ---------- 飾りを重ねる層（キラキラ・ドットのはじけ・ゲームの矢印） ---------- */
   const layer = document.createElement("div");
   layer.className = "sparkles";
   layer.setAttribute("aria-hidden", "true");
   document.body.append(layer);
+
+  const burst = (x, y, n = 8) => {
+    if (reduced) return;
+    for (let i = 0; i < n; i += 1) {
+      const a = (Math.PI * 2 * i) / n + rand(-0.25, 0.25);
+      const d = rand(24, 46);
+      const bit = document.createElement("i");
+      bit.className = "px-bit";
+      bit.style.cssText = `left:${x}px;top:${y}px;--c:${COLORS[i % COLORS.length]};--dx:${(Math.cos(a) * d).toFixed(0)}px;--dy:${(Math.sin(a) * d).toFixed(0)}px`;
+      layer.append(bit);
+      bit.addEventListener("animationend", () => bit.remove(), { once: true });
+    }
+  };
+  document.addEventListener("pointerdown", (event) => {
+    const hit = event.target.closest("button, a[href], [role='tab'], [role='button'], summary");
+    if (!hit || hit.closest(".tray, .kernel")) return;
+    burst(event.clientX, event.clientY);
+  }, { passive: true });
+
+  /* ---------- 窓はゲームのメニューのようにカクカク開き、見出しは会話のように1文字ずつ ---------- */
+  const splitChars = (heading) => {
+    const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach((node) => {
+      if (!node.data.trim()) return;
+      const frag = document.createDocumentFragment();
+      Array.from(node.data).forEach((ch) => {
+        if (/\s/.test(ch)) { frag.append(ch); return; }
+        const span = document.createElement("span");
+        span.className = "tw";
+        span.textContent = ch;
+        frag.append(span);
+      });
+      node.replaceWith(frag);
+    });
+    heading.classList.add("tw-wait");
+  };
+  const typeIn = (heading) => {
+    const chars = heading.querySelectorAll(".tw");
+    let i = 0;
+    const step = () => {
+      if (i > 0) chars[i - 1].classList.remove("tw-cur");
+      if (i >= chars.length) { heading.classList.remove("tw-wait"); return; }
+      chars[i].classList.add("tw-on", "tw-cur");
+      if (i % 2 === 0) blip(i % 4 ? 988 : 784, 0.03, 0.02);
+      i += 1;
+      setTimeout(step, 60);
+    };
+    step();
+  };
+  const wins = [...document.querySelectorAll("[data-win]")];
+  if (!reduced && "IntersectionObserver" in window) {
+    const opener = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const win = entry.target;
+        opener.unobserve(win);
+        win.classList.add("win-opening");
+        blip(523, 0.05);
+        setTimeout(() => blip(784, 0.07), 90);
+        const done = () => win.classList.remove("win-wait", "win-opening");
+        win.addEventListener("animationend", (event) => { if (event.target === win) done(); });
+        setTimeout(done, 1400);
+        const heading = win.querySelector(".tw-wait");
+        if (heading) setTimeout(() => typeIn(heading), 480);
+      });
+    }, { rootMargin: "0px 0px -12% 0px" });
+    wins.forEach((win) => {
+      win.classList.add("win-wait");
+      const heading = win.querySelector(".section-head h2, .finale h2");
+      if (heading) splitChars(heading);
+      opener.observe(win);
+    });
+  }
+
+  /* ---------- 「タップ」などの印：押すと動いて、その窓でさわれる所が光る ---------- */
+  const TARGETS = {
+    tap: "button, a.btn, [role='tab'], summary, label.switch",
+    drag: "[draggable='true'], #labPalette button",
+    hold: ".hold-btn",
+    type: "textarea, input[type='text']",
+  };
+  const shown = (el) => el.getClientRects().length && !el.closest(".section-head, .win-bar, [hidden]") && getComputedStyle(el).visibility !== "hidden";
+  let pointer = null;
+  const poke = (how) => {
+    const kind = (how.className.match(/how-(\w+)/) || [])[1];
+    how.classList.remove("poke");
+    void how.offsetWidth;
+    how.classList.add("poke");
+    blip(660, 0.05);
+    setTimeout(() => blip(990, 0.07), 70);
+    const r = how.getBoundingClientRect();
+    burst(r.left + 10, r.top + r.height / 2, 10);
+    const section = how.closest("section");
+    if (!section || !TARGETS[kind]) return;
+    const targets = [...section.querySelectorAll(TARGETS[kind])].filter(shown).slice(0, 30);
+    targets.forEach((el, i) => {
+      el.animate([
+        { outline: "3px dashed #ff5fa8", outlineOffset: "5px", easing: "step-end" },
+        { outline: "3px dashed #2f6bff", outlineOffset: "2px", easing: "step-end" },
+        { outline: "3px dashed #ff5fa8", outlineOffset: "5px" },
+      ], { duration: 320, iterations: 4, delay: reduced ? 0 : i * 40 });
+    });
+    const first = targets[0];
+    if (!first) return;
+    const fr = first.getBoundingClientRect();
+    if (fr.top < 70 || fr.bottom > window.innerHeight - 20) first.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
+    setTimeout(() => {
+      const box = first.getBoundingClientRect();
+      if (pointer) pointer.remove();
+      pointer = document.createElement("i");
+      pointer.className = "game-cursor";
+      pointer.style.cssText = `left:${Math.max(4, box.left - 26)}px;top:${box.top + box.height / 2}px`;
+      layer.append(pointer);
+      const mine = pointer;
+      setTimeout(() => mine.remove(), 1600);
+    }, fr.top < 70 || fr.bottom > window.innerHeight - 20 ? 420 : 0);
+  };
+  document.querySelectorAll(".section-head .how").forEach((how) => {
+    how.setAttribute("role", "button");
+    how.setAttribute("tabindex", "0");
+    how.addEventListener("click", () => poke(how));
+    how.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      poke(how);
+    });
+  });
+
+  /* ---------- マウスのキラキラ ---------- */
+  if (reduced || !fine) return;
   let last = 0;
   let live = 0;
   window.addEventListener("pointermove", (event) => {

@@ -752,7 +752,6 @@ b { font-weight: 800; }
   white-space: pre;
 }
 .rule-out.done { border-style: solid; border-color: var(--ink); background: var(--paper); animation: bump .4s ease; }
-.rule-out:empty::before { content: "▶ を押すと、ここに出ます"; color: var(--muted); font: 500 12.5px/2.2 var(--jp); }
 
 /* ---------- order ---------- */
 .order { background: var(--sky); }
