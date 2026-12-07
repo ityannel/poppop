@@ -119,9 +119,7 @@ TEXT = [
     # 07 start
     ("<span>07</span>はじめる", "<span>07</span>Start"),
     ('<h2>書く場所を<br class="sp">えらべる</h2>', '<h2>Pick where<br class="sp"> to write</h2>'),
-    ('<p class="start-tag">いちばん手軽</p>', '<p class="start-tag">Easiest</p>'),
     (">開く<svg", ">Open<svg"),
-    ('<p class="start-tag">Python 3.10 以上</p>', '<p class="start-tag">Python 3.10+</p>'),
     ("<h3>コマンド</h3>", "<h3>Command line</h3>"),
     ('aria-label="コマンドをコピー"', 'aria-label="Copy the commands"'),
     ("<h3>エディター拡張</h3>", "<h3>Editor extension</h3>"),
