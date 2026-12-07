@@ -94,10 +94,11 @@ The site has two pages:
   look on top (moving desktop, window bars, news ticker, stickers, 88x31
   badges, cursor sparkles) is `lp/homepage.css` and `lp/homepage.js`; it only
   decorates and stops when the visitor prefers reduced motion.
-  Sound files are in `lp/audio/`: the background music "Jazz Brunch" by Kevin
-  MacLeod (incompetech.com, CC BY 4.0) and a sprite of 12 single pops (0.25 s
-  each) cut from "Pop-Corn: Corn bursting" on BigSoundBank (CC0). Both credits
-  are shown in the page footer from `bgm` and `popSound` in `lp/data.js`.
+  Sound files are in `lp/audio/`: the theme song `theme.mp3` (Itya's own
+  work, trimmed at a bar line; it plays from `loopStart` seconds on repeat with
+  a gapless Web Audio loop) and a sprite of 12 single pops (0.25 s each) cut
+  from "Pop-Corn: Corn bursting" on BigSoundBank (CC0). No credit line is shown
+  on the page: the fonts' terms (see `lp/fonts/README.md`) do not require one.
 - `/en/` is the English introduction site. `en/index.html` is built from
   `index.html` by `python tools/build_en_page.py`; run it after editing the
   Japanese page. Its words for the demos live in `lp/data.en.js`.

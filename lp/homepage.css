@@ -660,15 +660,6 @@ html[lang="en"] .finale h2 { font-size: clamp(48px, 12vw, 96px); }
 }
 .file-status span { padding: 6px 12px; border-right: 1px solid rgb(255 255 255 / 18%); }
 .file-status span:last-child { margin-left: auto; border-right: 0; border-left: 1px solid rgb(255 255 255 / 18%); }
-/* クレジットは窓の外、いちばん下に */
-.is-homepage .footer.win { margin-bottom: 20px; }
-.is-homepage .footer-bgm {
-  width: min(1200px, calc(100% - 48px));
-  margin: 0 auto 36px;
-  color: var(--ink-2);
-  font-size: 12px;
-  text-align: center;
-}
 @media (max-width: 719px) {
   .is-homepage .footer.win { padding-top: 36px !important; }
   .is-homepage .footer-inner { padding: 28px 14px 32px; gap: 18px; }
