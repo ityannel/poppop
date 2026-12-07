@@ -1,10 +1,3 @@
-/* 紹介サイトのミニゲーム。ぜんぶ、PopCorn の学びになる。
- * - rhythm : リズムに合わせて、プログラムを 1 つずつ打つ
- * - quiz   : 出力を当てる
- * - bugs   : エラーを読んで、直す
- * - puzzle : 読む順に、カードを並べる
- * 問題は lp/games-data.js にあり、出力とエラーは、本物の PopCorn で確かめている（tests/test_landing_page_games.py）。
- */
 (() => {
   "use strict";
 
@@ -165,7 +158,6 @@
   const term = (output, ok = true) => `<div class="gm-term${ok ? "" : " is-bad"}"><span class="gm-prompt" aria-hidden="true">${ok ? "▶" : "✕"}</span><pre>${esc(output)}</pre></div>`;
   const progress = (i, n) => `<p class="gm-prog"><span>${i + 1} / ${n}</span>${Array.from({ length: n }, (_, k) => `<i class="${k < i ? "on" : k === i ? "now" : ""}"></i>`).join("")}</p>`;
 
-  /* ---------- リズム ---------- */
   function rhythmSelect() {
     const best = readBest();
     const lanes = DATA.rhythm.lanes;
@@ -336,7 +328,6 @@
     raf = requestAnimationFrame(frame);
   }
 
-  /* ---------- クイズ ---------- */
   function quizStart() {
     const items = shuffle(DATA.quiz);
     let i = 0;
@@ -392,7 +383,6 @@
     ask();
   }
 
-  /* ---------- バグ探し ---------- */
   function bugsStart() {
     const items = DATA.bugs;
     let i = 0;
@@ -442,7 +432,6 @@
     ask();
   }
 
-  /* ---------- ならべかえ ---------- */
   function puzzleStart() {
     const items = DATA.puzzles;
     let i = 0;
@@ -518,7 +507,6 @@
     ask();
   }
 
-  /* ---------- 10 ポップのお知らせ ---------- */
   function closeInvite() {
     if (!inviteEl) return;
     const el = inviteEl;

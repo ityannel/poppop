@@ -1,6 +1,3 @@
-/* なつかしいホームページの飾り：動くデスクトップ、窓のバー、ニュースのテロップ、ステッカー、バッジ、マウスのキラキラ。
- * 中のデモ（lp.js）には触らない。飾りはすべて aria-hidden で、動きを減らす設定では止まる。
- */
 (() => {
   const root = document.documentElement;
   const EN = root.lang === "en";
@@ -14,7 +11,6 @@
   const rand = (a, b) => a + Math.random() * (b - a);
   root.classList.add("is-homepage");
 
-  /* ---------- 動くデスクトップ：うしろの市松と、ふわふわ上っていく飾り ---------- */
   const desk = document.createElement("div");
   desk.className = "desk";
   desk.setAttribute("aria-hidden", "true");
@@ -39,7 +35,6 @@
   desk.innerHTML = html;
   document.body.prepend(desk);
 
-  /* ---------- 窓のバー：data-win の名前で ---------- */
   const ARROW = '<svg viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><path d="M3 0h1v1h1v1h1v1h-2v4h-1v-4h-2v-1h1v-1h1z"/></svg>';
   document.querySelectorAll("[data-win]").forEach((el, i) => {
     const bar = document.createElement("div");
@@ -59,13 +54,11 @@
     else target.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
   });
 
-  /* ---------- トップのステッカー ---------- */
   const demo = document.querySelector(".hero-demo");
   if (demo) {
     demo.insertAdjacentHTML("beforeend", `<span class="sticker sticker-new" aria-hidden="true"><b>NEW!</b><strong>+110</strong><small>${esc(L("標準ライブラリ", "functions"))}</small></span>`);
   }
 
-  /* ---------- 足もと（info.pop）：バッジ ---------- */
   const footer = document.querySelector(".footer-inner");
   if (footer) {
     const BADGES = [
@@ -81,7 +74,6 @@
       <p class="credits"><span>${esc(L("言語・ウェブサイト・キャラクター：", "Language, website, characters: "))}<a href="https://x.com/1itya" rel="noopener">${esc(L("いちゃ", "Itya"))}（@1itya）</a></span><span>${esc(L("音楽：", "Music: "))}<a href="https://x.com/sta0z" rel="noopener">${esc(L("たいよう", "Taiyo"))}（@sta0z）</a></span></p>`);
   }
 
-  /* ---------- 昔のゲームの音：音がオンのときだけ、小さく ---------- */
   const soundIsOn = () => document.getElementById("soundToggle")?.getAttribute("aria-pressed") === "true";
   let audio = null;
   const blip = (freq, len = 0.04, vol = 0.03) => {
@@ -98,10 +90,9 @@
       osc.connect(gain).connect(audio.destination);
       osc.start(t);
       osc.stop(t + len + 0.02);
-    } catch (error) { /* 音が出せない端末では鳴らさない */ }
+    } catch (error) { }
   };
 
-  /* ---------- 飾りを重ねる層（キラキラ・ドットのはじけ・ゲームの矢印） ---------- */
   const layer = document.createElement("div");
   layer.className = "sparkles";
   layer.setAttribute("aria-hidden", "true");
@@ -125,7 +116,6 @@
     burst(event.clientX, event.clientY);
   }, { passive: true });
 
-  /* ---------- 窓はゲームのメニューのようにカクカク開き、見出しは会話のように1文字ずつ ---------- */
   const splitChars = (heading) => {
     const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
     const nodes = [];
@@ -182,7 +172,6 @@
     });
   }
 
-  /* ---------- 「タップ」などの印：押すと動いて、その窓でさわれる所が光る ---------- */
   const TARGETS = {
     tap: "button, a.btn, [role='tab'], summary, label.switch",
     drag: "[draggable='true'], #labPalette button",
@@ -236,7 +225,6 @@
     });
   });
 
-  /* ---------- マウスのキラキラ ---------- */
   if (reduced || !fine) return;
   let last = 0;
   let live = 0;

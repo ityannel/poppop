@@ -11,7 +11,6 @@
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-  /* 中身が変わって高さが変わる箱を、ぱっと変えずに、なめらかに伸び縮みさせる */
   function smoothHeight(el, ms = 320) {
     if (!el || reduced || !window.ResizeObserver || !window.MutationObserver) return;
     let from = el.getBoundingClientRect().height;
@@ -42,12 +41,12 @@
   }
 
   const track = (name, v) => {
-    try { window.itya?.track(name, v === undefined ? undefined : { v: String(v).slice(0, 60) }); } catch { /* 計測で、動作を止めない */ }
+    try { window.itya?.track(name, v === undefined ? undefined : { v: String(v).slice(0, 60) }); } catch { }
   };
 
   const store = {
     get(key) { try { return localStorage.getItem(key); } catch { return null; } },
-    set(key, value) { try { localStorage.setItem(key, value); } catch { /* 保存できなくても動く */ } },
+    set(key, value) { try { localStorage.setItem(key, value); } catch { } },
   };
 
   function esc(text) {
@@ -107,13 +106,11 @@
     return String(value);
   }
 
-  /* ---------- お知らせ：上のバーのポップ数が伸びて、知らせる ---------- */
   const FX = window.PopFX;
   function toast(text, kind = "info", ms = 2400) {
     FX.island(text, { kind, ms });
   }
 
-  /* ---------- pop! (canvas + sound + counter) ---------- */
   const canvas = $("#popLayer");
   const ctx = canvas.getContext("2d");
   const COLORS = ["#ffd23f", "#ff4f8b", "#2563ff", "#2ed3a0", "#12c2e9", "#ff9f1c", "#7c5cff"];
@@ -199,7 +196,6 @@
   let audio = null;
   let soundOn = false;
 
-  /* 音量は 0〜8 の 8 段。6 がふつう */
   const VOLUME_STEPS = 8;
   const savedVolume = store.get("popcorn.lp.volume");
   let volume = savedVolume === null ? 6 : Math.max(0, Math.min(VOLUME_STEPS, Math.round(Number(savedVolume)) || 0));
@@ -234,7 +230,6 @@
     }
   });
 
-  /* ---------- BGM：🔊 を押したときだけ、フェードで入ってループする ---------- */
   const BGM = DATA.bgm && DATA.bgm.src ? DATA.bgm : null;
   const BGM_VOLUME = 0.6;
   let bgmGain = null;
@@ -245,8 +240,6 @@
     $(".sr-only", soundToggle).textContent = soundToggle.title;
   }
 
-
-  /* ---------- ポップの音：録音した粒を、はじけるたびにランダムに鳴らす ---------- */
   let popBytes = null;
   let popBuf = null;
   let popDecoding = false;
@@ -267,7 +260,7 @@
       if (!bytes) return;
       try {
         audio.decodeAudioData(bytes, (buf) => { popBuf = buf; }, () => {});
-      } catch { /* 読めない形式なら、合成の音のまま */ }
+      } catch { }
     });
   }
 
@@ -350,7 +343,7 @@
     bgmSrc = null;
     bgmTo(0, ms);
     clearTimeout(bgmTimer);
-    bgmTimer = setTimeout(() => { try { src.stop(); } catch { /* もう止まっている */ } }, ms + 40);
+    bgmTimer = setTimeout(() => { try { src.stop(); } catch { } }, ms + 40);
   }
 
   if (BGM) {
@@ -405,10 +398,9 @@
       noise.buffer = buffer;
       noise.connect(filter).connect(ng).connect(out());
       noise.start(t);
-    } catch { /* 音が出せなくても、動く */ }
+    } catch { }
   }
 
-  /* ---------- 開くたびに、音を出すかを聞く（音量だけは覚えておく） ---------- */
   const PIXELS = {
     corn: [
       "........kkkk........",
@@ -674,7 +666,6 @@
     burst(event.clientX, event.clientY, 0.6);
   });
 
-  /* ---------- nav ---------- */
   const nav = $("#nav");
   const onScroll = () => nav.classList.toggle("scrolled", window.scrollY > 8);
   window.addEventListener("scroll", onScroll, { passive: true });
@@ -684,7 +675,6 @@
     new IntersectionObserver(([entry]) => nav.classList.toggle("nav-away", entry.isIntersecting), { rootMargin: "-64px 0px 0px 0px" }).observe(heroLogo);
   }
 
-  /* ---------- 文字がほどける（見出しの札と、メニュー） ---------- */
   const GLYPHS_HALF = ">@.:#%*+=";
   const GLYPHS_FULL = "＞＠：．＃％＊＋＝";
   function scramble(node, ms = 560) {
@@ -721,7 +711,6 @@
     label.replaceWith(wrap, " ");
   });
 
-  /* ---------- 上のメニュー：窓（.pop / .exe）ごとに種をひとつ。見たところまで自動で弾けていく ---------- */
   const chapters = $$("section[data-win], .finale[data-win]");
   const navBox = $(".nav-links");
   navBox.innerHTML = chapters.map((chapter, i) => (
@@ -754,7 +743,6 @@
   }, { passive: true });
   window.addEventListener("load", paintNav);
 
-  /* ---------- reveal ---------- */
   const revealer = "IntersectionObserver" in window
     ? new IntersectionObserver((entries) => {
       for (const entry of entries) {
@@ -778,7 +766,6 @@
     }, { threshold: 0.2 }).observe(element);
   }
 
-  /* ---------- hero: kernels and decor ---------- */
   const decor = $("#decor");
   const DECOR = [
     [3, 6, 52, -12, 0.4, 14], [88, 4, 64, 18, 1.2, 22], [94, 44, 44, 8, 2.2, 12],
@@ -833,7 +820,6 @@
     }
   });
 
-  /* ---------- hero: intro (popcorn rain and the logo pops together) ---------- */
   const logoBox = $(".hero-logo-box");
   const LOGO_CUTS = [0, 18, 42, 60, 81, 100, 125, 136];
   if (logoBox && !reduced) {
@@ -900,7 +886,6 @@
     });
   }
 
-  /* ---------- hero: pipeline ---------- */
   const heroLines = $("#heroLines");
   const HEROES = [DATA.hero, ...(DATA.hero.more || [])];
   let heroNo = 0;
@@ -1003,7 +988,6 @@
   }
   whenVisible($(".hero-demo"), () => { if (!heroVisible) { heroVisible = true; playHero(); } }, () => { heroVisible = false; heroRun += 1; });
 
-  /* ---------- 01 rules ---------- */
   const RULES = EN ? [
     { sym: ">>", title: "Pass the value right", text: "" },
     { sym: ".", title: "End with a period", text: "" },
@@ -1042,7 +1026,6 @@
     out.classList.add("done");
   });
 
-  /* ---------- 02 reading order ---------- */
   const ORDER = {
     nested: [["sum", 4, "fn"], ["(", 0], ["map", 3, "fn"], ["(double, ", 0], ["filter", 2, "fn"], ["(is_even, ", 0], ["nums", 1], [")))", 0]],
     pop: [["nums", 1], [" ", 0], [">>", 0, "pipe"], [" ", 0], ["Filter IsEven", 2, "fn"], [" ", 0], [">>", 0, "pipe"], [" ", 0], ["Map Double", 3, "fn"], [" ", 0], [">>", 0, "pipe"], [" ", 0], ["Sum", 4, "fn"], [".", 0]],
@@ -1123,7 +1106,6 @@
     playOrder();
   }
 
-  /* ---------- 03 lab（いまはしまってある。lp/parked/lab.html を戻すと動く） ---------- */
   if ($("#lab")) {
     const STAGES = new Map(DATA.lab.stages.map((stage) => [stage.id, stage]));
     const GROUPS = [["pick", L("えらぶ", "Pick")], ["change", L("かえる", "Change")], ["order", L("ならべる", "Arrange")], ["fold", L("まとめる", "Combine")]];
@@ -1429,7 +1411,6 @@
     whenVisible($("#labTrack"), () => { if (!labSeen) { labSeen = true; renderLab(0); } });
   }
 
-  /* ---------- 03 標準関数図鑑：タイプで分けて、ページをめくって、えらぶと流れの図が出る ---------- */
   const DEX = window.POP_DEX;
   if (DEX && $("#zukan")) {
     const wide = window.matchMedia("(min-width: 900px)");
@@ -1659,7 +1640,6 @@
     whenVisible(screen, playFlow);
   }
 
-  /* ---------- 04 fizzbuzz ---------- */
   const fbLines = DATA.fizzbuzz.code.split("\n");
   $("#fbCode").innerHTML = fbLines.map((line, i) => `<span class="ln" data-ln="${i}">${highlight(line) || " "}</span>`).join("");
   const BRANCHES = [{ k: 15, line: 2, word: "FizzBuzz", cls: "fb" }, { k: 3, line: 3, word: "Fizz", cls: "f" }, { k: 5, line: 4, word: "Buzz", cls: "b" }];
@@ -1728,7 +1708,6 @@
   });
   traceFizz(15, true);
 
-  /* ---------- 05 tools ---------- */
   const tabs = $$("#toolTabs [role=tab]");
   function selectTab(tab, focus = false) {
     tabs.forEach((t) => {
@@ -1755,7 +1734,6 @@
     if (next >= 0) { event.preventDefault(); selectTab(tabs[next], true); }
   });
 
-  // >?>
   const peek = DATA.peek;
   const peekOn = peek.parts.slice(1).map((_, i) => i === 1);
   function renderPeek() {
@@ -1781,7 +1759,6 @@
   });
   renderPeek();
 
-  // >!>
   const fallback = DATA.fallback;
   $("#fallbackCode").innerHTML = highlight(fallback.code);
   $("#fallbackChips").innerHTML = fallback.samples.map((s) => `<button class="chip" type="button" data-sample="${esc(s.input)}"><code>${esc(JSON.stringify(s.input))}</code></button>`).join("");
@@ -1821,7 +1798,6 @@
   });
   renderFallback();
 
-  // Fork
   const forkNums = [3, 8, 4];
   $("#forkInputs").innerHTML = forkNums.map((n, i) => `
     <span class="num-step"><button type="button" data-fork="${i}" data-d="-1" aria-label="${L(`${i + 1} 番目を 1 へらす`, `Decrease number ${i + 1}`)}">−</button><output id="forkN${i}">${n}</output><button type="button" data-fork="${i}" data-d="1" aria-label="${L(`${i + 1} 番目を 1 ふやす`, `Increase number ${i + 1}`)}">＋</button></span>`).join("");
@@ -1844,7 +1820,6 @@
   });
   renderFork();
 
-  // Test
   const tests = DATA.tests;
   function colorTest(text) {
     return esc(text).split("\n").map((line) => {
@@ -1877,7 +1852,6 @@
   $("#testBug").addEventListener("change", () => renderTest(true));
   renderTest(false);
 
-  // Errors
   const errors = DATA.errors;
   $("#errorChips").innerHTML = [`<button class="chip" type="button" data-err="" aria-pressed="true">${L("正しいコード", "Correct code")}</button>`]
     .concat(errors.cases.map((c) => `<button class="chip" type="button" data-err="${c.id}" aria-pressed="false">${esc(c.label)}</button>`)).join("");
@@ -1898,7 +1872,6 @@
   });
   renderError("");
 
-  /* ---------- 06 try (real interpreter) ---------- */
   const editor = $("#tryEditor");
   const hl = $("#tryHighlight");
   const consoleEl = $("#tryConsole");
@@ -2105,7 +2078,6 @@
     setStatus("idle", L("止めました", "Stopped"));
   });
 
-  /* ---------- 足もと（info.pop）のメニュー：File・Edit・View・Help ---------- */
   const fileMenu = $("#fileMenu");
   if (fileMenu) {
     const menus = $$(".fm", fileMenu);
@@ -2163,7 +2135,6 @@
     });
   }
 
-  /* ---------- copy ---------- */
   document.addEventListener("click", async (event) => {
     const b = event.target.closest("[data-copy]");
     if (!b) return;
@@ -2176,7 +2147,6 @@
     }
   });
 
-  /* ---------- finale：札とポップコーンが弾ける ---------- */
   const PIT_WORDS = [">>", "Map", "Filter", "Sum", "Sort", "Fork", "Check", "pop", "@", ">?>", ">!>", "Test", "Loop", "when", "Display", ".", "Reduce", "Expect"];
   const PIT_COLORS = ["#ffd23f", "#ff4f8b", "#2ed3a0", "#ffffff", "#9ec2ff", "#ffb35c"];
   const pitItems = [

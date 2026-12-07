@@ -1,12 +1,10 @@
 (() => {
   "use strict";
 
-  // このスクリプトのある場所（リポジトリのいちばん上）。画面は /playground/ にあるので、ほかのファイルはここから探す
   const APP_ROOT = new URL(".", document.currentScript?.src || location.href);
 
-  // 計測（itya.site の /t.js）。書いたコード・出力・質問の文章は、送らない。「種類」と「回数」だけ
   const track = (name, v) => {
-    try { window.itya?.track(name, v === undefined ? undefined : { v: String(v).slice(0, 60) }); } catch { /* 計測で、動作を止めない */ }
+    try { window.itya?.track(name, v === undefined ? undefined : { v: String(v).slice(0, 60) }); } catch { }
   };
 
   const STORAGE = {
@@ -227,14 +225,12 @@ doubled >> Display.`;
       const Mode = function Mode() { this.HighlightRules = Rules; };
       oop.inherits(Mode, TextMode);
       Mode.prototype.lineCommentStart = "//";
-      // 行末に `:` を書いて Enter を押したら、次の行を 1 段下げる
       Mode.prototype.getNextLineIndent = function getNextLineIndent(_state, line, tab) {
         return window.PopCornFormatter ? window.PopCornFormatter.nextLineIndent(line, tab) : this.$getIndent(line);
       };
       Mode.prototype.checkOutdent = function checkOutdent(_state, line, input) {
         return Boolean(window.PopCornFormatter) && /^[:a-z]$/.test(input) && /^\s+$/.test(line);
       };
-      // 字下げした本体のあとで `else:` などを打ったら、1 段戻す
       Mode.prototype.autoOutdent = function autoOutdent(_state, doc, row) {
         const line = doc.getLine(row);
         if (!window.PopCornFormatter || !window.PopCornFormatter.isBranchLine(line) || row === 0) return;
@@ -257,7 +253,6 @@ doubled >> Display.`;
       elements.editorFallback.style.display = "block";
       elements.editorFallback.value = source;
       elements.editorFallback.addEventListener("input", onSourceChanged);
-      // Ace が読めないときも、行末の `:` で Enter を押したら、次の行を 1 段下げる
       elements.editorFallback.addEventListener("keydown", (event) => {
         if (event.key !== "Enter" || event.isComposing || event.shiftKey || !window.PopCornFormatter) return;
         const area = elements.editorFallback;
@@ -827,7 +822,6 @@ doubled >> Display.`;
         appendOutput(localizeError(message.error), true);
         elements.runState.textContent = "エラー";
         setRunFeedback("error", "確認が必要です", 2600);
-        // テストの失敗は、出力にある報告を見てもらう
         if (!message.tests) selectResultTab("diagnostics");
         if (activeLessonId && currentSidePanel === "lesson") {
           recordLearning("failure", activeLessonId, localizeError(message.error));
@@ -858,7 +852,6 @@ doubled >> Display.`;
         },
       }];
     } catch {
-      // Completion is optional; editing and execution remain available.
     }
   }
 
@@ -885,7 +878,6 @@ doubled >> Display.`;
     announce("実行を開始しました");
     elements.checkLessonButton.disabled = true;
     const source = getSource();
-    // `"lib/math.pop" >> Use.` で、ほかのファイルを読めるように、すべてのファイルを渡す
     const runFiles = { ...files };
     if (files[activeFile] !== undefined) runFiles[activeFile] = source;
     worker.postMessage({
@@ -2530,7 +2522,6 @@ doubled >> Display.`;
     }
   }
 
-  // ===== エクスプローラー（フォルダー・ファイル）と、開いているファイルのタブ =====
   const FS_KEY = "popcorn.playground.fs.v2";
   const BLOCK_BACKUP_KEY = "popcorn.playground.fs.backup.colon-blocks";
   const SPEC_FILE = "specification.md";
@@ -2558,12 +2549,10 @@ doubled >> Display.`;
     return allFolders().includes(path) && files[path] === undefined;
   }
 
-  // ===== サンプル: 例は、samples フォルダーのファイルとして格納する。「例」のタブは、それを開くだけ =====
   const SAMPLES_DIR = "samples";
-  const SAMPLES_SEEDED_KEY = "popcorn.playground.samples.seeded.v3"; // 古い記録（パスの一覧）。いまは「消した」の判定にだけ使う
-  const SAMPLES_HASH_KEY = "popcorn.playground.samples.hash.v4";     // { パス: 入れたときの内容の指紋 }
+  const SAMPLES_SEEDED_KEY = "popcorn.playground.samples.seeded.v3";
+  const SAMPLES_HASH_KEY = "popcorn.playground.samples.hash.v4";
 
-  // 内容の指紋（短い文字列）。同じ内容なら、同じ値になる
   function hashText(text) {
     let h = 5381;
     for (let i = 0; i < text.length; i += 1) h = ((h * 33) ^ text.charCodeAt(i)) >>> 0;
@@ -2575,7 +2564,6 @@ doubled >> Display.`;
     return name || "sample";
   }
 
-  // 例ごとに、samples/<名前>.pop を決める（同じ名前なら、-2、-3…）
   function assignSamplePaths() {
     const used = new Set();
     examples.forEach((item) => {
@@ -2587,10 +2575,6 @@ doubled >> Display.`;
     });
   }
 
-  // 例を samples に入れる。
-  //  - はじめて見た例だけ、ファイルを作る（消したファイルが、読み込みのたびに戻ってこないように）
-  //  - 例の内容が変わったとき、まだ編集していないファイル（入れたときの指紋と同じ）だけ、新しい内容に入れ替える
-  //  - 自分で編集したファイルは、そのまま残す
   function seedSamples() {
     assignSamplePaths();
     let hashes = {};
@@ -2603,7 +2587,7 @@ doubled >> Display.`;
       const want = hashText(item.code);
       const have = files[path];
       if (have === undefined) {
-        if (path in hashes || legacy.includes(path)) return; // 消したファイルは、戻さない
+        if (path in hashes || legacy.includes(path)) return;
         files[path] = item.code;
         hashes[path] = want;
         changed = true;
@@ -2613,7 +2597,7 @@ doubled >> Display.`;
         if (hashes[path] !== want) { hashes[path] = want; changed = true; }
         return;
       }
-      if (path in hashes && hashText(have) === hashes[path]) { // 編集していない古い例 → 新しい内容へ
+      if (path in hashes && hashText(have) === hashes[path]) {
         files[path] = item.code;
         hashes[path] = want;
         changed = true;
@@ -2629,7 +2613,7 @@ doubled >> Display.`;
   function openSample(item) {
     if (!item.samplePath) assignSamplePaths();
     const path = item.samplePath;
-    if (files[path] === undefined) files[path] = item.code; // 消してあっても、例を押せば、元の例が戻る
+    if (files[path] === undefined) files[path] = item.code;
     if (!expanded.includes(SAMPLES_DIR)) expanded.push(SAMPLES_DIR);
     openFile(path);
   }
@@ -2713,9 +2697,7 @@ doubled >> Display.`;
     return joinPath(folder, `${stem}-${n}${ext}`);
   }
 
-  // Markdown を、読みやすい形に整える（見出し・段落・箇条書き・表・コード・`コード`・**太字**）
   function renderMarkdown(md) {
-    // `コード` と、バッククォートそのものを含む `` `コード` ``（二重のバッククォートで囲む）の、両方を 1 回で置き換える
     const inline = (t) => escapeHtml(t)
       .replace(/``\s+(.+?)\s+``|`([^`]+)`/g, (_, double, single) => `<code>${double ?? single}</code>`)
       .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
@@ -2768,7 +2750,6 @@ doubled >> Display.`;
     return html.join("\n");
   }
 
-  // エディタに、ファイルを表示する。仕様書（specification.md）は、整形した Markdown を読み取り専用で見せる
   function showFile(path) {
     const isSpec = path === SPEC_FILE;
     elements.mdView.hidden = !isSpec;
@@ -2975,7 +2956,6 @@ doubled >> Display.`;
     showToast(`文字サイズ: ${next}px`);
   }
 
-  // 画面全体を、ダーク・ライトで切り替える（ボタン☼・保存は、ブラウザに覚える）
   function updateAceTheme() {
     if (!editor) return;
     const light = document.documentElement.dataset.theme === "light";

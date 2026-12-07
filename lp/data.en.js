@@ -1,4 +1,3 @@
-/* 英語のページ（en/）用。日本語の data.js のうち、言葉が入る所だけを差し替える。 */
 window.POPCORN_LP = Object.assign(window.POPCORN_LP || {}, {
   "rules": [
     {

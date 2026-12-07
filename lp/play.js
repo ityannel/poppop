@@ -1,16 +1,8 @@
-/* 紹介サイトの、さわって楽しい部品。
- * bencho.dev の「操作ごとに並んだ小さな動き」を参考に、PopCorn 用に作ったもの（コードは借りていない）。
- * - flap   : 空港の案内板のように、文字をパタパタ回して出す
- * - island : 上のバーのポップ数が、お知らせの形に伸び縮みする
- * - pit    : 札とポップコーンが下から弾けて、つかんで投げられる
- * - die    : 本当に転がるサイコロ
- */
 (() => {
   "use strict";
 
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* ---------- ポップコーンの写真（15 粒から、毎回ランダムに選ぶ） ---------- */
   const ROOT = new URL("..", (document.currentScript && document.currentScript.src) || location.href).href;
   const POP_URLS = Array.from({ length: 15 }, (_, i) => `${ROOT}lp/img/pop/pop-${String(i + 1).padStart(2, "0")}.webp`);
   const popImages = [];
@@ -26,7 +18,6 @@
   const FLAP_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789[]\"=.,+-*#@";
   const randomChar = () => FLAP_CHARS[Math.floor(Math.random() * FLAP_CHARS.length)];
 
-  /* ---------- flap board ---------- */
   function flap(el, text, { delay = 0, quick = false } = {}) {
     const speed = quick ? 34 : 52;
     const chars = Array.from(String(text));
@@ -65,7 +56,6 @@
     })));
   }
 
-  /* ---------- dynamic island ---------- */
   let islandEl = null;
   let islandTimer = 0;
   const ICONS = {
@@ -129,7 +119,6 @@
   }
   window.addEventListener("resize", () => { if (islandEl?.classList.contains("open")) placeIsland(true); });
 
-  /* ---------- pit: pop up, fall, grab, throw ---------- */
   function pit(stage, { items, obstacles = () => [], onPop = () => {}, max = 30 } = {}) {
     if (reduced) return null;
     const layer = document.createElement("div");
@@ -392,7 +381,6 @@
     return { measure, wake };
   }
 
-  /* ---------- die ---------- */
   const FACE_TURN = { 1: [0, 0], 2: [0, -90], 3: [-90, 0], 4: [90, 0], 5: [0, 90], 6: [0, 180] };
   const PIPS = { 1: [5], 2: [3, 7], 3: [3, 5, 7], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
   function dieHtml(face) {

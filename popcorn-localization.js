@@ -31,7 +31,6 @@
     return match ? Number(match[1]) : null;
   }
 
-  // パーサーは記号を '.' のように引用符つきで出すので、「」に入れるときは外す
   function unquote(text) {
     const quoted = /^'(.*)'$/.exec(text);
     if (quoted) return quoted[1];

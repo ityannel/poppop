@@ -1,9 +1,3 @@
-/* PopCorn's browser runtime.
- *
- * The worker deliberately loads the repository's Python sources instead of
- * carrying a JavaScript copy of the language. A fresh worker also gives the
- * Stop button a reliable way to interrupt an infinite Loop.
- */
 
 const PYODIDE_URL = "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js";
 const SOURCE_FILES = [
@@ -63,8 +57,6 @@ importlib.invalidate_caches()
     return;
   }
 
-  // A source checkout normally has no generated archive. Load the known core
-  // modules directly so `python -m http.server` works without a build step.
   runtime.FS.mkdirTree("/home/pyodide/popcorn_lang");
   await Promise.all(SOURCE_FILES.map(async (file) => {
     const response = await fetch(sourceUrl(file), { cache: "no-store" });
@@ -256,7 +248,6 @@ json.dumps(__payload, ensure_ascii=False, default=str)
   });
 }
 
-// 保存してあるコードの、旧形式の { } ブロックを、`:` と字下げに書きかえる（意味が変わらないときだけ）
 async function migrateFiles(files) {
   const runtime = await readyPromise;
   runtime.globals.set("__popcorn_files", JSON.stringify(files));

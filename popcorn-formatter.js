@@ -5,7 +5,6 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, () => {
   "use strict";
 
-  // vscode-popcorn/language-features.js の formatDocument と同じ規則です。
   function maskNonCode(line) {
     const characters = line.split("");
 
@@ -63,11 +62,9 @@
         index += 1;
       }
     }
-    // 行頭の `>>`（ブロックのあとに外側のパイプラインを続ける行）の前には、空白を入れない
     return result.trim();
   }
 
-  // 行の中の、ブロックを開く `:`（`::`、辞書のキー、Fork のラベルは除く）。辞書・リストの括弧の中の `:` は、ブロックではない
   function isBlockColon(code, index, innermostBracket) {
     if (innermostBracket === "{" || innermostBracket === "[") return false;
     if (code[index + 1] === ":" || code[index - 1] === ":") return false;
@@ -75,22 +72,11 @@
     return !(label && label[0].length - 1 === index && !/^(when|else)$/.test(label[1]));
   }
 
-  /**
-   * 字下げをそろえ、`>>` の前後の空白を 1 つにします。
-   *   * `:` のブロックの本体は、見出しの行より 1 段深く。見出しと同じか浅い行で、ブロックは終わります。
-   *   * 丸括弧・角括弧・波括弧の中で改行した行は、括弧 1 つ（開いた行 1 つ）につき 1 段深く。
-   *     閉じ括弧で、その中で開いたブロックも終わります。
-   *   * コメントだけの行は、ブロックを閉じません（字下げは、その行の字下げで残るブロックの段にそろえます）。
-   *   * 行末の `:` のすぐ次の行は、字下げを忘れていても本体として 1 段下げます（本体のないブロックはないため）。
-   *     そのときは、`>>` や `when` / `else` / `Catch` で始まる行、空行、それより浅い行までを本体とみなします。
-   */
   function formatDocument(text, indentSize = 4) {
     const eol = text.includes("\r\n") ? "\r\n" : "\n";
     const rawLines = text.split(/\r?\n/);
-    // { indent: 見出しの行の元の字下げ, depth: 開いたときの括弧の深さ,
-    //   awaitingBody: 行末が `:`（本体は次の行から）, flushIndent: 字下げを忘れた本体の、元の字下げ }
     const blocks = [];
-    const brackets = [];    // 開いている括弧ごとに { ch: 括弧, line: 開いた行の番号 }
+    const brackets = [];
     const levelOf = openBrackets => new Set(openBrackets.map(bracket => bracket.line)).size;
 
     let previousBlank = false;
@@ -105,18 +91,14 @@
       const code = maskNonCode(trimmed);
       const rawIndent = rawLine.length - rawLine.trimStart().length;
       const isCommentOnly = trimmed.startsWith("//");
-      // 行頭の閉じ括弧は、開いた行と同じ段にそろえる
       const leadingCloses = (/^[)\]}]+/.exec(code.replace(/\s+/g, "")) || [""])[0].length;
       const visibleBrackets = brackets.slice(0, Math.max(0, brackets.length - leadingCloses));
       if (!isCommentOnly) {
         const top = blocks[blocks.length - 1];
         if (top?.awaitingBody) {
-          // 行末の `:` の次の行は、いつも本体
           top.awaitingBody = false;
           if (rawIndent <= top.indent) top.flushIndent = rawIndent;
         } else {
-          // 同じ括弧の中で開いたブロックは、見出しと同じか浅い字下げの行で終わる
-          // `>>`、`when` / `else` / `Catch` の行は、字下げを忘れた本体を 1 つだけ閉じる
           let siblingUsed = false;
           while (blocks.length && blocks[blocks.length - 1].depth === visibleBrackets.length) {
             const block = blocks[blocks.length - 1];
@@ -139,7 +121,6 @@
       }
       let openBlocks = blocks.filter(block => block.depth <= visibleBrackets.length).length;
       if (isCommentOnly) {
-        // コメントだけの行はブロックを閉じないが、浅く書いたコメントは、その字下げで残るブロックの段にそろえる
         let kept = 0;
         for (const block of blocks.slice(0, openBlocks)) {
           const inside = block.flushIndent === undefined ? rawIndent > block.indent : rawIndent >= block.flushIndent;
@@ -167,7 +148,6 @@
           }
         }
         if (opened) {
-          // `:` のあとがコメントだけなら、本体は次の行から（文字列は隠してあるので、元の行で調べる）
           opened.awaitingBody = /^\s*(?:\/\/.*)?$/.test(trimmed.slice(openedAt + 1));
           blocks.push(opened);
         }
@@ -177,14 +157,12 @@
     return formatted.join(eol);
   }
 
-  // ---- 旧形式の Check（`when 条件:` / `else:`）を、新しい書き方（{ }）へ直す ----
   const OLD_CHECK_HEADER = /^(\s*)(when\b.*|else)\s*:\s*$/;
 
   function hasOldCheckSyntax(code) {
     return String(code).split(/\r?\n/).some((line) => OLD_CHECK_HEADER.test(line));
   }
 
-  // 分岐の見出しの字下げより深い行を、その分岐の本体とみなして、`{` と `}` で囲む（1行で書いた旧形式は、直さない）
   function migrateOldCheckSyntax(code) {
     const eol = String(code).includes("\r\n") ? "\r\n" : "\n";
     const lines = String(code).replace(/\r\n/g, "\n").split("\n");
@@ -208,10 +186,7 @@
     return out.join(eol);
   }
 
-  // ---- 入力中の字下げ（Enter を押したとき） ----
-  // 行末が `:`（ブロックの見出し）なら、次の行は 1 段深く。それ以外は、いまの行と同じ字下げ
   function opensBlockAtEnd(line) {
-    // 文字列は "S" に置きかえ（中の `:` や `//` を見ない）、コメントを取り除いてから、行末を見る
     const code = line
       .replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`[^`]*`/g, "S")
       .replace(/\/\/.*$/, "")
@@ -224,7 +199,6 @@
     return opensBlockAtEnd(line) ? indent + unit : indent;
   }
 
-  // `else:`、`Catch`、`when …:` を打ったら、見出しの `when` / `Try` と同じ段へ戻す
   function isBranchLine(line) {
     return /^\s*(?:else\s*:|Catch\b|when\b.*:)/.test(line);
   }
