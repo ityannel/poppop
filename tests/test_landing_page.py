@@ -144,3 +144,13 @@ def test_landing_page_and_playground_files():
     for asset in ("playground.css", "popcorn-visual.css", "itya-theme.css", "playground.js"):
         assert f'"../{asset}"' in playground
         assert (ROOT / asset).exists()
+
+
+def test_heading_font_has_every_character():
+    """見出しの字体（cp-period.woff2）に、ページと lp.js の字がそろっている。足りないと別の字体で出る"""
+    ttlib = pytest.importorskip("fontTools.ttLib")
+    pytest.importorskip("brotli")
+    cmap = ttlib.TTFont(ROOT / "lp" / "fonts" / "cp-period.woff2").getBestCmap()
+    text = "".join((ROOT / p).read_text(encoding="utf-8") for p in ("index.html", "lp/lp.js"))
+    missing = sorted({c for c in text if 0x3000 <= ord(c) < 0xA000 and ord(c) not in cmap})
+    assert not missing, "lp/fonts/README.md の手順で作り直す: " + "".join(missing)
