@@ -255,8 +255,8 @@
         : `BGM：「${esc(BGM.title)}」${link(BGM.author, BGM.authorUrl)}${BGM.license ? `（${link(BGM.license, BGM.licenseUrl)}）` : ""}`);
     }
     if (POP && POP.credit) parts.push(`${L("ポップの音：", "Pop sound: ")}${link(POP.credit, POP.creditUrl)}`);
-    if (!EN) parts.push(`見出しの文字：チェックポイント．（ピリオド） マルセ（${link("よく飛ばない鳥", "https://yokutobanaitori.web.fc2.com/")}）`);
-    credit.innerHTML = parts.join("<span class=\"credit-sep\"> ／ </span>");
+    if (!EN) parts.push(`<span class="nw">見出しの文字：</span><span class="nw">チェックポイント．（ピリオド）</span> <span class="nw">マルセ（${link("よく飛ばない鳥", "https://yokutobanaitori.web.fc2.com/")}）</span>`);
+    credit.innerHTML = parts.map((part) => `<span class="credit-part">${part}</span>`).join("<span class=\"credit-sep\"> ／ </span>");
     credit.hidden = false;
   }
 
@@ -591,7 +591,6 @@
   }
 
   const countEl = $("#popCount");
-  const countBox = countEl.closest(".pop-count");
   let pops = 0;
   const MILESTONES = new Map([
     [10, L("10 ポップ！", "10 pops!")],
@@ -603,9 +602,6 @@
   function burst(x, y, power = 1) {
     pops += 1;
     countEl.textContent = String(pops);
-    countBox.classList.remove("bump");
-    void countBox.offsetWidth;
-    countBox.classList.add("bump");
     if (MILESTONES.has(pops)) toast(MILESTONES.get(pops));
     if (pops === 1) track("pc_lp_pop");
     if (pops === 10 && window.PopGames) window.PopGames.invite();
@@ -1840,65 +1836,62 @@
   });
   $("#tryOpen").addEventListener("click", () => track("pc_lp_open", "try"));
 
-  /* ---------- 07 learn ---------- */
-  const robot = $("#robot");
-  const bubble = $("#robotBubble");
-  const ROBOT_LINES = EN ? [
-    "PopCorn reads left to right. That's it!",
-    "If you make a mistake, I'll give you a hint.",
-    "Learn Map and Filter, and you're a pro!",
-    "Errors aren't scary. I'll explain them.",
-    "How many kernels have you popped?",
-  ] : [
-    "PopCorn は左から右へ読むだけ！",
-    "まちがえてもヒントを出すよ",
-    "Map と Filter を覚えたらもう一人前！",
-    "エラーはこわくないよ",
-    "ポップコーン、いくつポップさせた？",
-  ];
-  let robotLine = 0;
-  function say(text) {
-    bubble.textContent = text;
-    bubble.classList.remove("say");
-    void bubble.offsetWidth;
-    bubble.classList.add("say");
-    robot.classList.remove("happy");
-    void robot.offsetWidth;
-    robot.classList.add("happy");
-  }
-  robot.addEventListener("animationend", (event) => { if (event.animationName === "robot-jump") robot.classList.remove("happy"); });
-  robot.addEventListener("click", () => {
-    say(ROBOT_LINES[robotLine % ROBOT_LINES.length]);
-    robotLine += 1;
-    burstAt(robot, 0.7);
-  });
-  $("#lessons").innerHTML = DATA.lessons.map((l, i) => `
-    <li><button class="lesson" type="button" data-lesson="${i}" aria-pressed="false"><b>${esc(l.badge)}</b>${esc(l.title)}</button></li>`).join("");
-  $("#lessons").addEventListener("click", (event) => {
-    const b = event.target.closest("[data-lesson]");
-    if (!b) return;
-    const l = DATA.lessons[Number(b.dataset.lesson)];
-    $$("#lessons .lesson").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-    say(EN ? `Lesson ${l.badge}: “${l.title}”. ${l.intro.replace(/`/g, "")}` : `レッスン ${l.badge}「${l.title}」 ${l.intro.replace(/`/g, "")}`);
-    track("pc_lp_lesson", l.badge);
-  });
-  if (!reduced) {
-    let raf = 0;
-    let robotOn = false;
-    whenVisible(robot, () => { robotOn = true; }, () => { robotOn = false; });
-    window.addEventListener("pointermove", (event) => {
-      if (!robotOn || raf) return;
-      raf = requestAnimationFrame(() => {
-        raf = 0;
-        const r = robot.getBoundingClientRect();
-        const dx = event.clientX - (r.left + r.width / 2);
-        const dy = event.clientY - (r.top + r.height / 2);
-        const len = Math.hypot(dx, dy) || 1;
-        const k = Math.min(1, len / 220);
-        robot.style.setProperty("--ex", `${(dx / len) * 7 * k}px`);
-        robot.style.setProperty("--ey", `${(dy / len) * 7 * k}px`);
+  /* ---------- 足もと（info.pop）のメニュー：File・Edit・View・Help ---------- */
+  const fileMenu = $("#fileMenu");
+  if (fileMenu) {
+    const menus = $$(".fm", fileMenu);
+    const openMenu = (fm) => {
+      menus.forEach((m) => {
+        const on = m === fm;
+        $(".fm-btn", m).setAttribute("aria-expanded", String(on));
+        $(".fm-list", m).hidden = !on;
       });
-    }, { passive: true });
+    };
+    const anyOpen = () => menus.some((m) => !$(".fm-list", m).hidden);
+    const hovered = { fm: null, t: 0 };
+    fileMenu.addEventListener("click", async (event) => {
+      const btn = event.target.closest(".fm-btn");
+      if (btn) {
+        const fm = btn.closest(".fm");
+        if (hovered.fm === fm && performance.now() - hovered.t < 600) return;
+        openMenu($(".fm-list", fm).hidden ? fm : null);
+        return;
+      }
+      const item = event.target.closest("[data-fm]");
+      if (!item) {
+        if (event.target.closest(".fm-list a")) openMenu(null);
+        return;
+      }
+      openMenu(null);
+      const act = item.dataset.fm;
+      track("pc_lp_menu", act);
+      if (act === "top") window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+      else if (act === "sound") soundToggle.click();
+      else {
+        const text = act === "copy-url" ? location.origin + location.pathname : $("#installCmd").textContent;
+        try {
+          await navigator.clipboard.writeText(text);
+          toast(L("コピーしました", "Copied"), "ok", 1800);
+        } catch {
+          toast(L("コピーできませんでした", "Couldn't copy"), "err");
+        }
+      }
+    });
+    fileMenu.addEventListener("pointerover", (event) => {
+      const btn = event.target.closest(".fm-btn");
+      const fm = btn && btn.closest(".fm");
+      if (!fm || event.pointerType !== "mouse" || !anyOpen() || !$(".fm-list", fm).hidden) return;
+      openMenu(fm);
+      hovered.fm = fm;
+      hovered.t = performance.now();
+    });
+    document.addEventListener("click", (event) => { if (!fileMenu.contains(event.target)) openMenu(null); });
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || !anyOpen()) return;
+      const open = menus.find((m) => !$(".fm-list", m).hidden);
+      openMenu(null);
+      $(".fm-btn", open).focus();
+    });
   }
 
   /* ---------- copy ---------- */
@@ -1925,13 +1918,10 @@
   finale.setAttribute("data-nopop", "");
   const pitApi = FX.pit(finale, {
     items: pitItems,
-    obstacles: () => [$(".finale-kicker"), $(".finale h2"), $("#finaleBtn"), $("#finaleHint")],
+    obstacles: () => [$(".finale-kicker"), $(".finale h2"), $("#finaleBtn")],
     onPop: (x, y) => burst(x, y, 0.25),
   });
-  if (pitApi) {
-    $("#finaleHint").hidden = false;
-    if (document.fonts?.ready) document.fonts.ready.then(() => pitApi.measure());
-  }
+  if (pitApi && document.fonts?.ready) document.fonts.ready.then(() => pitApi.measure());
 
   ["#labTrack", "#labCode", ".tool-box"].forEach((selector) => smoothHeight($(selector)));
 

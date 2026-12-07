@@ -194,7 +194,6 @@
       <a href="#rules">きまり</a>
       <a href="#zukan">図鑑</a>
       <a href="#try">試す</a>
-      <a href="#learn">学ぶ</a>
     </nav>
     <div class="nav-tools">
       <span class="pop-count" title="ポップした数"><svg aria-hidden="true"><use href="#i-pop"/></svg><b id="popCount">0</b><span class="sr-only">回ポップ</span></span>
@@ -202,7 +201,7 @@
         <svg class="px-ico sound-on" aria-hidden="true"><use href="#i-sound-on"/></svg><svg class="px-ico sound-off" aria-hidden="true"><use href="#i-sound-off"/></svg><span class="sr-only">ポップの音</span>
       </button>
       <a class="lang-link" href="en/" hreflang="en" lang="en" title="English">EN</a>
-      <a class="btn btn-small btn-blue" href="playground/">Playground</a>
+      <a class="btn btn-small btn-blue" href="playground/"><span class="pg">Playground</span></a>
     </div>
   </header>
 
@@ -218,7 +217,6 @@
           <p class="hero-lead">PopCorn は、値や関数を <code class="pipe-chip">&gt;&gt;</code> で繋げて結果に導く、究極のフロー型言語です！</p>
           <div class="hero-cta">
             <a class="btn btn-big btn-blue" href="playground/">ブラウザで試す<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-            <a class="btn btn-big btn-paper" href="#zukan">さわって遊ぶ</a>
           </div>
         </div>
         <figure class="hero-demo" aria-label="パイプラインの例">
@@ -407,7 +405,7 @@
             <div class="ide-actions">
               <button class="btn btn-yellow" id="tryRun" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg>実行<kbd>Ctrl + Enter</kbd></button>
               <button class="btn btn-ghost-dark" id="tryStop" type="button" hidden>止める</button>
-              <a class="btn btn-ghost-dark" id="tryOpen" href="playground/">Playground で開く<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+              <a class="btn btn-ghost-dark" id="tryOpen" href="playground/"><span class="pg">Playground</span> で開く<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
             </div>
             <div class="ide-console" id="tryConsole" aria-live="polite">
               <p class="console-hint">「実行」を押す</p>
@@ -417,43 +415,16 @@
       </div>
     </section>
 
-    <section class="section learn" id="learn" data-win="07_learn.pop">
+    <section class="section start" id="start" data-win="07_start.pop">
       <div class="wrap">
         <header class="section-head reveal">
-          <p class="eyebrow"><span>07</span>学ぶ<span class="hows"><span class="sr-only">さわり方：</span><span class="how how-tap"><svg aria-hidden="true"><use href="#i-tap"/></svg>タップ</span></span></p>
-          <h2>ロボット君と<br class="sp">いっしょに</h2>
-        </header>
-        <div class="learn-grid reveal">
-          <div class="robot-stage">
-            <button class="robot" id="robot" type="button" aria-label="ロボット君">
-              <span class="robot-antenna"></span>
-              <span class="robot-face">
-                <span class="robot-eye"><i></i></span>
-                <span class="robot-eye"><i></i></span>
-                <span class="robot-mouth"></span>
-              </span>
-              <span class="robot-cheek l"></span><span class="robot-cheek r"></span>
-            </button>
-            <div class="robot-bubble" id="robotBubble" aria-live="polite">やあ！ レッスンをタップしてね</div>
-          </div>
-          <div class="lesson-path">
-            <ol class="lessons" id="lessons"></ol>
-            <a class="btn btn-big btn-blue" href="playground/">ロボット君に会いに行く<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section start" id="start" data-win="08_start.pop">
-      <div class="wrap">
-        <header class="section-head reveal">
-          <p class="eyebrow"><span>08</span>はじめる</p>
+          <p class="eyebrow"><span>07</span>はじめる</p>
           <h2>書く場所を<br class="sp">えらべる</h2>
         </header>
         <div class="start-grid">
           <article class="start-card c-blue reveal">
             <p class="start-tag">いちばん手軽</p>
-            <h3>Playground</h3>
+            <h3 class="pg">Playground</h3>
             <a class="btn btn-paper" href="playground/">開く<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
           </article>
           <article class="start-card c-yellow reveal">
@@ -479,28 +450,46 @@ popcorn program.pop</pre>
     <section class="finale" id="finale" data-win="ready.exe">
       <div class="wrap">
         <p class="finale-kicker">Ready?</p>
-        <h2>さあ、<br class="sp">ポップしよう</h2>
-        <a class="btn btn-huge btn-yellow" href="playground/" id="finaleBtn">Playground をひらく<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        <p class="finale-hint" id="finaleHint" hidden><span class="hows"><span class="sr-only">さわり方：</span><span class="how how-throw"><svg aria-hidden="true"><use href="#i-throw"/></svg>つかんで投げる</span></span>空いている所をタップ</p>
+        <h2>さあ<span class="half">、</span><br class="sp">ポップしよう</h2>
+        <a class="btn btn-huge btn-yellow" href="playground/" id="finaleBtn"><span class="pg">Playground</span> をひらく<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </div>
     </section>
   </main>
 
   <footer class="footer" data-win="info.pop">
-    <div class="file-menu" aria-hidden="true"><span>File</span><span>Edit</span><span>View</span><span>Help</span></div>
+    <nav class="file-menu" id="fileMenu" aria-label="info.pop のメニュー">
+      <div class="fm"><button class="fm-btn" type="button" aria-expanded="false" aria-controls="fmFile">File</button>
+        <ul class="fm-list" id="fmFile" hidden>
+          <li><a href="playground/"><span class="pg">Playground</span> を開く</a></li>
+          <li><a href="https://github.com/ityannel/poppop" rel="noopener">GitHub を開く</a></li>
+        </ul></div>
+      <div class="fm"><button class="fm-btn" type="button" aria-expanded="false" aria-controls="fmEdit">Edit</button>
+        <ul class="fm-list" id="fmEdit" hidden>
+          <li><button type="button" data-fm="copy-install">コマンドをコピー</button></li>
+          <li><button type="button" data-fm="copy-url">URL をコピー</button></li>
+        </ul></div>
+      <div class="fm"><button class="fm-btn" type="button" aria-expanded="false" aria-controls="fmView">View</button>
+        <ul class="fm-list" id="fmView" hidden>
+          <li><button type="button" data-fm="top">いちばん上へ</button></li>
+          <li><button type="button" data-fm="sound">音 オン／オフ</button></li>
+        </ul></div>
+      <div class="fm"><button class="fm-btn" type="button" aria-expanded="false" aria-controls="fmHelp">Help</button>
+        <ul class="fm-list" id="fmHelp" hidden>
+          <li><a href="https://github.com/ityannel/poppop/blob/main/popcorn_specification.md" rel="noopener">言語仕様</a></li>
+          <li><a href="#zukan">標準関数図鑑</a></li>
+        </ul></div>
+    </nav>
     <div class="file-body">
-      <div class="file-gutter" aria-hidden="true"></div>
       <div class="footer-inner">
         <div class="footer-about">
           <img src="lp/img/popcorn-logo.webp" alt="PopCorn" width="136" height="27" loading="lazy">
         </div>
         <ul class="footer-links">
-          <li><a class="ft-text" href="playground/">Playground</a></li>
+          <li><a class="ft-text" href="playground/"><span class="pg">Playground</span></a></li>
           <li><a class="ft-icon" href="https://github.com/ityannel/poppop" rel="noopener" title="GitHub"><svg class="px-ico" aria-hidden="true"><use href="#i-github"/></svg><span class="sr-only">GitHub</span></a></li>
           <li><a class="ft-icon" href="https://x.com/1itya" rel="noopener" title="X"><svg class="px-ico" aria-hidden="true"><use href="#i-x"/></svg><span class="sr-only">X</span></a></li>
           <li><a class="ft-icon" href="https://github.com/ityannel/poppop/blob/main/popcorn_specification.md" rel="noopener" title="言語仕様"><svg class="px-ico" aria-hidden="true"><use href="#i-book"/></svg><span class="sr-only">言語仕様</span></a></li>
           <li><a class="ft-icon" href="https://itya.site/" title="itya.site"><svg class="px-ico" aria-hidden="true"><use href="#i-home"/></svg><span class="sr-only">itya.site</span></a></li>
-          <li><a class="ft-text" href="en/" hreflang="en" lang="en">English</a></li>
         </ul>
       </div>
     </div>

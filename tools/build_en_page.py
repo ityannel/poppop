@@ -37,7 +37,6 @@ PATHS = [
         '<a class="lang-link" href="en/" hreflang="en" lang="en" title="English">EN</a>',
         '<a class="lang-link" href="../" hreflang="ja" lang="ja" title="日本語">JA</a>',
     ),
-    ('<li><a class="ft-text" href="en/" hreflang="en" lang="en">English</a></li>', '<li><a class="ft-text" href="../" hreflang="ja" lang="ja">日本語</a></li>'),
 ]
 
 # Longer texts first, so a short text never breaks a longer one.
@@ -59,7 +58,6 @@ TEXT = [
     ('<a href="#rules">きまり</a>', '<a href="#rules">Rules</a>'),
     ('<a href="#zukan">図鑑</a>', '<a href="#zukan">Dex</a>'),
     ('<a href="#try">試す</a>', '<a href="#try">Try</a>'),
-    ('<a href="#learn">学ぶ</a>', '<a href="#learn">Learn</a>'),
     ('title="ポップした数"', 'title="Pops"'),
     ('<span class="sr-only">回ポップ</span>', '<span class="sr-only"> pops</span>'),
     ('title="ポップの音"', 'title="Pop sound"'),
@@ -68,7 +66,6 @@ TEXT = [
     ('<span class="hero-catch"><span class="nw">さあ、</span><span class="nw"><em>ポップ</em>しよう。</span></span>', '<span class="hero-catch">Now, let\'s <em>pop</em>.</span>'),
     ('PopCorn は、値や関数を <code class="pipe-chip">&gt;&gt;</code> で繋げて結果に導く、究極のフロー型言語です！', 'PopCorn chains values and functions with <code class="pipe-chip">&gt;&gt;</code> and leads you to the result: the ultimate flow language!'),
     (">ブラウザで試す<", ">Try it in your browser<"),
-    (">さわって遊ぶ<", ">Play with it<"),
     ('aria-label="パイプラインの例"', 'aria-label="A pipeline example"'),
     (">もう一回<", ">Replay<"),
     ('aria-label="ポップコーンの粒"', 'aria-label="Popcorn kernels"'),
@@ -76,7 +73,6 @@ TEXT = [
     ('<span class="sr-only">さわり方：</span>', '<span class="sr-only">How to play: </span>'),
     ("</svg>タップ</span>", "</svg>Tap</span>"),
     ("</svg>入力</span>", "</svg>Type</span>"),
-    ("</svg>つかんで投げる</span>", "</svg>Grab and throw</span>"),
     # 01 rules
     ("<span>01</span>きまり", "<span>01</span>Rules"),
     ('<h2>覚えることは<br class="sp">3つだけ</h2>', '<h2>Just three things<br class="sp"> to learn</h2>'),
@@ -85,7 +81,7 @@ TEXT = [
     ('<h2>読む順が<br class="sp">そのまま動く順</h2>', '<h2>Read order<br class="sp"> is run order</h2>'),
     ("<h3>入れ子の書き方</h3>", "<h3>Nested calls</h3>"),
     ("</svg>もう一度動かす</button>", "</svg>Play again</button>"),
-    (">Playground で開く<", ">Open in Playground<"),
+    ('<span class="pg">Playground</span> で開く<', 'Open in <span class="pg">Playground</span><'),
     # 03 zukan
     ("<span>03</span>図鑑", "<span>03</span>Dex"),
     ("<h2>標準関数図鑑</h2>", "<h2>Function Dex</h2>"),
@@ -121,14 +117,8 @@ TEXT = [
     ("</svg>実行<kbd>", "</svg>Run<kbd>"),
     (">止める</button>", ">Stop</button>"),
     ('「実行」を押す', 'Press Run'),
-    # 07 learn
-    ("<span>07</span>学ぶ", "<span>07</span>Learn"),
-    ('<h2>ロボット君と<br class="sp">いっしょに</h2>', '<h2>Learn with<br class="sp"> Robot</h2>'),
-    ('aria-label="ロボット君"', 'aria-label="Robot"'),
-    ('やあ！ レッスンをタップしてね', 'Hi! Tap a lesson'),
-    (">ロボット君に会いに行く<", ">Go meet Robot<"),
-    # 08 start
-    ("<span>08</span>はじめる", "<span>08</span>Start"),
+    # 07 start
+    ("<span>07</span>はじめる", "<span>07</span>Start"),
     ('<h2>書く場所を<br class="sp">えらべる</h2>', '<h2>Pick where<br class="sp"> to write</h2>'),
     ('<p class="start-tag">いちばん手軽</p>', '<p class="start-tag">Easiest</p>'),
     (">開く<svg", ">Open<svg"),
@@ -138,10 +128,17 @@ TEXT = [
     ("<h3>エディター拡張</h3>", "<h3>Editor extension</h3>"),
     (">GitHub で見る<", ">View on GitHub<"),
     # finale
-    ('<h2>さあ、<br class="sp">ポップしよう</h2>', '<h2>Now,<br class="sp"> let\'s pop</h2>'),
-    (">Playground をひらく<", ">Open the Playground<"),
-    ('空いている所をタップ', 'Tap anywhere'),
+    ('<h2>さあ<span class="half">、</span><br class="sp">ポップしよう</h2>', '<h2>Now,<br class="sp"> let\'s pop</h2>'),
+    ('<span class="pg">Playground</span> をひらく<', 'Open the <span class="pg">Playground</span><'),
     # footer
+    ('aria-label="info.pop のメニュー"', 'aria-label="info.pop menu"'),
+    ('<span class="pg">Playground</span> を開く<', 'Open <span class="pg">Playground</span><'),
+    (">GitHub を開く<", ">Open GitHub<"),
+    (">コマンドをコピー<", ">Copy the commands<"),
+    (">URL をコピー<", ">Copy the URL<"),
+    (">いちばん上へ<", ">Back to top<"),
+    (">音 オン／オフ<", ">Sound on/off<"),
+    (">標準関数図鑑</a>", ">Function Dex</a>"),
     ('title="言語仕様"', 'title="Language spec (Japanese)"'),
     (">言語仕様<", ">Language spec (Japanese)<"),
 ]
