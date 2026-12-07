@@ -486,19 +486,12 @@ html[lang="en"] .finale h2 { font-size: clamp(48px, 12vw, 96px); }
 .order-code svg.path path { stroke-linecap: butt; stroke-dasharray: 6 5; shape-rendering: crispEdges; }
 .order-code svg.path polygon { fill: var(--pink); stroke: none; shape-rendering: crispEdges; }
 
-/* ---------- コマ送り：窓以外の動きも、カクカクに（やりすぎない） ---------- */
-.is-homepage *, .is-homepage *::before, .is-homepage *::after {
-  animation-timing-function: steps(6, end) !important;
-  transition-timing-function: steps(4, end) !important;
-}
-/* 長く続く動きは、コマを細かく（1 秒に 8〜15 コマほど） */
-.is-homepage .fl { animation-timing-function: steps(260, end) !important; }
-.is-homepage .fl::before, .is-homepage .fl img { animation-timing-function: steps(36, end) !important; }
-.is-homepage .desk::before { animation-timing-function: steps(96, end) !important; }
-.is-homepage .win-spin img { animation-timing-function: steps(8, end) !important; }
-.is-homepage .hero-catch em { animation-timing-function: steps(48, end) !important; }
-.is-homepage .sticker-new::before { animation-timing-function: steps(48, end) !important; }
-.is-homepage .construction { animation-timing-function: steps(17, end) !important; }
+/* ---------- コマ送り：窓が開く・見出しの文字・はじけるドットはカクカク。ずっと動くものは、なめらか寄り（1 秒に 12〜20 コマ） ---------- */
+.is-homepage .fl { animation-timing-function: steps(400, end) !important; }
+.is-homepage .fl::before, .is-homepage .fl img { animation-timing-function: steps(72, end) !important; }
+.is-homepage .desk::before { animation-timing-function: steps(240, end) !important; }
+.is-homepage .win-spin img { animation-timing-function: steps(12, end) !important; }
+.is-homepage .sticker-new::before { animation-timing-function: steps(144, end) !important; }
 /* 点滅は、ぱっと切り替える */
 .is-homepage .sticker-new b, .is-homepage .badge88.blink i, .is-homepage .tw-cur::after,
 .is-homepage .errins, .is-homepage .ide-status::before, .is-homepage .how.poke svg, .is-homepage .game-cursor { animation-timing-function: steps(2, end) !important; }
