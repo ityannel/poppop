@@ -283,7 +283,54 @@
   let bgmBuf = null;
   let bgmLoading = null;
   let bgmSrc = null;
+  let bgmLoopGain = null;
+  let bgmOutroBuf = null;
+  let bgmOutroSrc = null;
   let bgmSession = 0;
+
+  function bgmLoadOutro() {
+    if (!BGM.outro || bgmOutroBuf) return;
+    fetch(rootUrl(BGM.outro))
+      .then((r) => r.arrayBuffer())
+      .then((data) => new Promise((ok, ng) => audio.decodeAudioData(data, ok, ng)))
+      .then((buf) => { bgmOutroBuf = buf; })
+      .catch(() => {});
+  }
+
+  function bgmEndOutro(ms = 300) {
+    if (!bgmOutroSrc) return;
+    const o = bgmOutroSrc;
+    bgmOutroSrc = null;
+    const t = audio.currentTime;
+    o.gain.gain.cancelScheduledValues(t);
+    o.gain.gain.setValueAtTime(o.gain.gain.value, t);
+    o.gain.gain.linearRampToValueAtTime(0, t + ms / 1000);
+    try { o.src.stop(t + ms / 1000 + 0.05); } catch { }
+  }
+
+  function bgmLeave() {
+    if (!bgmSrc || !bgmOutroBuf || !bgmLoopGain) { bgmStop(300); return; }
+    bgmSession++;
+    clearTimeout(bgmTimer);
+    const t = audio.currentTime;
+    const loop = bgmSrc;
+    const loopGain = bgmLoopGain;
+    bgmSrc = null;
+    bgmLoopGain = null;
+    loopGain.gain.cancelScheduledValues(t);
+    loopGain.gain.setValueAtTime(loopGain.gain.value, t);
+    loopGain.gain.linearRampToValueAtTime(0, t + 0.25);
+    try { loop.stop(t + 0.3); } catch { }
+    const src = audio.createBufferSource();
+    const gain = audio.createGain();
+    src.buffer = bgmOutroBuf;
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(1, t + 0.25);
+    src.connect(gain).connect(bgmGain);
+    src.start(t);
+    bgmOutroSrc = { src, gain };
+    src.onended = () => { if (bgmOutroSrc && bgmOutroSrc.src === src) bgmOutroSrc = null; };
+  }
 
   function bgmLoad() {
     if (!bgmLoading) {
@@ -326,9 +373,13 @@
       src.loop = true;
       src.loopStart = BGM.loopStart || 0;
       src.loopEnd = buf.duration;
-      src.connect(bgmGain);
+      const loopGain = audio.createGain();
+      src.connect(loopGain).connect(bgmGain);
       src.start();
       bgmSrc = src;
+      bgmLoopGain = loopGain;
+      bgmEndOutro(200);
+      bgmLoadOutro();
     } catch {
       return;
     }
@@ -338,6 +389,7 @@
 
   function bgmStop(ms = 600) {
     bgmSession++;
+    bgmEndOutro(ms);
     if (!bgmSrc) return;
     const src = bgmSrc;
     bgmSrc = null;
@@ -357,7 +409,7 @@
       document.addEventListener("keydown", startOnce, true);
     }
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden) bgmStop(300);
+      if (document.hidden) bgmLeave();
       else if (soundOn) bgmPlay();
     });
   }
