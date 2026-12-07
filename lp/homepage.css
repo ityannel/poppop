@@ -1513,3 +1513,13 @@ html[lang="ja"] .order-card h3 { font-family: "CP Period", "DotGothic16", var(--
   54% { transform: translateY(-32px); } 60% { transform: translateY(-20px); } 66% { transform: translateY(-9px); } 72% { transform: none; }
 }
 @media (prefers-reduced-motion: reduce) { .gate-corn-art.xin-sprite { animation: none; } }
+
+/* 04：左の「結果」の下を、右の数字の並びの下にそろえる */
+@media (min-width: 960px) {
+  .check-grid { align-items: stretch; row-gap: 22px; }
+  .check-right { display: contents; }
+  .check-left { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+  .check-left .fb-trace { flex: 1 1 auto; margin: 0; }
+  .check-right .fb-tiles { grid-column: 2; grid-row: 1; }
+  .check-right .fb-legend { grid-column: 2; grid-row: 2; }
+}
