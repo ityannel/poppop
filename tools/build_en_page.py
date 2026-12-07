@@ -21,7 +21,10 @@ OUTPUT = ROOT / "en" / "index.html"
 
 PATHS = [
     ('<html lang="ja">', '<html lang="en">'),
-    ("family=DotGothic16&family=Silkscreen", "family=DotGothic16&family=Jersey+10+Charted&family=Silkscreen"),
+    (
+        '<link rel="stylesheet" href="lp/lp.css">',
+        '<link href="https://api.fontshare.com/v2/css?f[]=array@400,600,700&display=swap" rel="stylesheet">\n  <link rel="stylesheet" href="lp/lp.css">',
+    ),
     ('href="lp/', 'href="../lp/'),
     ('src="lp/', 'src="../lp/'),
     ('href="playground/"', 'href="../playground/"'),

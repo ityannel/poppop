@@ -153,7 +153,7 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.imageSmoothingEnabled = false;
-    const now = performance.now();
+    const now = reduced ? performance.now() : Math.floor(performance.now() / 50) * 50;
     particles = particles.filter((p) => now - p.born < p.life);
     for (const p of particles) {
       if (now < p.born) continue;
@@ -161,7 +161,7 @@
       const x = p.x + p.vx * t;
       const y = p.y + p.vy * t + 0.5 * p.g * t * t;
       const k = (now - p.born) / p.life;
-      ctx.setTransform(dpr, 0, 0, dpr, x * dpr, y * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, Math.round(x) * dpr, Math.round(y) * dpr);
       ctx.rotate(p.rot + p.vr * t);
       ctx.globalAlpha = k > 0.7 ? Math.max(0, 1 - (k - 0.7) / 0.3) : 1;
       const grow = Math.min(1, (now - p.born) / 120);
@@ -896,7 +896,7 @@
     pop: [["nums", 1], [" ", 0], [">>", 0, "pipe"], [" ", 0], ["Filter IsEven", 2, "fn"], [" ", 0], [">>", 0, "pipe"], [" ", 0], ["Map Double", 3, "fn"], [" ", 0], [">>", 0, "pipe"], [" ", 0], ["Sum", 4, "fn"], [".", 0]],
   };
   function renderOrder(box, parts) {
-    box.innerHTML = `<svg class="path" aria-hidden="true"><defs><marker id="arrow-${box.id}" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#ff4f8b" stroke="none"/></marker></defs><path d=""/></svg>`
+    box.innerHTML = `<svg class="path" aria-hidden="true"></svg>`
       + parts.map(([text, order, kind]) => {
         const inner = kind ? `<span class="t-${kind}">${esc(text)}</span>` : esc(text);
         return order ? `<span class="tok" data-order="${order}">${inner}</span>` : inner;
@@ -924,19 +924,18 @@
     const svg = $("svg.path", box);
     svg.setAttribute("width", box.scrollWidth);
     svg.setAttribute("height", box.scrollHeight);
-    let d = "";
+    let html = "";
     for (let n = 1; n < Math.min(upto, 4); n += 1) {
       const [x1, y1] = points[n - 1];
-      const [x2, y2] = points[n];
+      const [x2] = points[n];
       const dir = Math.sign(x2 - x1) || 1;
-      const sx = x1 + dir * 15;
-      const ex = x2 - dir * 15;
-      const lift = Math.min(26, 8 + Math.abs(ex - sx) * 0.12);
-      d += `M${sx} ${y1} Q${(sx + ex) / 2} ${Math.min(y1, y2) - lift} ${ex} ${y2} `;
+      const sx = Math.round(x1 + dir * 18);
+      const tip = Math.round(x2 - dir * 17);
+      const back = tip - dir * 10;
+      const y = Math.round(y1);
+      html += `<path d="M${sx} ${y} H${back}"/><polygon points="${tip},${y} ${back},${y - 7} ${back},${y + 7}"/>`;
     }
-    const path = $("path:not(marker path)", svg);
-    path.setAttribute("d", d.trim());
-    path.setAttribute("marker-end", d ? `url(#arrow-${box.id})` : "");
+    svg.innerHTML = html;
   }
   let orderStep = 0;
   let orderRun = 0;
