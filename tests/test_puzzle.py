@@ -1,0 +1,83 @@
+"""スキャン・パズル（puzzle/）のカードとお題が、いまの PopCorn で本当に解けるかを確かめる。"""
+
+import json
+from pathlib import Path
+
+import pytest
+
+from popcorn_lang.cli import main
+
+
+ROOT = Path(__file__).resolve().parents[1]
+PUZZLE = ROOT / "puzzle"
+DATA = json.loads((PUZZLE / "puzzle-data.json").read_text(encoding="utf-8"))
+CARDS = {card["id"]: card for card in DATA["cards"]}
+
+
+def run(tmp_path, capsys, source):
+    script = tmp_path / "p.pop"
+    script.write_text(source + "\n", encoding="utf-8")
+    code = main([str(script)])
+    return code, capsys.readouterr().out.rstrip("\n")
+
+
+def source_of(ids):
+    # puzzle.js の sourceOf と同じつなぎ方
+    return " ".join(CARDS[i]["code"] for i in ids)
+
+
+def test_cards_are_well_formed():
+    assert len(CARDS) == len(DATA["cards"]), "カードの番号が重なっています"
+    assert {card["kind"] for card in DATA["cards"]} <= {"value", "tool", "end"}
+    for card in DATA["cards"]:
+        assert card["code"] and card["label"]
+        if card["kind"] == "tool":
+            assert card["code"].startswith(">> ")
+        if card["kind"] == "end":
+            assert card["code"].endswith(".")
+        # QR は短いほど小さく印刷しても読みやすい
+        assert len(DATA["qrPrefix"] + card["id"]) <= 24
+
+
+def test_levels_have_unique_ids_and_outputs():
+    ids = [level["id"] for level in DATA["levels"]]
+    outputs = [level["output"] for level in DATA["levels"]]
+    assert len(ids) == len(set(ids))
+    assert len(outputs) == len(set(outputs))
+
+
+@pytest.mark.parametrize("level", DATA["levels"], ids=lambda lv: lv["id"])
+def test_level_answer_follows_the_card_rules(level):
+    answer = level["answer"]
+    assert all(i in CARDS for i in answer)
+    assert len(answer) == len(set(answer)), "同じカードは 1 枚しかありません"
+    kinds = [CARDS[i]["kind"] for i in answer]
+    assert kinds[0] == "value"
+    assert kinds[-1] == "end"
+    assert all(kind == "tool" for kind in kinds[1:-1])
+    assert level["title"] and level["hint"]
+
+
+@pytest.mark.parametrize("level", DATA["levels"], ids=lambda lv: lv["id"])
+def test_level_answer_prints_the_goal(tmp_path, capsys, level):
+    assert run(tmp_path, capsys, source_of(level["answer"])) == (0, level["output"])
+
+
+def test_pages_point_at_existing_files():
+    page = (PUZZLE / "index.html").read_text(encoding="utf-8")
+    for src in ["vendor/jsQR.js", "../popcorn-localization.js", "puzzle.js", "puzzle.css"]:
+        assert src in page
+        assert (PUZZLE / src).resolve().exists(), src
+    cards = (PUZZLE / "cards.html").read_text(encoding="utf-8")
+    for src in ["vendor/qrcode.js", "cards.js"]:
+        assert src in cards
+        assert (PUZZLE / src).exists(), src
+    script = (PUZZLE / "puzzle.js").read_text(encoding="utf-8")
+    assert '"../playground-worker.js"' in script
+    assert (ROOT / "playground-worker.js").exists()
+
+
+def test_pages_deploy_includes_the_puzzle():
+    workflow = (ROOT / ".github" / "workflows" / "playground-pages.yml").read_text(encoding="utf-8")
+    assert '"puzzle/**"' in workflow
+    assert "puzzle" in workflow.split("cp -r", 1)[1].splitlines()[0]
