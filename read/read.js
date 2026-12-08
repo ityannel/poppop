@@ -9,6 +9,10 @@
   const $ = (id) => document.getElementById(id);
   const SCAN_INTERVAL_MS = 110;
   const SAME_BLOCK_COOLDOWN_MS = 1600;
+  // 途中で止まったまま次の人が来ても、必ずはしから読みはじめられるように、
+  // しばらく何も読まなかったら組み立てを捨ててさいしょにもどす
+  const IDLE_RESET_MS = 40000;
+  const RESULT_RESET_MS = 90000;
   const KIND_NAME = { value: "値", tool: "道具", end: "おわり" };
   const KIND_COLOR = { value: "#ffd23f", tool: "#5b8cff", end: "#ff4f8b" };
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -26,6 +30,7 @@
   let scanTimer = 0;
   let toastTimer = 0;
   let lastRead = { id: null, at: 0 };
+  let lastActionAt = Date.now();
   let audio = null;
   let wakeLock = null;
 
@@ -127,7 +132,7 @@
     const h = frame.offsetHeight + 12;
     const svg = $("ring");
     svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
-    const d = ringPath(6, 6, w - 12, h - 12, 22);
+    const d = ringPath(6, 6, w - 12, h - 12, 0);
     for (const path of svg.querySelectorAll("path")) path.setAttribute("d", d);
   }
 
@@ -269,6 +274,7 @@
     }
 
     reads.push(id);
+    lastActionAt = Date.now();
     const done = isComplete();
     celebrateRead(b);
     soundRead(reads.length - 1);
@@ -345,6 +351,7 @@
 
   function finish(m) {
     running = false;
+    lastActionAt = Date.now();
     const output = stdout.join("\n").replace(/\s+$/, "");
     const note = $("sheetNote");
     if (!m.ok) {
@@ -391,9 +398,26 @@
 
   function reset() {
     reads = [];
+    lastActionAt = Date.now();
     lastRead = { id: null, at: 0 };
     $("sheet").hidden = true;
     renderProgram();
+  }
+
+  function restartFromEdge() {
+    reset();
+    toast("さいしょから！ はしのカードから読もう");
+  }
+
+  // 途中で止まった組み立てや、出しっぱなしの結果を片づける
+  function checkIdle() {
+    if (running || !reads.length) return;
+    const idle = Date.now() - lastActionAt;
+    if (!$("sheet").hidden) {
+      if (idle > RESULT_RESET_MS) reset();
+    } else if (!isComplete() && idle > IDLE_RESET_MS) {
+      restartFromEdge();
+    }
   }
 
   // ---------- カメラ ----------
@@ -512,13 +536,17 @@
     startWorker();
 
     $("startBtn").addEventListener("click", start);
-    $("undoBtn").addEventListener("click", () => { reads.pop(); lastRead = { id: null, at: 0 }; renderProgram(); });
+    $("undoBtn").addEventListener("click", () => { reads.pop(); lastRead = { id: null, at: 0 }; lastActionAt = Date.now(); renderProgram(); });
     $("clearBtn").addEventListener("click", reset);
     $("againBtn").addEventListener("click", reset);
     window.addEventListener("resize", sizeRing);
     document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible" && stream) keepAwake();
+      if (document.visibilityState !== "visible") return;
+      if (stream) keepAwake();
+      // 画面を閉じて戻ってきたら、途中までの組み立ては捨てて、はしから読みなおす
+      if (reads.length && !running && !isComplete()) restartFromEdge();
     });
+    setInterval(checkIdle, 1000);
   }
 
   init().catch(() => {
