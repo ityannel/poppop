@@ -13,7 +13,7 @@ puzzle/kit3d/kit.json のカードごとに puzzle/kit3d/stl/<ID>.stl を書き�
   だから受けとれない型の出っぱりは、どこかがぶつかって入らない。
   たとえば Sum のくぼみは [■] だけなので、Chars から出てくる [▲] は入らない（文字は足せない）。
   Length は ▲・[■]・[▲] を受けとるので、くぼみは 3 つを重ねた形になる。● だけは入らない。
-- 表にはドット絵の文字でコード、裏には QR シールを貼る浅いくぼみ。
+- 表にはドット絵の文字でコード。裏は平らで、QR シールを貼る位置を四すみの浅い L 字の溝で示す。
 
 使い方:
 
@@ -21,20 +21,22 @@ puzzle/kit3d/kit.json のカードごとに puzzle/kit3d/stl/<ID>.stl を書き�
     python tools/build_puzzle_3d.py --fonts path/to/fonts            # STL を作る
     python tools/build_puzzle_3d.py --fonts path/to/fonts --check    # はまる・はまらないを計算で確かめる
 
-シールのかわりに底へ QR を刷るなら --qr-print。puzzle/kit3d/stl-qr/ に
+1 色のプリンター用に、色ごとのプレートにまとめるなら --plates（puzzle/kit3d/plates/）。
+
+2 色で刷れるプリンターなら、シールのかわりに底へ QR を刷ることもできる（--qr-print）。puzzle/kit3d/stl-qr/ に
 <ID>_body.stl（本体）と <ID>_qr_white.stl / <ID>_qr_navy.stl（底 0.6 mm の QR の層）を作る。
 2 つを 1 つの物体として読みこみ（位置はそのまま）、QR の層を白（黄のピースは紺）で刷って、
 0.6 mm でフィラメントを本体の色に替える。QR の層の穴から本体の色が見えて、それが QR のマスになる。
 多色プリンターなら、QR の層だけ別の色を割りあてればよい。
 
-STL といっしょに puzzle/kit3d/qr-sheet.png（A4・400 dpi）も作る。シール用紙に 100 % で刷って切り、
-ピースの裏のくぼみ（34 mm 角）に貼る。QR の中身は POPCORN-PUZZLE:<ID> で、/read で読める。
+STL といっしょに puzzle/kit3d/qr-sheet.pdf / .png（A4・実寸）も作る。白いつやなしのシール用紙に
+100 % で刷って灰色の線で切り（32 mm 角）、ピースの裏の L 字の内側に貼る。
+QR の中身は POPCORN-PUZZLE:<ID> で、/read で読める。
 
 フォルダに要るもの: DotGothic16-Regular.ttf（Google Fonts）
 
 印刷のめやす（FDM、0.4 mm ノズル）: 層 0.2 mm、壁 3 周、充填 20 %、サポートなし。
-値は黄、道具は青、おわりはピンクのフィラメントで刷り、上の文字だけ白などに色を変えると読みやすい
-（文字は高さ H から上なので、その層でフィラメント交換）。
+値は黄、道具は青、おわりはピンクのフィラメントで刷る。上の文字は本体と同じ色で 0.8 mm 浮き出る。
 すきまはプリンターによって違う。まず 1 組だけ刷って、きつければ --clearance を 0.3〜0.35 にする。
 """
 
@@ -62,8 +64,9 @@ W = 64.0  # 本体の横（左のふちから右のふちまで）
 D = 44.0  # 本体の縦
 H = 6.0  # 厚み
 TEXT_H = 0.8  # 上の文字の高さ
-POCKET = 34.0  # 裏の QR シール用くぼみ（正方形の一辺）
-POCKET_DEPTH = 0.6
+STICKER = 32.0  # 裏に貼る QR シールの一辺（qr-sheet と同じ）
+GUIDE = 33.0  # シールを貼る位置を示す、裏の四すみの L 字の溝（内側の一辺）
+GUIDE_ARM, GUIDE_W, GUIDE_DEPTH = 5.0, 0.8, 0.4
 CLEARANCE = 0.25  # くぼみ側のすきま（片側）
 
 # つなぎ目の形（mm）。y=0 がピースのふち、+y が外。x は横（ふちにそって）
@@ -180,6 +183,18 @@ def arrow_mark(card):
     return unary_union(chev)
 
 
+def sticker_guides(cx: float, cy: float):
+    """シールを貼る位置の四すみの L 字（内側が GUIDE 角）。"""
+    g, a, w = GUIDE / 2, GUIDE_ARM, GUIDE_W
+    ls = []
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            x, y = cx + sx * g, cy + sy * g  # 内側のかど
+            ls.append(box(min(x, x + sx * w), min(y - sy * (a - w), y + sy * w), max(x, x + sx * w), max(y - sy * (a - w), y + sy * w)))
+            ls.append(box(min(x - sx * (a - w), x + sx * w), min(y, y + sy * w), max(x - sx * (a - w), x + sx * w), max(y, y + sy * w)))
+    return unary_union(ls)
+
+
 QR_SIZE = 30.0  # 底に刷る QR（静かな余白 3 マスこみ）の一辺
 QR_LAYER = 0.6  # 底の何 mm を QR の色で刷るか（0.2 mm 層なら 3 層）
 
@@ -219,10 +234,12 @@ def parts(card, font_path: Path, clearance=CLEARANCE, qr: str | None = None):
             (shape, QR_LAYER, H, "body"),
         ]
     else:
-        pocket = box(cx - POCKET / 2, D / 2 - POCKET / 2, cx + POCKET / 2, D / 2 + POCKET / 2)
+        # 裏は平ら。シールの位置だけ、四すみの浅い L 字の溝で示す。
+        # くぼみにすると、下向きに刷ったときに天井が 34 mm の橋渡しになって、貼る面が荒れる
+        guides = sticker_guides(cx, D / 2)
         out = [
-            (shape.difference(pocket), 0.0, POCKET_DEPTH, "body"),
-            (shape, POCKET_DEPTH, H, "body"),
+            (shape.difference(guides), 0.0, GUIDE_DEPTH, "body"),
+            (shape, GUIDE_DEPTH, H, "body"),
         ]
     label, _ = code_label(card, font_path, clearance)
     out.append((label, H, H + TEXT_H, "text"))
@@ -308,7 +325,7 @@ def check(cards, clearance=CLEARANCE, need=3.0):
 
 
 def qr_sheet(cards, prefix, font_path: Path, path: Path):
-    """裏に貼る QR シール（A4, 400 dpi）。1 枚 32 mm 角、下に小さく ID とコード。"""
+    """裏に貼る QR シール（A4, 400 dpi の PNG と実寸の PDF）。1 枚 32 mm 角、下に小さく ID とコード。"""
     import segno
 
     dpi = 400
@@ -332,10 +349,11 @@ def qr_sheet(cards, prefix, font_path: Path, path: Path):
         d.rectangle([round(cx * mm), round(cy * mm), round((cx + side) * mm), round((cy + side) * mm)], outline=(200, 200, 200))
         d.text((round(cx * mm), round((cy + side + 0.8) * mm)), f"{card['id']}  {card['code'].replace('>> ', '')}", fill=(19, 32, 74), font=font)
     page.save(path, dpi=(dpi, dpi))
+    page.save(path.with_suffix(".pdf"), resolution=dpi)  # PDF は A4 の実寸になる
 
 
-# 1 色のプリンターで、底 0.6 mm だけ色を替えて刷るためのプレート（180 mm 角に入る）。
-# 同じプレートのピースは、底の色と本体の色がそろっているものだけ。
+# 1 色のプリンターで、色を替えずに刷るためのプレート（180 mm 角に入る）。
+# プレートごとに 1 色。QR は刷らず、裏にシール（qr-sheet）を貼る。
 PLATES = [
     ("0-test-blue", ["KT1", "KT2", "KT7"]),  # まず試し刷り: KT1 → KT2 ははまり、KT1 → KT7 ははまらない
     ("1-blue", ["KT3", "KT4", "KT5", "KT6", "KT8", "KT9"]),
@@ -344,39 +362,36 @@ PLATES = [
     ("4-pink", ["D"]),
 ]
 PLATE_GAP = 8.0
+COLOR = {"value": "yellow", "tool": "blue", "end": "pink"}
 
 
-def plates(cards, prefix, font_path: Path, out: Path, clearance=CLEARANCE):
-    """プレートごとに 1 つの STL（QR の層・本体・文字をまとめたもの）と、ならべ方の絵を作る"""
+def plates(cards, font_path: Path, out: Path, clearance=CLEARANCE):
+    """プレートごとに 1 つの STL（本体と上の文字をまとめたもの、1 色）を作る"""
     by_id = {c["id"]: c for c in cards}
     out.mkdir(parents=True, exist_ok=True)
     listed = [cid for _, ids in PLATES for cid in ids]
     assert sorted(listed) == sorted(by_id), "プレートに入っていないピースがある"
     info = []
     for name, ids in PLATES:
-        colors = {(qr_plate_color(by_id[i]), by_id[i]["kind"]) for i in ids}
+        colors = {COLOR[by_id[i]["kind"]] for i in ids}
         assert len(colors) == 1, f"{name}: 色のちがうピースがまざっている"
-        tris, shapes = [], []
+        tris = []
         for k, cid in enumerate(ids):
             card = by_id[cid]
             col, row = k % 2, k // 2
             minx, miny, maxx, maxy = outline(card, clearance).bounds
             dx = col * (maxx - minx + PLATE_GAP) - minx
             dy = -row * (maxy - miny + PLATE_GAP) - miny
-            for geom, z0, z1, role in parts(card, font_path, clearance, qr=prefix + cid):
-                g = affinity.translate(geom, dx, dy)
-                tris += extrude(g, z0, z1)
-                if role == "qr":
-                    shapes.append((cid, g))
+            for geom, z0, z1, _ in parts(card, font_path, clearance):
+                tris += extrude(affinity.translate(geom, dx, dy), z0, z1)
         xs = [v[0] for t in tris for v in t]; ys = [v[1] for t in tris for v in t]
         cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
         tris = [[(x - cx, y - cy, z) for x, y, z in t] for t in tris]
         size = (max(xs) - min(xs), max(ys) - min(ys))
         assert max(size) <= 180, f"{name} が 180 mm に入らない: {size}"
         write_stl(out / f"{name}.stl", tris, f"popcorn plate {name}")
-        base, kind = colors.pop()
-        info.append({"plate": name, "pieces": ids, "bottom": base, "body": kind, "size_mm": [round(v, 1) for v in size]})
-        print(name, ids, base, kind, [round(v, 1) for v in size])
+        info.append({"plate": name, "pieces": ids, "color": colors.pop(), "size_mm": [round(v, 1) for v in size]})
+        print(name, ids, info[-1]["color"], info[-1]["size_mm"])
     (out / "plates.json").write_text(json.dumps(info, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return info
 
@@ -388,7 +403,7 @@ def main():
     ap.add_argument("--check", action="store_true", help="はまる・はまらないを確かめるだけ")
     ap.add_argument("--out", type=Path, default=OUT)
     ap.add_argument("--plates", action="store_true",
-                    help="1 色のプリンター用に、底に QR を刷るピースを plates/ にプレートごとにまとめる")
+                    help="1 色のプリンター用に、ピースを plates/ にプレートごとにまとめる（QR はシール）")
     ap.add_argument("--qr-print", action="store_true",
                     help="シールを使わず、底に QR を刷るモデルを stl-qr/ に作る（本体と QR の層を別ファイルに）")
     args = ap.parse_args()
@@ -401,7 +416,7 @@ def main():
     font = args.fonts / "DotGothic16-Regular.ttf"
     prefix = json.loads((ROOT / "puzzle" / "puzzle-data.json").read_text(encoding="utf-8"))["qrPrefix"]
     if args.plates:
-        plates(cards, prefix, font, args.out.parent / "plates", args.clearance)
+        plates(cards, font, args.out.parent / "plates", args.clearance)
         return
     if args.qr_print:
         out = args.out.parent / "stl-qr"

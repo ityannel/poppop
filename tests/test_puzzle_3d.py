@@ -104,15 +104,21 @@ def test_every_kit_card_has_a_model():
     assert (ROOT / "puzzle" / "kit3d" / "qr-sheet.png").exists()
 
 
-def test_every_kit_card_has_a_printed_qr_model():
-    stl = ROOT / "puzzle" / "kit3d" / "stl-qr"
+def test_sticker_fits_on_the_flat_back_of_every_piece():
+    # QR はシールで貼る。シール（32 mm 角）の位置の L 字の溝が、くぼみとぶつからずピースの中に入る
+    import sys
+
+    pytest.importorskip("shapely")
+
+    sys.path.insert(0, str(ROOT / "tools"))
+    import build_puzzle_3d as b
+
+    assert (ROOT / "puzzle" / "kit3d" / "qr-sheet.pdf").exists()
     for card in KIT["cards"]:
-        assert (stl / f"{card['id']}_body.stl").exists()
-        plates = list(stl.glob(f"{card['id']}_qr_*.stl"))
-        assert len(plates) == 1
-        data = plates[0].read_bytes()
-        n = int.from_bytes(data[80:84], "little")
-        assert n > 100 and len(data) == 84 + 50 * n
+        sd = b.socket_depth(card)
+        cx = (sd + b.W) / 2 if card.get("in") else b.W / 2
+        assert b.outline(card).contains(b.sticker_guides(cx, b.D / 2))
+        assert cx - b.STICKER / 2 > sd + 1.0
 
 
 def test_plates_hold_every_piece_once_in_one_color():
@@ -121,6 +127,7 @@ def test_plates_hold_every_piece_once_in_one_color():
     assert sorted(ids) == sorted(c["id"] for c in KIT["cards"])
     for p in info:
         assert max(p["size_mm"]) <= 180
+        assert p["color"] in ("blue", "yellow", "pink")
         data = (ROOT / "puzzle" / "kit3d" / "plates" / f"{p['plate']}.stl").read_bytes()
         n = int.from_bytes(data[80:84], "little")
         assert n > 100 and len(data) == 84 + 50 * n

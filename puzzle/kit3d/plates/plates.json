@@ -6,8 +6,7 @@
       "KT2",
       "KT7"
     ],
-    "bottom": "white",
-    "body": "tool",
+    "color": "blue",
     "size_mm": [
       169.0,
       96.0
@@ -23,8 +22,7 @@
       "KT8",
       "KT9"
     ],
-    "bottom": "white",
-    "body": "tool",
+    "color": "blue",
     "size_mm": [
       172.2,
       148.0
@@ -39,8 +37,7 @@
       "KT13",
       "KT14"
     ],
-    "bottom": "white",
-    "body": "tool",
+    "color": "blue",
     "size_mm": [
       169.0,
       148.0
@@ -53,8 +50,7 @@
       "KV2",
       "KV3"
     ],
-    "bottom": "navy",
-    "body": "value",
+    "color": "yellow",
     "size_mm": [
       167.0,
       96.0
@@ -65,8 +61,7 @@
     "pieces": [
       "D"
     ],
-    "bottom": "white",
-    "body": "end",
+    "color": "pink",
     "size_mm": [
       64.0,
       44.0
