@@ -334,12 +334,61 @@ def qr_sheet(cards, prefix, font_path: Path, path: Path):
     page.save(path, dpi=(dpi, dpi))
 
 
+# 1 色のプリンターで、底 0.6 mm だけ色を替えて刷るためのプレート（180 mm 角に入る）。
+# 同じプレートのピースは、底の色と本体の色がそろっているものだけ。
+PLATES = [
+    ("0-test-blue", ["KT1", "KT2", "KT7"]),  # まず試し刷り: KT1 → KT2 ははまり、KT1 → KT7 ははまらない
+    ("1-blue", ["KT3", "KT4", "KT5", "KT6", "KT8", "KT9"]),
+    ("2-blue", ["KT10", "KT11", "KT12", "KT13", "KT14"]),
+    ("3-yellow", ["KV1", "KV2", "KV3"]),
+    ("4-pink", ["D"]),
+]
+PLATE_GAP = 8.0
+
+
+def plates(cards, prefix, font_path: Path, out: Path, clearance=CLEARANCE):
+    """プレートごとに 1 つの STL（QR の層・本体・文字をまとめたもの）と、ならべ方の絵を作る"""
+    by_id = {c["id"]: c for c in cards}
+    out.mkdir(parents=True, exist_ok=True)
+    listed = [cid for _, ids in PLATES for cid in ids]
+    assert sorted(listed) == sorted(by_id), "プレートに入っていないピースがある"
+    info = []
+    for name, ids in PLATES:
+        colors = {(qr_plate_color(by_id[i]), by_id[i]["kind"]) for i in ids}
+        assert len(colors) == 1, f"{name}: 色のちがうピースがまざっている"
+        tris, shapes = [], []
+        for k, cid in enumerate(ids):
+            card = by_id[cid]
+            col, row = k % 2, k // 2
+            minx, miny, maxx, maxy = outline(card, clearance).bounds
+            dx = col * (maxx - minx + PLATE_GAP) - minx
+            dy = -row * (maxy - miny + PLATE_GAP) - miny
+            for geom, z0, z1, role in parts(card, font_path, clearance, qr=prefix + cid):
+                g = affinity.translate(geom, dx, dy)
+                tris += extrude(g, z0, z1)
+                if role == "qr":
+                    shapes.append((cid, g))
+        xs = [v[0] for t in tris for v in t]; ys = [v[1] for t in tris for v in t]
+        cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
+        tris = [[(x - cx, y - cy, z) for x, y, z in t] for t in tris]
+        size = (max(xs) - min(xs), max(ys) - min(ys))
+        assert max(size) <= 180, f"{name} が 180 mm に入らない: {size}"
+        write_stl(out / f"{name}.stl", tris, f"popcorn plate {name}")
+        base, kind = colors.pop()
+        info.append({"plate": name, "pieces": ids, "bottom": base, "body": kind, "size_mm": [round(v, 1) for v in size]})
+        print(name, ids, base, kind, [round(v, 1) for v in size])
+    (out / "plates.json").write_text(json.dumps(info, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return info
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--fonts", type=Path, required=False, help="DotGothic16-Regular.ttf のあるフォルダ")
     ap.add_argument("--clearance", type=float, default=CLEARANCE, help="くぼみのすきま（片側, mm）")
     ap.add_argument("--check", action="store_true", help="はまる・はまらないを確かめるだけ")
     ap.add_argument("--out", type=Path, default=OUT)
+    ap.add_argument("--plates", action="store_true",
+                    help="1 色のプリンター用に、底に QR を刷るピースを plates/ にプレートごとにまとめる")
     ap.add_argument("--qr-print", action="store_true",
                     help="シールを使わず、底に QR を刷るモデルを stl-qr/ に作る（本体と QR の層を別ファイルに）")
     args = ap.parse_args()
@@ -351,6 +400,9 @@ def main():
         ap.error("--fonts が要ります")
     font = args.fonts / "DotGothic16-Regular.ttf"
     prefix = json.loads((ROOT / "puzzle" / "puzzle-data.json").read_text(encoding="utf-8"))["qrPrefix"]
+    if args.plates:
+        plates(cards, prefix, font, args.out.parent / "plates", args.clearance)
+        return
     if args.qr_print:
         out = args.out.parent / "stl-qr"
         out.mkdir(parents=True, exist_ok=True)

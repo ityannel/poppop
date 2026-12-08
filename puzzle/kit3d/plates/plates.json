@@ -1,0 +1,75 @@
+[
+  {
+    "plate": "0-test-blue",
+    "pieces": [
+      "KT1",
+      "KT2",
+      "KT7"
+    ],
+    "bottom": "white",
+    "body": "tool",
+    "size_mm": [
+      169.0,
+      96.0
+    ]
+  },
+  {
+    "plate": "1-blue",
+    "pieces": [
+      "KT3",
+      "KT4",
+      "KT5",
+      "KT6",
+      "KT8",
+      "KT9"
+    ],
+    "bottom": "white",
+    "body": "tool",
+    "size_mm": [
+      172.2,
+      148.0
+    ]
+  },
+  {
+    "plate": "2-blue",
+    "pieces": [
+      "KT10",
+      "KT11",
+      "KT12",
+      "KT13",
+      "KT14"
+    ],
+    "bottom": "white",
+    "body": "tool",
+    "size_mm": [
+      169.0,
+      148.0
+    ]
+  },
+  {
+    "plate": "3-yellow",
+    "pieces": [
+      "KV1",
+      "KV2",
+      "KV3"
+    ],
+    "bottom": "navy",
+    "body": "value",
+    "size_mm": [
+      167.0,
+      96.0
+    ]
+  },
+  {
+    "plate": "4-pink",
+    "pieces": [
+      "D"
+    ],
+    "bottom": "white",
+    "body": "end",
+    "size_mm": [
+      64.0,
+      44.0
+    ]
+  }
+]

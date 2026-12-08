@@ -115,6 +115,17 @@ def test_every_kit_card_has_a_printed_qr_model():
         assert n > 100 and len(data) == 84 + 50 * n
 
 
+def test_plates_hold_every_piece_once_in_one_color():
+    info = json.loads((ROOT / "puzzle" / "kit3d" / "plates" / "plates.json").read_text(encoding="utf-8"))
+    ids = [cid for p in info for cid in p["pieces"]]
+    assert sorted(ids) == sorted(c["id"] for c in KIT["cards"])
+    for p in info:
+        assert max(p["size_mm"]) <= 180
+        data = (ROOT / "puzzle" / "kit3d" / "plates" / f"{p['plate']}.stl").read_bytes()
+        n = int.from_bytes(data[80:84], "little")
+        assert n > 100 and len(data) == 84 + 50 * n
+
+
 def test_qr_is_not_micro_qr():
     # /read の jsQR は Micro QR を読めない
     src = (ROOT / "tools" / "build_puzzle_3d.py").read_text()
