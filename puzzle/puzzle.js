@@ -13,7 +13,8 @@
   let data = null;
   let cards = new Map();
   let levelIndex = 0; // -1 = じゆうに作る
-  let sequence = [];
+  // 読んだ順。ピンクの「おわり」から読みはじめたら逆向き（プログラムは反対にしたもの）
+  let reads = [];
   let hintStep = 0;
   let running = false;
   let ready = false;
@@ -92,13 +93,28 @@
     return seq.map((id) => cards.get(id).code).join(" ");
   }
 
+  function isReverse() {
+    return reads.length > 0 && cards.get(reads[0]).kind === "end";
+  }
+
+  function program() {
+    return isReverse() ? reads.slice().reverse() : reads.slice();
+  }
+
+  function isComplete() {
+    if (reads.length < 2) return false;
+    const last = cards.get(reads[reads.length - 1]).kind;
+    return isReverse() ? last === "value" : last === "end";
+  }
+
   function renderAssembly() {
+    const sequence = program();
     const box = $("assembly");
     box.innerHTML = "";
     if (!sequence.length) {
       const span = document.createElement("span");
       span.className = "empty";
-      span.textContent = "まだカードがありません。黄色い値カードから読んでね。";
+      span.textContent = "まだカードがありません。黄色い値カードか、ピンクのおわりカードから読んでね。";
       box.appendChild(span);
     }
     for (const id of sequence) {
@@ -115,9 +131,9 @@
     const src = $("source");
     src.hidden = !sequence.length;
     src.textContent = sourceOf(sequence);
-    $("undoBtn").disabled = !sequence.length || running;
-    $("clearBtn").disabled = !sequence.length || running;
-    $("runBtn").disabled = !sequence.length || running || !ready;
+    $("undoBtn").disabled = !reads.length || running;
+    $("clearBtn").disabled = !reads.length || running;
+    $("runBtn").disabled = !reads.length || running || !ready;
     for (const b of $("deck").querySelectorAll("button")) {
       b.disabled = sequence.includes(b.dataset.id) || running;
     }
@@ -170,7 +186,7 @@
 
   function selectLevel(i) {
     levelIndex = i;
-    sequence = [];
+    reads = [];
     clearResult();
     renderLevels();
     renderGoal();
@@ -182,29 +198,32 @@
     if (running) return;
     const card = cards.get(id);
     if (!card) return;
-    if (sequence.includes(id)) {
+    if (reads.includes(id)) {
       toast("そのカードはもう入っているよ。次のカードをかざしてね。");
       return;
     }
-    const last = sequence.length ? cards.get(sequence[sequence.length - 1]) : null;
-    if (last && last.kind === "end") {
+    if (isComplete()) {
       toast("もう完成しているよ。やり直すときは「ぜんぶ消す」を押してね。");
       return;
     }
-    if (!sequence.length && card.kind !== "value") {
-      toast("最初は黄色い「値」カードから始めよう！");
+    if (!reads.length && card.kind === "tool") {
+      toast("はしのカードから始めよう！ 黄色い「値」か、ピンクの「おわり」から。");
       return;
     }
-    if (sequence.length && card.kind === "value") {
+    if (reads.length && isReverse() && card.kind === "end") {
+      toast("ピンクの「おわり」カードは 1 枚だけだよ。");
+      return;
+    }
+    if (reads.length && !isReverse() && card.kind === "value") {
       toast("黄色い「値」カードは最初の 1 枚だけだよ。");
       return;
     }
     clearResult();
-    sequence.push(id);
+    reads.push(id);
     pop();
     flash();
     renderAssembly();
-    if (card.kind === "end") {
+    if (isComplete()) {
       setStatus("完成！ 実行しています…");
       setTimeout(run, 350);
     } else {
@@ -237,21 +256,20 @@
   }
 
   function run() {
-    if (running || !sequence.length) return;
+    if (running || !reads.length) return;
     if (!ready) {
       toast("PopCorn を準備中です。少し待ってね。");
       return;
     }
-    const last = cards.get(sequence[sequence.length - 1]);
-    if (last.kind !== "end") {
-      toast("最後にピンクの「>> Display.」カードをつなげよう！");
+    if (!isComplete()) {
+      toast(isReverse() ? "最後に黄色い「値」カードを読もう！" : "最後にピンクの「>> Display.」カードをつなげよう！");
       return;
     }
     running = true;
     stdout = [];
     stderr = [];
     renderAssembly();
-    worker.postMessage({ type: "run", source: sourceOf(sequence) });
+    worker.postMessage({ type: "run", source: sourceOf(program()) });
   }
 
   function finish(m) {
@@ -385,7 +403,7 @@
       return;
     }
     // 直前に読んだカードを、かざしたままにしているだけなら知らせない
-    if (sequence[sequence.length - 1] === id) return;
+    if (reads[reads.length - 1] === id) return;
     addCard(id);
   }
 
@@ -443,8 +461,8 @@
     selectLevel(levelIndex);
 
     $("cameraBtn").addEventListener("click", startCamera);
-    $("undoBtn").addEventListener("click", () => { sequence.pop(); clearResult(); renderAssembly(); });
-    $("clearBtn").addEventListener("click", () => { sequence = []; clearResult(); renderAssembly(); setStatus("カードを 1 枚ずつ枠の中にかざしてね。"); });
+    $("undoBtn").addEventListener("click", () => { reads.pop(); clearResult(); renderAssembly(); });
+    $("clearBtn").addEventListener("click", () => { reads = []; clearResult(); renderAssembly(); setStatus("カードを 1 枚ずつ枠の中にかざしてね。"); });
     $("runBtn").addEventListener("click", run);
     $("hintBtn").addEventListener("click", showHint);
     $("freeBtn").addEventListener("click", () => {

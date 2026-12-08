@@ -113,14 +113,21 @@
   <section class="guide">
     <h1>パズル用カードの印刷</h1>
     <div class="modes" role="radiogroup" aria-label="印刷するもの">
-      <label><input type="radio" name="mode" value="stickers" checked> ピース形のシール（展示用）</label>
-      <label><input type="radio" name="mode" value="cards"> シンプルなカード（試し刷り用）</label>
+      <label><input type="radio" name="mode" value="stickers" checked> ピース形のシール・表（展示用）</label>
+      <label><input type="radio" name="mode" value="backs"> ピース形のシール・裏の QR（展示用）</label>
+      <label><input type="radio" name="mode" value="cards"> シンプルなカード（試し刷り用・QR は表）</label>
     </div>
     <ul id="guideStickers">
       <li>A4 縦、<b>倍率 100%（実際のサイズ）</b>で印刷してください。1 ページに 6 枚です。</li>
       <li>A4 のシール用紙に印刷して、厚紙や MDF 板に貼ってから、紺のふちに沿って切ります。</li>
       <li>レーザーカッターやカッティングマシンで切るときは <a href="stickers/cut.svg" download>ピースの外形（cut.svg）</a> を使えます。並べ方はこのページと違うので、シールを貼ってから位置を合わせてください。</li>
       <li>デコボコがあるので、値 → 道具 → おわり の順にしかつながりません。つなぎ目の「&gt;&gt;」がそのまま PopCorn のパイプになります。</li>
+      <li>QR は裏に貼ります。「裏の QR」も印刷して、同じ番号のピースの裏に貼ってください。裏のシールは形が左右反対なので、ピースを裏返すとぴったり重なります。</li>
+    </ul>
+    <ul id="guideBacks" hidden>
+      <li>A4 縦、<b>倍率 100%（実際のサイズ）</b>で印刷してください。1 ページに 6 枚です。</li>
+      <li>ピースを裏返して、<b>同じ番号</b>（左上の #V1 など）の裏シールを貼ります。形は表と左右反対です。</li>
+      <li>遊ぶ人はピースを並べてから 1 つずつ裏返して読みます。値のはしからでも、おわりのはしからでも読めます。</li>
     </ul>
     <ul id="guideCards" hidden>
       <li>A4 縦、<b>倍率 100%（実際のサイズ）</b>で印刷してください。1 ページに 9 枚、トランプくらいの大きさです。</li>

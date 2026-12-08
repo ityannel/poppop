@@ -15,7 +15,8 @@
 
   let data = null;
   let blocks = new Map();
-  let sequence = [];
+  // 読んだ順。ピンクの「おわり」から読みはじめたら逆向きで、プログラムは reads を反対にしたもの
+  let reads = [];
   let worker = null;
   let ready = false;
   let running = false;
@@ -42,24 +43,41 @@
 
   function setStep(text) { $("step").textContent = text; }
 
+  function isReverse() {
+    return reads.length > 0 && blocks.get(reads[0]).kind === "end";
+  }
+
+  // 実行する順（値 → 道具 … → おわり）
+  function program() {
+    return isReverse() ? reads.slice().reverse() : reads.slice();
+  }
+
+  // 両はしがそろったら完成
+  function isComplete() {
+    if (reads.length < 2) return false;
+    const last = blocks.get(reads[reads.length - 1]).kind;
+    return isReverse() ? last === "value" : last === "end";
+  }
+
   function nextStepText() {
     if (!ready) return "PopCorn を準備しています…";
-    if (!sequence.length) return "まずは黄色い「値」ブロックから";
-    const last = blocks.get(sequence[sequence.length - 1]);
-    if (last.kind === "end") return "完成！";
-    return `${sequence.length} こ読めた！ 次は青い「道具」かピンクの「おわり」`;
+    if (!reads.length) return "はしの黄色い「値」か、ピンクの「おわり」から";
+    if (isComplete()) return "完成！";
+    if (isReverse()) return `${reads.length} こ読めた！ 次は青い「道具」か黄色い「値」`;
+    return `${reads.length} こ読めた！ 次は青い「道具」かピンクの「おわり」`;
   }
 
   function renderProgram(enteredId) {
     const box = $("program");
     box.innerHTML = "";
-    if (!sequence.length) {
+    const seq = program();
+    if (!seq.length) {
       const p = document.createElement("p");
       p.className = "empty";
       p.textContent = "読みこんだブロックがここにならびます";
       box.appendChild(p);
     }
-    for (const id of sequence) {
+    for (const id of seq) {
       const b = blocks.get(id);
       const chip = document.createElement("div");
       chip.className = `chip ${b.kind}`;
@@ -73,9 +91,10 @@
       chip.append(bar, code, small);
       box.appendChild(chip);
     }
-    box.scrollTo({ left: box.scrollWidth, behavior: reducedMotion ? "auto" : "smooth" });
-    $("undoBtn").disabled = !sequence.length || running;
-    $("clearBtn").disabled = !sequence.length || running;
+    // 新しいチップのある側（逆向きなら左はし）を見せる
+    box.scrollTo({ left: isReverse() ? 0 : box.scrollWidth, behavior: reducedMotion ? "auto" : "smooth" });
+    $("undoBtn").disabled = !reads.length || running;
+    $("clearBtn").disabled = !reads.length || running;
     setStep(nextStepText());
   }
 
@@ -239,18 +258,23 @@
     if (running || !$("sheet").hidden) return;
     const b = blocks.get(id);
     if (!b) return;
-    const last = sequence.length ? blocks.get(sequence[sequence.length - 1]) : null;
-    if (last && last.kind === "end") return;
-    if (sequence.includes(id)) return reject("そのブロックはもう読んだよ");
-    if (!sequence.length && b.kind !== "value") return reject("さいしょは黄色い「値」ブロックから！");
-    if (sequence.length && b.kind === "value") return reject("黄色い「値」ブロックは 1 つだけだよ");
+    if (isComplete()) return;
+    if (reads.includes(id)) return reject("そのブロックはもう読んだよ");
+    if (!reads.length) {
+      if (b.kind === "tool") return reject("はしのブロックから！ 黄色い「値」かピンクの「おわり」");
+    } else if (isReverse()) {
+      if (b.kind === "end") return reject("ピンクの「おわり」は 1 つだけだよ");
+    } else if (b.kind === "value") {
+      return reject("黄色い「値」ブロックは 1 つだけだよ");
+    }
 
-    sequence.push(id);
+    reads.push(id);
+    const done = isComplete();
     celebrateRead(b);
-    soundRead(sequence.length - 1);
-    buzz(b.kind === "end" ? [30, 60, 30, 60, 90] : [28]);
+    soundRead(reads.length - 1);
+    buzz(done ? [30, 60, 30, 60, 90] : [28]);
     renderProgram(id);
-    if (b.kind === "end") setTimeout(run, 650);
+    if (done) setTimeout(run, 650);
   }
 
   // ---------- 実行 ----------
@@ -261,7 +285,7 @@
       if (m.type === "ready") {
         ready = true;
         renderProgram();
-        if (sequence.length && blocks.get(sequence[sequence.length - 1]).kind === "end") run();
+        if (isComplete()) run();
       } else if (m.type === "boot-error") {
         setStep("PopCorn を読みこめませんでした。ページを読みこみ直してね");
       } else if (m.type === "stream") {
@@ -302,8 +326,8 @@
   }
 
   function run() {
-    if (running || !sequence.length) return;
-    const source = sourceOf(sequence);
+    if (running || !isComplete()) return;
+    const source = sourceOf(program());
     const code = $("sheetCode");
     code.innerHTML = "";
     code.appendChild(highlight(source));
@@ -366,7 +390,7 @@
   }
 
   function reset() {
-    sequence = [];
+    reads = [];
     lastRead = { id: null, at: 0 };
     $("sheet").hidden = true;
     renderProgram();
@@ -475,7 +499,7 @@
       return;
     }
     lastRead = { id, at: now };
-    if (sequence[sequence.length - 1] === id) return;
+    if (reads[reads.length - 1] === id) return;
     addBlock(id);
   }
 
@@ -488,7 +512,7 @@
     startWorker();
 
     $("startBtn").addEventListener("click", start);
-    $("undoBtn").addEventListener("click", () => { sequence.pop(); lastRead = { id: null, at: 0 }; renderProgram(); });
+    $("undoBtn").addEventListener("click", () => { reads.pop(); lastRead = { id: null, at: 0 }; renderProgram(); });
     $("clearBtn").addEventListener("click", reset);
     $("againBtn").addEventListener("click", reset);
     window.addEventListener("resize", sizeRing);

@@ -1,6 +1,7 @@
 // 印刷用カードを puzzle-data.json から作る。
 // シンプルなカードはこのページが QR ごと描くので、カードを足したら開き直すだけで増える。
-// ピース形のシールは tools/build_puzzle_stickers.py で作った stickers/<番号>.png を並べる。
+// ピース形のシールは tools/build_puzzle_stickers.py で作った stickers/<番号>.png（表）と
+// stickers/back/<番号>.png（裏の QR）を並べる。
 (() => {
   "use strict";
 
@@ -63,6 +64,13 @@
     return img;
   }
 
+  function backElement(card) {
+    const img = stickerElement(card);
+    img.src = `stickers/back/${card.id}.png`;
+    img.alt = `裏の QR ${card.id}：${card.code}`;
+    return img;
+  }
+
   function currentMode() {
     const checked = document.querySelector('input[name="mode"]:checked');
     return checked ? checked.value : "stickers";
@@ -73,10 +81,11 @@
     const mode = currentMode();
     const sheet = document.getElementById("sheet");
     sheet.innerHTML = "";
-    sheet.classList.toggle("stickers", mode === "stickers");
+    sheet.classList.toggle("stickers", mode !== "cards");
     document.getElementById("guideStickers").hidden = mode !== "stickers";
+    document.getElementById("guideBacks").hidden = mode !== "backs";
     document.getElementById("guideCards").hidden = mode !== "cards";
-    const make = mode === "stickers" ? stickerElement : cardElement;
+    const make = { stickers: stickerElement, backs: backElement, cards: cardElement }[mode] || stickerElement;
     for (const card of data.cards) {
       for (let i = 0; i < copies; i += 1) sheet.appendChild(make(card));
     }
