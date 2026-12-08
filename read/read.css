@@ -1,4 +1,8 @@
 /* PopCorn リーダー（スマホで 1 ブロックずつ読む） */
+
+/* hidden を付けた要素は必ず消す。.sheet などに display を指定しているので、
+   これがないと結果の画面が最初から「うごいた！」のまま出てしまう */
+[hidden] { display: none !important; }
 :root {
   --ink: #13204a;
   --ink-2: #0b1433;
