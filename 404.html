@@ -7,13 +7,14 @@
   <link rel="icon" href="/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@700&family=DotGothic16&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap">
   <style>
+    @font-face { font-family: "CP Period"; src: url("/lp/fonts/cp-period.woff2") format("woff2"); font-display: swap; }
     html { background: #fff4eb; color: #13204a; }
     body { margin: 0; font-family: "DotGothic16", "Hiragino Kaku Gothic ProN", sans-serif; }
     main { box-sizing: border-box; min-height: 100vh; min-height: 100svh; display: grid; align-content: center; justify-items: center; padding: 8vw 6vw; text-align: center; }
     .x { --h: clamp(150px, 26vw, 300px); width: calc(var(--h) * 9 / 16); height: var(--h); background: url("/lp/img/xinxin-jump.png") 0 0 / 600% 100% no-repeat; image-rendering: pixelated; animation: f 1.6s step-end infinite, l 1.6s step-end infinite; }
-    h1 { margin: .1em 0 0; font-family: "Fredoka", sans-serif; font-weight: 700; font-size: clamp(110px, 26vw, 300px); line-height: 1; letter-spacing: -.02em; }
+    h1 { margin: .1em 0 0; font-family: "CP Period", "DotGothic16", sans-serif; font-weight: 400; font-synthesis: none; font-size: clamp(110px, 26vw, 300px); line-height: 1; letter-spacing: 0; }
     a { margin-top: 1.6em; display: inline-block; padding: .9em 2.2em; border: 3px solid #13204a; background: #2f6bff; color: #fff; text-decoration: none; font-size: clamp(16px, 1.6vw, 18px); line-height: 1; }
     @keyframes f { 0% { background-position: 0 0; } 24% { background-position: 20% 0; } 34% { background-position: 40% 0; } 46% { background-position: 60% 0; } 60% { background-position: 80% 0; } 72% { background-position: 100% 0; } 84% { background-position: 0 0; } }
     @keyframes l { 34% { transform: translateY(-17.7%); } 40% { transform: translateY(-30.2%); } 46% { transform: translateY(-38.5%); } 54% { transform: translateY(-33.3%); } 60% { transform: translateY(-21.9%); } 66% { transform: translateY(-9.4%); } 72% { transform: none; } }
