@@ -1,13 +1,15 @@
 """スキャン・パズルのピース用シールと、ピースの切り抜き線を作る。
 
 puzzle/puzzle-data.json のカードごとに、
-- puzzle/stickers/<ID>.png  … 400 dpi のシール（ピースと同じ形）
+- puzzle/stickers/<ID>.png       … 400 dpi の表のシール（ピースと同じ形、絵とコード）
+- puzzle/stickers/back/<ID>.png  … 裏のシール（形は左右反対、QR を大きく）
 - puzzle/stickers/cut.svg   … ピースの外形（レーザーカッター用、mm 単位）
 を書き出す。
 
 ピースはジグソーの形をしている。値ピースは右に出っぱり、道具ピースは左にくぼみと右に出っぱり、
 おわりピースは左にくぼみだけ。だから「値 → 道具 … → おわり」の順にしかつながらない。
 出っぱりには `>>` が描いてあり、つなげると `[1, 2, 3] >> Sum >> Display.` と読める。
+QR は裏に貼る。並べたあとピースを 1 つずつ裏返して読む（左からでも右からでも読める）。
 
 見た目は popcorn.itya.site と同じ：紺の線、ドット絵のポップコーンとシンシン、
 パステルの市松もようとキラキラ、黄・青・ピンク。
@@ -31,7 +33,7 @@ import re
 from pathlib import Path
 
 import segno
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "puzzle" / "puzzle-data.json"
@@ -61,9 +63,9 @@ YELLOW = (255, 210, 63)
 BLUE = (37, 99, 255)
 PINK = (255, 79, 139)
 KIND = {
-    "value": {"color": YELLOW, "text": INK, "en": "VALUE", "ja": "値"},
-    "tool": {"color": BLUE, "text": WHITE, "en": "TOOL", "ja": "道具"},
-    "end": {"color": PINK, "text": WHITE, "en": "OUTPUT", "ja": "おわり"},
+    "value": {"color": YELLOW, "text": INK, "en": "VALUE", "ja": "値", "soft": (255, 244, 204)},
+    "tool": {"color": BLUE, "text": WHITE, "en": "TOOL", "ja": "道具", "soft": (226, 235, 255)},
+    "end": {"color": PINK, "text": WHITE, "en": "OUTPUT", "ja": "おわり", "soft": (255, 226, 237)},
 }
 SYNTAX = {
     "pipe": (227, 38, 106),
@@ -237,6 +239,107 @@ def shadow_panel(img: Image.Image, box, radius_mm: float, fill=WHITE, offset_mm:
     d.rounded_rectangle(box, radius=px(radius_mm), fill=fill, outline=INK, width=px(line_mm))
 
 
+def picture(art: Image.Image, kind: str, box, index: int) -> None:
+    """表の絵の窓。値＝弾ける前の粒、道具＝粒がはじける、おわり＝シンシンとポップコーン"""
+    d = ImageDraw.Draw(art)
+    cx, cy = (box[0] + box[2]) // 2, (box[1] + box[3]) // 2
+    if kind == "value":
+        for i, (dx, dy, hmm) in enumerate([(-5.5, 2.5, 9.0), (5.5, 3.0, 8.0), (0, -5.0, 10.0)]):
+            sp = sprite(IMG / "kernel" / f"kernel-{(index * 3 + i) % 15 + 1:02d}.webp", hmm)
+            art.alpha_composite(sp, (cx + px(dx) - sp.width // 2, cy + px(dy) - sp.height // 2))
+    elif kind == "tool":
+        sp = sprite(IMG / "kernel" / f"kernel-{index % 15 + 1:02d}.webp", 8.0)
+        art.alpha_composite(sp, (cx - px(7.5) - sp.width // 2, cy - sp.height // 2))
+        sp = sprite(IMG / "pop" / f"pop-{index % 15 + 1:02d}.webp", 11.0)
+        art.alpha_composite(sp, (cx + px(6.5) - sp.width // 2, cy - sp.height // 2))
+        # ドットの矢印
+        u = px(0.8)
+        ax = cx - px(1.6)
+        for k in range(3):
+            d.rectangle([ax + k * u, cy - u // 2, ax + k * u + u - 1, cy + u // 2], fill=INK)
+        for k in range(3):
+            d.rectangle([ax + 2 * u - k * u, cy - u // 2 - (k + 1) * u, ax + 3 * u - k * u - 1, cy - u // 2 - k * u - 1], fill=INK)
+            d.rectangle([ax + 2 * u - k * u, cy + u // 2 + k * u + 1, ax + 3 * u - k * u - 1, cy + u // 2 + (k + 1) * u], fill=INK)
+        star(d, cx + px(10.5), cy - px(8), px(1.3), (255, 196, 61))
+        star(d, cx - px(9.5), cy + px(8), px(1.0), (255, 120, 170))
+    else:
+        xin = Image.open(IMG / "xinxin-poses.png").convert("RGBA")
+        pose = xin.crop((36 * 2, 0, 36 * 3, xin.height))
+        k = max(1, round(px(22) / pose.height))
+        pose = pose.resize((pose.width * k, pose.height * k), Image.NEAREST)
+        art.alpha_composite(pose, (cx - pose.width // 2, box[3] - px(1.5) - pose.height))
+        for i, (dx, dy) in enumerate([(-9, -7), (9.5, -4), (-8, 6)]):
+            sp = sprite(IMG / "pop" / f"pop-{(index + i * 5) % 15 + 1:02d}.webp", 5.0)
+            art.alpha_composite(sp, (cx + px(dx) - sp.width // 2, cy + px(dy) - sp.height // 2))
+
+
+def back_sticker(card: dict, fonts: Fonts, prefix: str, index: int) -> Image.Image:
+    """裏のシール。ピースを裏返すと形が左右反対になるので、表の形を鏡にしたものに QR を大きく描く。"""
+    kind = card["kind"]
+    look = KIND[kind]
+    w, h = px(CANVAS_W), px(BODY_H)
+    outer = ImageOps.mirror(smooth_mask(kind))
+    inner = ImageOps.mirror(smooth_mask(kind, BORDER))
+    bx0, bx1 = px(TAB), px(CANVAS_W)  # 裏では本体が右に寄る
+
+    art = Image.new("RGBA", (w, h), look["soft"] + (255,))
+    d = ImageDraw.Draw(art)
+    # うすい市松
+    cell = px(4)
+    for yy in range(0, h, cell):
+        for xx in range(0, w, cell):
+            if (xx // cell + yy // cell) % 2:
+                d.rectangle([xx, yy, xx + cell - 1, yy + cell - 1], fill=tuple(max(0, c - 10) for c in look["soft"]))
+
+    # 帯
+    band_h = px(10.5)
+    d.rectangle([bx0, 0, bx1, band_h], fill=look["color"])
+    d.rectangle([bx0, band_h, bx1, band_h + px(0.6)], fill=INK)
+    en = fonts.get("pixel_bold", 3.2)
+    d.text((bx0 + px(4), px(5.4)), f"{look['en']}  #{card['id']}", font=en, fill=look["text"], anchor="lm")
+    back = fonts.get("pixel_bold", 2.6)
+    d.text((bx1 - px(4), px(5.4)), "BACK", font=back, fill=look["text"], anchor="rm")
+
+    # コードを小さく（係の人が見分けるため）
+    code = card["code"]
+    socket_room = px(NECK_LEN + HEAD_R * 2 + 1.5) if has_socket(kind) else px(4)
+    tl, tr = bx0 + px(4), bx1 - socket_room
+    mono = fit_font(fonts, "mono", code, tr - tl, 4.6, 2.6)
+    d.text(((tl + tr) / 2, px(JOINT_Y - 4.5)), code, font=mono, fill=INK, anchor="mm")
+    lab = fit_font(fonts, "jp_bold", card["label"], tr - tl, 3.0, 2.2)
+    d.text(((tl + tr) / 2, px(JOINT_Y + 1.5)), card["label"], font=lab, fill=INK, anchor="mm")
+
+    # 大きな QR
+    qr_mm = 44.0
+    qx0 = (bx0 + bx1) // 2 - px(qr_mm) // 2
+    qy0 = px(BODY_H - 5.0 - qr_mm)
+    box = [qx0, qy0, qx0 + px(qr_mm), qy0 + px(qr_mm)]
+    shadow_panel(art, box, 2.0)
+    qr = segno.make(prefix + card["id"], error="h", micro=False)
+    mods = qr.symbol_size(border=0)[0]
+    scale = max(1, px(qr_mm - 10.0) // mods)  # まわりに 4 マス分ほどの白
+    qr_img = Image.new("RGBA", (mods * scale, mods * scale), WHITE + (255,))
+    qd = ImageDraw.Draw(qr_img)
+    for y, row in enumerate(qr.matrix):
+        for x, bit in enumerate(row):
+            if bit:
+                qd.rectangle([x * scale, y * scale, x * scale + scale - 1, y * scale + scale - 1], fill=INK)
+    art.alpha_composite(qr_img, (box[0] + (box[2] - box[0] - qr_img.width) // 2, box[1] + (box[3] - box[1] - qr_img.height) // 2))
+
+    # 出っぱり（裏では左）
+    if has_tab(kind):
+        hx = px(TAB) - px(NECK_LEN + HEAD_R - 1.0)
+        cy = px(JOINT_Y)
+        r = px(HEAD_R)
+        d.rectangle([hx, cy - px(NECK_W / 2), px(TAB + BORDER + 0.1), cy + px(NECK_W / 2)], fill=INK)
+        d.ellipse([hx - r, cy - r, hx + r, cy + r], fill=INK)
+
+    out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    out.paste(Image.new("RGBA", (w, h), INK + (255,)), (0, 0), outer)
+    out.paste(art, (0, 0), inner)
+    return out
+
+
 def sticker(card: dict, fonts: Fonts, prefix: str, index: int) -> Image.Image:
     kind = card["kind"]
     look = KIND[kind]
@@ -298,25 +401,15 @@ def sticker(card: dict, fonts: Fonts, prefix: str, index: int) -> Image.Image:
     lab = fit_font(fonts, "jp_heavy", card["label"], right - left, 4.0, 2.6)
     d.text(((left + right) / 2, px(JOINT_Y + 12.6)), card["label"], font=lab, fill=INK, anchor="mm")
 
-    # QR
+    # 絵の窓（QR は裏のシールにある）
     qr_mm = 27.0
     qx0 = px(BODY_W / 2 + (NECK_LEN + HEAD_R) / 2 - qr_mm / 2) if has_socket(kind) else px(BODY_W / 2 - qr_mm / 2)
     qy0 = px(JOINT_Y + 17.0)
     box = [qx0, qy0, qx0 + px(qr_mm), qy0 + px(qr_mm)]
-    shadow_panel(art, box, 1.6)
-    qr = segno.make(prefix + card["id"], error="h", micro=False)
-    mods = qr.symbol_size(border=0)[0]
-    inner_mm = qr_mm - 4.0
-    scale = max(1, px(inner_mm) // mods)
-    qr_img = Image.new("RGBA", (mods * scale, mods * scale), WHITE + (255,))
-    qd = ImageDraw.Draw(qr_img)
-    for y, row in enumerate(qr.matrix):
-        for x, bit in enumerate(row):
-            if bit:
-                qd.rectangle([x * scale, y * scale, x * scale + scale - 1, y * scale + scale - 1], fill=INK)
-    qx = box[0] + (box[2] - box[0] - qr_img.width) // 2
-    qy = box[1] + (box[3] - box[1] - qr_img.height) // 2
-    art.alpha_composite(qr_img, (qx, qy))
+    shadow_panel(art, box, 1.6, fill=look["soft"])
+    picture(art, kind, box, index)
+    hint = fonts.get("pixel", 1.9)
+    d.text(((box[0] + box[2]) / 2, box[3] + px(2.6)), "QR IS ON THE BACK", font=hint, fill=INK, anchor="mm")
 
     # ドット絵（値＝弾ける前の粒、道具＝はじけかけ、おわり＝ポップコーンとシンシン）
     rnd = random.Random(index)
@@ -333,12 +426,7 @@ def sticker(card: dict, fonts: Fonts, prefix: str, index: int) -> Image.Image:
         art.alpha_composite(sp, (side_r - sp.width // 2, box[1] + px(17)))
         star(d, side_r + px(3.2), box[1] + px(12), px(1.3), (255, 196, 61))
     else:
-        xin = Image.open(IMG / "xinxin-poses.png").convert("RGBA")
-        pose = xin.crop((36 * 1, 0, 36 * 2, xin.height))
-        k = max(1, round(px(19) / pose.height))
-        pose = pose.resize((pose.width * k, pose.height * k), Image.NEAREST)
-        art.alpha_composite(pose, (side_r - pose.width // 2, box[3] - pose.height))
-        for i, (sx, sy) in enumerate([(px(5.5), box[3] - px(2)), (px(BODY_W - 3), box[1] - px(1))]):
+        for i, (sx, sy) in enumerate([(px(5.5), box[3] - px(2)), (px(BODY_W - 3), box[1] - px(1)), (side_r, box[1] + px(16))]):
             sp = sprite(IMG / "pop" / f"pop-{(index + i * 5) % 15 + 1:02d}.webp", 5.0)
             art.alpha_composite(sp, (sx - sp.width // 2, sy - sp.height // 2))
 
@@ -378,6 +466,9 @@ def main() -> None:
             continue
         im = sticker(card, fonts, data["qrPrefix"], i)
         im.save(OUT / f"{card['id']}.png", dpi=(DPI, DPI), optimize=True)
+        back = back_sticker(card, fonts, data["qrPrefix"], i)
+        (OUT / "back").mkdir(exist_ok=True)
+        back.save(OUT / "back" / f"{card['id']}.png", dpi=(DPI, DPI), optimize=True)
         print("wrote", card["id"])
 
     # レーザーカッター用の外形（A3 横に並べる）

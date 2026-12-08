@@ -88,11 +88,12 @@ def test_every_card_has_a_sticker():
     stickers = PUZZLE / "stickers"
     cut = (stickers / "cut.svg").read_text(encoding="utf-8")
     for card in DATA["cards"]:
-        png = stickers / f"{card['id']}.png"
-        assert png.exists(), f"{png.name} がありません"
-        # PNG の幅と高さ（IHDR）。79mm × 84mm を 400dpi で
-        head = png.read_bytes()[:24]
-        assert (int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")) == (1244, 1323)
+        # 表のシールと、裏に貼る QR のシール
+        for png in (stickers / f"{card['id']}.png", stickers / "back" / f"{card['id']}.png"):
+            assert png.exists(), f"{png} がありません"
+            # PNG の幅と高さ（IHDR）。79mm × 84mm を 400dpi で
+            head = png.read_bytes()[:24]
+            assert (int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")) == (1244, 1323)
         assert f'id="{card["id"]}"' in cut
 
 

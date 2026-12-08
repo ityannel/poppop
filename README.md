@@ -117,8 +117,11 @@ The site has two pages:
 - `/read/` is the phone reader for the same blocks. It reads one block at a
   time from the frame in the middle of the screen (the rest is dimmed), plays
   a sound, vibrates where the phone supports it and runs a light around the
-  frame for each block, then runs the program once the pink end block is read.
-  It uses `puzzle/puzzle-data.json` and the Playground worker.
+  frame for each block, then runs the program once both ends are read. On the
+  printed pieces the QR code is on the back sticker (`puzzle/stickers/back/`),
+  so visitors flip each piece to scan it, starting from either end: value
+  first reads left to right, the end block first reads right to left. It uses
+  `puzzle/puzzle-data.json` and the Playground worker.
 
 Start it locally from the repository root:
 
