@@ -18,10 +18,11 @@
 - `stl-qr/<ID>_body.stl` と `<ID>_qr_white.stl`（黄色のピースは `_qr_navy.stl`）… シールなしで、
   裏に QR を刷りこむ版。2 つを 1 つの物として読みこみ、底の 0.6 mm だけ白（黄色のピースは紺）、
   そこから上をピースの色で刷る（0.6 mm でフィラメントを替えるか、多色プリンターで色を割り当てる）。
+- `plates/` … 1 色のプリンターでそのまま刷れるプレート（QR 刷りこみ版、180 mm 角）。刷り方は `plates/PRINT.md`
 - `kit.json` … カード・型・お題
 
 作り直し・すきまの調整は `python tools/build_puzzle_3d.py --fonts <フォルダ> [--clearance 0.3]`。
-はまる・はまらないの確認は `--check`。刷りこみ版は `--qr-print` で作る。
+はまる・はまらないの確認は `--check`。刷りこみ版は `--qr-print`、プレートは `--plates` で作る。
 
 ## お題
 
