@@ -1,0 +1,68 @@
+{
+  "about": "3D プリントで作るスキャン・パズル。ピースのつなぎ目の形が PopCorn の型になっていて、型が合うところにしかはまらない。tools/build_puzzle_3d.py がこのファイルから STL を作る。",
+  "types": {
+    "num":   { "mark": "●", "name": "数",         "example": "2026" },
+    "text":  { "mark": "▲", "name": "文字",       "example": "\"popcorn\"" },
+    "list":  { "mark": "[■]", "name": "数のリスト",   "example": "[5, 3, 8]" },
+    "tlist": { "mark": "[▲]", "name": "文字のリスト", "example": "[\"p\", \"o\"]" }
+  },
+  "cards": [
+    { "id": "KV1", "kind": "value", "code": "2026",            "label": "数",           "out": "num" },
+    { "id": "KV2", "kind": "value", "code": "\"popcorn\"",     "label": "文字",         "out": "text" },
+    { "id": "KV3", "kind": "value", "code": "[5, 3, 8, 1, 6]", "label": "数のリスト",   "out": "list" },
+    { "id": "KT1",  "kind": "tool", "code": ">> Str",         "label": "文字にする",       "in": ["num"],                   "out": "text" },
+    { "id": "KT2",  "kind": "tool", "code": ">> Num",         "label": "数にする",         "in": ["text"],                  "out": "num" },
+    { "id": "KT3",  "kind": "tool", "code": ">> Chars",       "label": "1 文字ずつに分ける", "in": ["text"],                  "out": "tlist" },
+    { "id": "KT4",  "kind": "tool", "code": ">> Unique",      "label": "ダブりを消す",     "in": ["tlist"],                 "out": "tlist" },
+    { "id": "KT5",  "kind": "tool", "code": ">> Join (\"\")",  "label": "くっつける",       "in": ["list", "tlist"],         "out": "text" },
+    { "id": "KT6",  "kind": "tool", "code": ">> Map (Num)",   "label": "ぜんぶ数にする",   "in": ["tlist"],                 "out": "list" },
+    { "id": "KT7",  "kind": "tool", "code": ">> Sum",         "label": "ぜんぶ足す",       "in": ["list"],                  "out": "num" },
+    { "id": "KT8",  "kind": "tool", "code": ">> Length",      "label": "いくつあるか",     "in": ["text", "list", "tlist"], "out": "num" },
+    { "id": "KT9",  "kind": "tool", "code": ">> Factorial",   "label": "階乗",             "in": ["num"],                   "out": "num" },
+    { "id": "KT10", "kind": "tool", "code": ">> Map (@ * 2)", "label": "ぜんぶ 2 倍",      "in": ["list"],                  "out": "list" },
+    { "id": "KT11", "kind": "tool", "code": ">> Sort",        "label": "小さい順",         "in": ["list"],                  "out": "list" },
+    { "id": "KT12", "kind": "tool", "code": ">> Reverse",     "label": "さかさま",         "in": ["list"],                  "out": "list" },
+    { "id": "KT13", "kind": "tool", "code": ">> Take (2)",    "label": "前から 2 つ",      "in": ["list"],                  "out": "list" },
+    { "id": "KT14", "kind": "tool", "code": ">> First",       "label": "さいしょの 1 つ",  "in": ["list"],                  "out": "num" },
+    { "id": "D",    "kind": "end",  "code": ">> Display.",    "label": "画面に出す",       "in": ["num", "text", "list", "tlist"] }
+  ],
+  "puzzles": [
+    {
+      "id": "chain",
+      "title": "かたちだけで つなげ",
+      "value": "KV1",
+      "tools": ["KT1", "KT3", "KT4", "KT5", "KT2"],
+      "useAll": true,
+      "output": "206",
+      "answer": ["KV1", "KT1", "KT3", "KT4", "KT5", "KT2", "D"],
+      "hint": "ぜんぶ使う。つなぎ目の形が合うところにしか入らない。"
+    },
+    {
+      "id": "digits",
+      "title": "ケタを足すと？",
+      "value": "KV1",
+      "tools": ["KT1", "KT3", "KT6", "KT7", "KT8", "KT2"],
+      "output": "10",
+      "answer": ["KV1", "KT1", "KT3", "KT6", "KT7", "D"],
+      "hint": "2 + 0 + 2 + 6。でも Sum は [■] しか受けとらない。文字のままでは足せない。"
+    },
+    {
+      "id": "popcorn120",
+      "title": "popcorn から 120",
+      "value": "KV2",
+      "tools": ["KT3", "KT4", "KT8", "KT9", "KT7", "KT10"],
+      "output": "120",
+      "answer": ["KV2", "KT3", "KT4", "KT8", "KT9", "D"],
+      "hint": "120 = 5 × 4 × 3 × 2 × 1。どこにもはまらないピースもある。"
+    },
+    {
+      "id": "top2",
+      "title": "大きい 2 つ",
+      "value": "KV3",
+      "tools": ["KT11", "KT12", "KT13", "KT7", "KT14"],
+      "output": "14",
+      "answer": ["KV3", "KT11", "KT12", "KT13", "KT7", "D"],
+      "hint": "形はぜんぶ [■]。ここは形ではなく、順番を考える。"
+    }
+  ]
+}
