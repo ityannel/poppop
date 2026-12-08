@@ -1,6 +1,7 @@
 """スキャン・パズル（puzzle/）のカードとお題が、いまの PopCorn で本当に解けるかを確かめる。"""
 
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -112,3 +113,13 @@ def test_reader_page_points_at_existing_files():
     assert "read" in workflow.split("cp -r", 1)[1].splitlines()[0].split()
     redirects = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))["redirects"]
     assert {"source": "/read", "destination": "/read/", "permanent": True} in redirects
+
+
+def test_reader_hides_hidden_elements():
+    # .sheet などは display を指定している。[hidden] を上書きしないと、
+    # 実行していないのに結果の画面（うごいた！）が最初から見えてしまう
+    css = (ROOT / "read" / "read.css").read_text(encoding="utf-8")
+    assert re.search(r"\[hidden\]\s*\{\s*display:\s*none\s*!important", css)
+    html = (ROOT / "read" / "index.html").read_text(encoding="utf-8")
+    assert re.search(r'<section class="sheet" id="sheet" hidden', html)
+    assert "うごいた" not in html
