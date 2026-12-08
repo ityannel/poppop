@@ -123,3 +123,24 @@ def test_reader_hides_hidden_elements():
     html = (ROOT / "read" / "index.html").read_text(encoding="utf-8")
     assert re.search(r'<section class="sheet" id="sheet" hidden', html)
     assert "うごいた" not in html
+
+
+def test_reader_uses_intro_site_look():
+    # /read は紹介サイト（lp/lp.css のピクセル版）と同じフォントと色にそろえる
+    lp = (ROOT / "lp" / "lp.css").read_text(encoding="utf-8")
+    css = (ROOT / "read" / "read.css").read_text(encoding="utf-8")
+    html = (ROOT / "read" / "index.html").read_text(encoding="utf-8")
+    assert "family=DotGothic16" in html and "Silkscreen" in html
+    assert '"DotGothic16"' in css
+    for name in ("--ink", "--cream", "--blue", "--yellow", "--pink"):
+        site = re.search(rf"{name}:\s*(#[0-9a-f]+)", lp).group(1)
+        assert re.search(rf"{name}:\s*{site}", css), name
+    assert "border-radius: 0 !important" in css
+
+
+def test_reader_restarts_from_an_edge():
+    # 途中で止まった組み立ては捨てて、必ずはしのブロックから読みなおす
+    js = (ROOT / "read" / "read.js").read_text(encoding="utf-8")
+    assert "IDLE_RESET_MS" in js and "setInterval(checkIdle" in js
+    assert "restartFromEdge()" in js
+    assert 'if (b.kind === "tool") return reject(' in js
