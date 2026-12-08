@@ -8,6 +8,8 @@ on:
       - "lp/**"
       - "en/**"
       - "playground/**"
+      - "puzzle/**"
+      - "read/**"
       - "itya-theme.css"
       - "popcorn-icons.js"
       - "playground.css"
@@ -47,7 +49,7 @@ jobs:
         run: |
           mkdir _site
           cp index.html playground.css popcorn-visual.css itya-theme.css playground.js playground-worker.js popcorn-formatter.js popcorn-localization.js popcorn-icons.js popcorn-logo.png favicon.png popcorn-ogp.png _site/
-          cp -r lp playground en _site/
+          cp -r lp playground puzzle read en _site/
           cp popcorn_specification.md _site/
           touch _site/.nojekyll
           python tools/build_playground_runtime.py _site/popcorn-runtime.zip

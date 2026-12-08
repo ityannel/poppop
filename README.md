@@ -103,6 +103,22 @@ The site has two pages:
   `index.html` by `python tools/build_en_page.py`; run it after editing the
   Japanese page. Its words for the demos live in `lp/data.en.js`.
 - `/playground/` is the Playground (`playground/index.html`).
+- `/puzzle/` is the scan puzzle for the open campus booth. Visitors line up
+  printed cards (a yellow value card, blue tool cards such as `>> Sort`, and
+  the pink `>> Display.` card), scan them left to right with the camera, and
+  the program runs on the real interpreter through the Playground worker. The
+  answer is checked against the goal's output, so any order of cards that
+  prints it counts. `/puzzle/cards.html` prints the cards (A4, nine per page,
+  each with a QR code holding only `POPCORN-PUZZLE:` and the card's id). Cards
+  and goals live in `puzzle/puzzle-data.json`, and `tests/test_puzzle.py` runs
+  every goal's answer through the interpreter. The camera needs HTTPS or
+  `localhost`; without a camera, the on-screen cards work too. `puzzle/vendor/`
+  holds jsQR and qrcode-generator unchanged (see its README).
+- `/read/` is the phone reader for the same blocks. It reads one block at a
+  time from the frame in the middle of the screen (the rest is dimmed), plays
+  a sound, vibrates where the phone supports it and runs a light around the
+  frame for each block, then runs the program once the pink end block is read.
+  It uses `puzzle/puzzle-data.json` and the Playground worker.
 
 Start it locally from the repository root:
 
