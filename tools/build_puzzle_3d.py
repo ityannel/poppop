@@ -1,0 +1,323 @@
+"""3D プリント用のスキャン・パズルのピースを作る（STL）。
+
+puzzle/kit3d/kit.json のカードごとに puzzle/kit3d/stl/<ID>.stl を書き出す。
+
+しくみ
+- ピースは平たいタイル。右に出っぱり（出口）、左にくぼみ（入口）がある。上から押しこんでつなぐ。
+- 出っぱりの頭の形が PopCorn の型になっている。
+    ● 数     … まる
+    ▲ 文字   … 横に広い三角
+    [■] 数のリスト   … カッコ（コの字）の中に四角
+    [▲] 文字のリスト … カッコの中に三角
+- くぼみは、そのピースが受けとれる型の出っぱりを全部重ねた形に、すきま（--clearance）を足したもの。
+  だから受けとれない型の出っぱりは、どこかがぶつかって入らない。
+  たとえば Sum のくぼみは [■] だけなので、Chars から出てくる [▲] は入らない（文字は足せない）。
+  Length は ▲・[■]・[▲] を受けとるので、くぼみは 3 つを重ねた形になる。● だけは入らない。
+- 表にはドット絵の文字でコード、裏には QR シールを貼る浅いくぼみ。
+
+使い方:
+
+    pip install shapely numpy pillow segno
+    python tools/build_puzzle_3d.py --fonts path/to/fonts            # STL を作る
+    python tools/build_puzzle_3d.py --fonts path/to/fonts --check    # はまる・はまらないを計算で確かめる
+
+STL といっしょに puzzle/kit3d/qr-sheet.png（A4・400 dpi）も作る。シール用紙に 100 % で刷って切り、
+ピースの裏のくぼみ（34 mm 角）に貼る。QR の中身は POPCORN-PUZZLE:<ID> で、/read で読める。
+
+フォルダに要るもの: DotGothic16-Regular.ttf（Google Fonts）
+
+印刷のめやす（FDM、0.4 mm ノズル）: 層 0.2 mm、壁 3 周、充填 20 %、サポートなし。
+値は黄、道具は青、おわりはピンクのフィラメントで刷り、上の文字だけ白などに色を変えると読みやすい
+（文字は高さ H から上なので、その層でフィラメント交換）。
+すきまはプリンターによって違う。まず 1 組だけ刷って、きつければ --clearance を 0.3〜0.35 にする。
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import struct
+from pathlib import Path
+
+import numpy as np
+import shapely
+from PIL import Image, ImageDraw, ImageFont
+from shapely import affinity
+from shapely.geometry import MultiPolygon, Point, Polygon, box
+from shapely.geometry.polygon import orient
+from shapely.ops import unary_union
+
+ROOT = Path(__file__).resolve().parents[1]
+KIT = ROOT / "puzzle" / "kit3d" / "kit.json"
+OUT = ROOT / "puzzle" / "kit3d" / "stl"
+
+# ピースの寸法（mm）
+W = 64.0  # 本体の横（左のふちから右のふちまで）
+D = 44.0  # 本体の縦
+H = 6.0  # 厚み
+TEXT_H = 0.8  # 上の文字の高さ
+POCKET = 34.0  # 裏の QR シール用くぼみ（正方形の一辺）
+POCKET_DEPTH = 0.6
+CLEARANCE = 0.25  # くぼみ側のすきま（片側）
+
+# つなぎ目の形（mm）。y=0 がピースのふち、+y が外。x は横（ふちにそって）
+J = dict(
+    neck_w=6.0, neck_l=3.5,
+    r=6.6,  # ● 数：まるの半径
+    tw=21.0, th=12.0,  # ▲ 文字：三角の底辺と高さ
+    bw=19.0, bh=2.6, arm=2.4, armh=13.0,  # カッコ（リスト）
+    sq=8.0,  # [■] の中の四角
+    etw=12.0, eth=12.0,  # [▲] の中の三角
+)
+TYPES = ("num", "text", "list", "tlist")
+
+
+def head(kind: str):
+    y0 = J["neck_l"]
+    if kind == "num":
+        return Point(0, y0 + J["r"] - 0.2).buffer(J["r"], 96)
+    if kind == "text":
+        return Polygon([(-J["tw"] / 2, y0), (J["tw"] / 2, y0), (0, y0 + J["th"])])
+    bw, bh, arm, armh = J["bw"], J["bh"], J["arm"], J["armh"]
+    bracket = unary_union([
+        box(-bw / 2, y0, bw / 2, y0 + bh),
+        box(-bw / 2, y0, -bw / 2 + arm, y0 + armh),
+        box(bw / 2 - arm, y0, bw / 2, y0 + armh),
+    ])
+    if kind == "list":
+        q = J["sq"]
+        inner = box(-q / 2, y0 + bh - 0.3, q / 2, y0 + bh + q)
+    elif kind == "tlist":
+        inner = Polygon([(-J["etw"] / 2, y0 + bh - 0.3), (J["etw"] / 2, y0 + bh - 0.3), (0, y0 + bh + J["eth"])])
+    else:
+        raise ValueError(kind)
+    return unary_union([bracket, inner])
+
+
+def tab(kind: str):
+    """出っぱり（ふちの外側の部分）。"""
+    return unary_union([box(-J["neck_w"] / 2, -0.01, J["neck_w"] / 2, J["neck_l"] + 0.5), head(kind)])
+
+
+def socket(kinds, clearance=CLEARANCE):
+    """くぼみ。受けとれる型の出っぱりを重ねて、すきまを足す。"""
+    return unary_union([tab(k) for k in kinds]).buffer(clearance, 64).union(box(-30, -5, 30, 0))
+
+
+def _place(shape, edge_x):
+    # つなぎ目の座標 (横, 外) → ピースの座標。ふちは x=edge_x、外は +x、中心は y=D/2
+    return affinity.affine_transform(shape, [0, 1, -1, 0, edge_x, D / 2])
+
+
+def outline(card, clearance=CLEARANCE):
+    body = box(0, 0, W, D)
+    if card.get("out"):
+        body = body.union(_place(tab(card["out"]), W))
+    if card.get("in"):
+        body = body.difference(_place(socket(card["in"], clearance), 0))
+    return orient(body, 1.0)
+
+
+def socket_depth(card, clearance=CLEARANCE):
+    if not card.get("in"):
+        return 0.0
+    return _place(socket(card["in"], clearance), 0).intersection(box(0, 0, W, D)).bounds[2]
+
+
+# ---------- ドット絵の文字 ----------
+
+def pixel_text(text: str, font_path: Path, size_px: int = 8):
+    """文字を 1 ドット = 1 の正方形の集まりにする（座標は左上が原点、y は下向き）。"""
+    font = ImageFont.truetype(str(font_path), size_px)
+    l, t, r, b = font.getbbox(text)
+    img = Image.new("1", (r - l + 2, b - t + 2), 0)
+    ImageDraw.Draw(img).text((-l + 1, -t + 1), text, font=font, fill=1)
+    a = np.array(img, dtype=bool)
+    rows = []
+    for y in range(a.shape[0]):
+        x = 0
+        while x < a.shape[1]:
+            if a[y, x]:
+                x0 = x
+                while x < a.shape[1] and a[y, x]:
+                    x += 1
+                rows.append(box(x0, y, x, y + 1))
+            x += 1
+    shape = unary_union(rows)
+    return shape, a.shape[1], a.shape[0]
+
+
+def code_label(card, font_path: Path, clearance=CLEARANCE):
+    # PopCorn は大文字と小文字を区別するので、小文字のあるドット絵フォントで書く。
+    # 細かくなりすぎないよう、すきまは詰める（Map (@ * 2) → Map(@*2)）
+    text = card["code"].replace(">> ", "").replace(" ", "")
+    shape, wpx, hpx = pixel_text(text, font_path, 16)
+    left = socket_depth(card, clearance) + 3.0
+    right = W - 3.0
+    px = min(0.75, (right - left) / wpx)
+    shape = affinity.scale(shape, px, -px, origin=(0, 0))  # y を上向きに
+    minx, miny, maxx, maxy = shape.bounds
+    cx, cy = (left + right) / 2, D * 0.62
+    return affinity.translate(shape, cx - (minx + maxx) / 2, cy - (miny + maxy) / 2), px
+
+
+def arrow_mark(card):
+    """出口のそばの「>>」。どちら向きに読むか、指でわかるように少し高くする。"""
+    if not card.get("out"):
+        return None
+    s = 1.0
+    chev = []
+    for i in range(2):
+        x0 = W - 11 + i * 4
+        chev.append(Polygon([(x0, D * 0.22 - 2.5 * s), (x0 + 2.4, D * 0.22), (x0, D * 0.22 + 2.5 * s),
+                             (x0 - 1.2, D * 0.22 + 2.5 * s), (x0 + 1.2, D * 0.22), (x0 - 1.2, D * 0.22 - 2.5 * s)]))
+    return unary_union(chev)
+
+
+def parts(card, font_path: Path, clearance=CLEARANCE):
+    """(形, 下の高さ, 上の高さ, 役目) のリスト。役目は body / text。"""
+    shape = outline(card, clearance)
+    cx = (socket_depth(card, clearance) + W) / 2 if card.get("in") else W / 2
+    pocket = box(cx - POCKET / 2, D / 2 - POCKET / 2, cx + POCKET / 2, D / 2 + POCKET / 2)
+    out = [
+        (shape.difference(pocket), 0.0, POCKET_DEPTH, "body"),
+        (shape, POCKET_DEPTH, H, "body"),
+    ]
+    label, _ = code_label(card, font_path, clearance)
+    out.append((label, H, H + TEXT_H, "text"))
+    arrow = arrow_mark(card)
+    if arrow is not None:
+        out.append((arrow, H, H + TEXT_H, "text"))
+    return out
+
+
+# ---------- STL ----------
+
+def _polys(geom):
+    if geom.is_empty:
+        return []
+    if isinstance(geom, Polygon):
+        return [geom]
+    if isinstance(geom, MultiPolygon):
+        return list(geom.geoms)
+    return [g for g in getattr(geom, "geoms", []) if isinstance(g, Polygon)]
+
+
+def extrude(geom, z0, z1):
+    """多角形を z0〜z1 に押し出した三角形（法線が外向きになる順）。"""
+    tris = []
+    for poly in _polys(geom):
+        poly = orient(poly, 1.0)
+        for t in shapely.constrained_delaunay_triangles(poly).geoms:
+            (a, b, c, _) = list(t.exterior.coords)
+            # 上の面は反時計回り、下の面は時計回り
+            area = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])
+            if area < 0:
+                b, c = c, b
+            tris.append(((a[0], a[1], z1), (b[0], b[1], z1), (c[0], c[1], z1)))
+            tris.append(((a[0], a[1], z0), (c[0], c[1], z0), (b[0], b[1], z0)))
+        for ring in [poly.exterior, *poly.interiors]:
+            pts = list(ring.coords)
+            for p, q in zip(pts, pts[1:]):
+                tris.append(((p[0], p[1], z0), (q[0], q[1], z0), (q[0], q[1], z1)))
+                tris.append(((p[0], p[1], z0), (q[0], q[1], z1), (p[0], p[1], z1)))
+    return tris
+
+
+def write_stl(path: Path, tris, name: str):
+    with open(path, "wb") as f:
+        f.write(name.encode("ascii", "replace")[:80].ljust(80, b" "))
+        f.write(struct.pack("<I", len(tris)))
+        for a, b, c in tris:
+            a, b, c = np.array(a), np.array(b), np.array(c)
+            n = np.cross(b - a, c - a)
+            n = n / (np.linalg.norm(n) or 1)
+            f.write(struct.pack("<12fH", *n, *a, *b, *c, 0))
+
+
+# ---------- 確かめ ----------
+
+def overlap(tab_shape, sock, slack=(4.0, 1.5, 4.0)):
+    """出っぱりをくぼみに入れようとして、いちばんうまくいったときにはみ出す面積（mm²）。
+    横に ±4 mm、ふちから 1.5 mm まで離す、±4° 回す、の中で探す。"""
+    dxm, dym, rm = slack
+    best = 1e9
+    for r in np.linspace(-rm, rm, 9):
+        tr = affinity.rotate(tab_shape, r, origin=(0, 0))
+        for dx in np.linspace(-dxm, dxm, 33):
+            for dy in np.linspace(-dym, 0.0, 9):
+                best = min(best, affinity.translate(tr, dx, dy).difference(sock).area)
+    return best
+
+
+def check(cards, clearance=CLEARANCE, need=3.0):
+    """受けとれる型はぴったり入り（はみ出し 0）、受けとれない型は need mm² 以上ぶつかるか。"""
+    sockets = sorted({tuple(c["in"]) for c in cards if c.get("in")})
+    ok = True
+    for kinds in sockets:
+        sock = socket(kinds, clearance)
+        row = []
+        for k in TYPES:
+            a = overlap(tab(k), sock)
+            good = a < 0.01 if k in kinds else a > need
+            ok &= good
+            row.append(f"{k}:{a:6.2f}{'' if good else ' ✗'}")
+        print(f"{'+'.join(kinds):24s}", "  ".join(row))
+    return ok
+
+
+def qr_sheet(cards, prefix, font_path: Path, path: Path):
+    """裏に貼る QR シール（A4, 400 dpi）。1 枚 32 mm 角、下に小さく ID とコード。"""
+    import segno
+
+    dpi = 400
+    mm = dpi / 25.4
+    page = Image.new("RGB", (round(210 * mm), round(297 * mm)), "white")
+    d = ImageDraw.Draw(page)
+    font = ImageFont.truetype(str(font_path), round(2.6 * mm))
+    cell, side, cols = 40.0, 32.0, 4
+    x0, y0 = (210 - cols * cell) / 2, 14.0
+    for i, card in enumerate(cards):
+        cx = x0 + (i % cols) * cell
+        cy = y0 + (i // cols) * (cell + 4)
+        q = segno.make(prefix + card["id"], error="m", boost_error=False)
+        m = np.array(list(q.matrix), dtype=bool)
+        n = m.shape[0] + 4  # 白いふち 2 マス
+        img = Image.new("1", (n, n), 1)
+        for (yy, xx) in zip(*np.nonzero(m)):
+            img.putpixel((xx + 2, yy + 2), 0)
+        size = round(side * mm)
+        page.paste(img.resize((size, size), Image.NEAREST).convert("RGB"), (round(cx * mm), round(cy * mm)))
+        d.rectangle([round(cx * mm), round(cy * mm), round((cx + side) * mm), round((cy + side) * mm)], outline=(200, 200, 200))
+        d.text((round(cx * mm), round((cy + side + 0.8) * mm)), f"{card['id']}  {card['code'].replace('>> ', '')}", fill=(19, 32, 74), font=font)
+    page.save(path, dpi=(dpi, dpi))
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--fonts", type=Path, required=False, help="DotGothic16-Regular.ttf のあるフォルダ")
+    ap.add_argument("--clearance", type=float, default=CLEARANCE, help="くぼみのすきま（片側, mm）")
+    ap.add_argument("--check", action="store_true", help="はまる・はまらないを確かめるだけ")
+    ap.add_argument("--out", type=Path, default=OUT)
+    args = ap.parse_args()
+    kit = json.loads(KIT.read_text(encoding="utf-8"))
+    cards = kit["cards"]
+    if args.check:
+        raise SystemExit(0 if check(cards, args.clearance) else 1)
+    if not args.fonts:
+        ap.error("--fonts が要ります")
+    font = args.fonts / "DotGothic16-Regular.ttf"
+    args.out.mkdir(parents=True, exist_ok=True)
+    for card in cards:
+        tris = []
+        for geom, z0, z1, _ in parts(card, font, args.clearance):
+            tris += extrude(geom, z0, z1)
+        path = args.out / f"{card['id']}.stl"
+        write_stl(path, tris, f"popcorn {card['id']}")
+        print(path.relative_to(ROOT) if path.is_relative_to(ROOT) else path, len(tris), "triangles")
+    prefix = json.loads((ROOT / "puzzle" / "puzzle-data.json").read_text(encoding="utf-8"))["qrPrefix"]
+    qr_sheet(cards, prefix, font, args.out.parent / "qr-sheet.png")
+
+
+if __name__ == "__main__":
+    main()

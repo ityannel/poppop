@@ -508,6 +508,11 @@
     const res = await fetch("../puzzle/puzzle-data.json", { cache: "no-cache" });
     data = await res.json();
     blocks = new Map(data.cards.map((b) => [b.id, b]));
+    // 3D プリントのピース（puzzle/kit3d）も読めるようにする。読めなくても紙のカードは使える
+    try {
+      const kit = await (await fetch("../puzzle/kit3d/kit.json", { cache: "no-cache" })).json();
+      for (const b of kit.cards) if (!blocks.has(b.id)) blocks.set(b.id, b);
+    } catch (e) { /* なくてもよい */ }
     renderProgram();
     startWorker();
 

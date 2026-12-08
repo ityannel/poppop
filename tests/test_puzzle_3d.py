@@ -1,0 +1,121 @@
+"""3D プリント用ピース（puzzle/kit3d）の型の決まりとお題を、いまの PopCorn で確かめる。
+
+ピースのつなぎ目の形は PopCorn の型（● 数、▲ 文字、[■] 数のリスト、[▲] 文字のリスト）。
+形がはまる並べ方は、どれもエラーなしで動き、お題の答えはその中で 1 つだけになっていること。
+"""
+
+import itertools
+import json
+from pathlib import Path
+
+import pytest
+
+from popcorn_lang.cli import main
+
+ROOT = Path(__file__).resolve().parents[1]
+KIT = json.loads((ROOT / "puzzle" / "kit3d" / "kit.json").read_text(encoding="utf-8"))
+DATA = json.loads((ROOT / "puzzle" / "puzzle-data.json").read_text(encoding="utf-8"))
+CARDS = {c["id"]: c for c in KIT["cards"]}
+TYPES = set(KIT["types"])
+
+
+def run(tmp_path, capsys, source):
+    script = tmp_path / "p.pop"
+    script.write_text(source + "\n", encoding="utf-8")
+    code = main([str(script)])
+    return code, capsys.readouterr().out.rstrip("\n")
+
+
+def fits(ids):
+    """形がはまる並びか（値 → 道具 … → おわり、となりどうしの型が合う）。"""
+    kind = CARDS[ids[0]]["out"]
+    for i in ids[1:]:
+        if kind not in CARDS[i]["in"]:
+            return False
+        kind = CARDS[i].get("out")
+    return True
+
+
+def test_kit_cards_are_well_formed():
+    assert len(CARDS) == len(KIT["cards"])
+    paper = {c["id"]: c for c in DATA["cards"]}
+    for card in KIT["cards"]:
+        assert card["code"] and card["label"]
+        assert len(DATA["qrPrefix"] + card["id"]) <= 24
+        if card["kind"] == "value":
+            assert card["out"] in TYPES and "in" not in card
+        elif card["kind"] == "tool":
+            assert card["code"].startswith(">> ")
+            assert card["out"] in TYPES and set(card["in"]) <= TYPES and card["in"]
+        else:
+            assert card["kind"] == "end" and set(card["in"]) == TYPES and "out" not in card
+        # 紙のカードと同じ ID なら同じコード（QR が同じなので）
+        if card["id"] in paper:
+            assert paper[card["id"]]["code"] == card["code"]
+    assert (ROOT / "read" / "read.js").read_text(encoding="utf-8").count("../puzzle/kit3d/kit.json") == 1
+
+
+@pytest.mark.parametrize("card", [c for c in KIT["cards"] if c["kind"] != "end"], ids=lambda c: c["id"])
+def test_shape_matches_what_popcorn_really_returns(tmp_path, capsys, card):
+    # 出口の形どおりの値が出てくるか。例の値を入口に入れて、出てきたものの形を見る。
+    # （Display は "12" も 12 も 12 と出すので、文字は「リストでない」ことだけ見る。
+    #   "pop" >> Num のように中身しだいで止まる場合は、形では防げない）
+    examples = {"num": "12", "text": '"12"', "list": "[3, 1, 2]", "tlist": '["1", "2", "1"]'}
+    looks = {
+        "num": lambda o: o.lstrip("-").replace(".", "", 1).isdigit(),
+        "list": lambda o: o.startswith("[") and '"' not in o,
+        "tlist": lambda o: o.startswith('["') or o == "[]",
+    }
+    looks["text"] = lambda o: not o.startswith("[")
+    sources = [card["code"]] if card["kind"] == "value" else [examples[k] + " " + card["code"] for k in card["in"]]
+    for src in sources:
+        code, out = run(tmp_path, capsys, src + " >> Display.")
+        assert code == 0, src
+        assert looks[card["out"]](out), (src, out)
+
+
+@pytest.mark.parametrize("puzzle", KIT["puzzles"], ids=lambda p: p["id"])
+def test_puzzle_has_one_answer_among_shapes_that_fit(tmp_path, capsys, puzzle):
+    answer = puzzle["answer"]
+    assert answer[0] == puzzle["value"] and answer[-1] == "D"
+    assert set(answer[1:-1]) <= set(puzzle["tools"])
+    assert fits(answer)
+    hits = []
+    sizes = [len(puzzle["tools"])] if puzzle.get("useAll") else range(1, len(puzzle["tools"]) + 1)
+    for n in sizes:
+        for perm in itertools.permutations(puzzle["tools"], n):
+            ids = [puzzle["value"], *perm, "D"]
+            if not fits(ids):
+                continue
+            src = " ".join(CARDS[i]["code"] for i in ids)
+            code, out = run(tmp_path, capsys, src)
+            assert code == 0, f"形ははまるのに動かない: {src}"
+            if out == puzzle["output"]:
+                hits.append(ids)
+    assert hits == [answer]
+
+
+def test_every_kit_card_has_a_model():
+    stl = ROOT / "puzzle" / "kit3d" / "stl"
+    for card in KIT["cards"]:
+        data = (stl / f"{card['id']}.stl").read_bytes()
+        n = int.from_bytes(data[80:84], "little")
+        assert n > 100 and len(data) == 84 + 50 * n
+    assert (ROOT / "puzzle" / "kit3d" / "qr-sheet.png").exists()
+
+
+def test_wrong_shapes_do_not_fit():
+    pytest.importorskip("shapely")
+    import sys
+
+    sys.path.insert(0, str(ROOT / "tools"))
+    import build_puzzle_3d as b
+
+    for kinds in {tuple(c["in"]) for c in KIT["cards"] if c.get("in")}:
+        sock = b.socket(kinds)
+        for k in b.TYPES:
+            area = b.overlap(b.tab(k), sock)
+            if k in kinds:
+                assert area < 0.01, (kinds, k, area)
+            else:
+                assert area > 3.0, (kinds, k, area)
