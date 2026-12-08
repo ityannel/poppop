@@ -21,6 +21,12 @@ puzzle/kit3d/kit.json のカードごとに puzzle/kit3d/stl/<ID>.stl を書き�
     python tools/build_puzzle_3d.py --fonts path/to/fonts            # STL を作る
     python tools/build_puzzle_3d.py --fonts path/to/fonts --check    # はまる・はまらないを計算で確かめる
 
+シールのかわりに底へ QR を刷るなら --qr-print。puzzle/kit3d/stl-qr/ に
+<ID>_body.stl（本体）と <ID>_qr_white.stl / <ID>_qr_navy.stl（底 0.6 mm の QR の層）を作る。
+2 つを 1 つの物体として読みこみ（位置はそのまま）、QR の層を白（黄のピースは紺）で刷って、
+0.6 mm でフィラメントを本体の色に替える。QR の層の穴から本体の色が見えて、それが QR のマスになる。
+多色プリンターなら、QR の層だけ別の色を割りあてればよい。
+
 STL といっしょに puzzle/kit3d/qr-sheet.png（A4・400 dpi）も作る。シール用紙に 100 % で刷って切り、
 ピースの裏のくぼみ（34 mm 角）に貼る。QR の中身は POPCORN-PUZZLE:<ID> で、/read で読める。
 
@@ -174,15 +180,50 @@ def arrow_mark(card):
     return unary_union(chev)
 
 
-def parts(card, font_path: Path, clearance=CLEARANCE):
-    """(形, 下の高さ, 上の高さ, 役目) のリスト。役目は body / text。"""
+QR_SIZE = 30.0  # 底に刷る QR（静かな余白 3 マスこみ）の一辺
+QR_LAYER = 0.6  # 底の何 mm を QR の色で刷るか（0.2 mm 層なら 3 層）
+
+
+def qr_dark(text: str, cx: float, cy: float):
+    """底に刷る QR の黒いマス。下から見て正しく読めるよう左右を反転しておく。"""
+    import segno
+
+    m = np.array(list(segno.make(text, error="h", micro=False).matrix), dtype=bool)
+    m = np.pad(m, 3)
+    n = m.shape[0]
+    cell = QR_SIZE / n
+    x0, y0 = cx + QR_SIZE / 2, cy + QR_SIZE / 2  # 左右反転: x は右から左へ
+    cells = [box(x0 - (c + 1) * cell, y0 - (r + 1) * cell, x0 - c * cell, y0 - r * cell)
+             for r, c in zip(*np.nonzero(m))]
+    square = box(cx - QR_SIZE / 2, cy - QR_SIZE / 2, cx + QR_SIZE / 2, cy + QR_SIZE / 2)
+    return unary_union(cells), square
+
+
+def qr_plate_color(card):
+    """底の QR の層を何色で刷るか。穴から本体の色が見える。
+    QR は「明るい地に暗いマス」でないと /read で読めないので、
+    青・ピンクの本体は白い底に穴（穴＝暗いマス）、黄の本体は紺の底に穴（穴＝明るいマス）。"""
+    return "navy" if card["kind"] == "value" else "white"
+
+
+def parts(card, font_path: Path, clearance=CLEARANCE, qr: str | None = None):
+    """(形, 下の高さ, 上の高さ, 役目) のリスト。役目は body / qr / text。
+    qr に QR の中身を渡すと、シール用のくぼみのかわりに底へ QR を刷る（qr の層は別の色）。"""
     shape = outline(card, clearance)
     cx = (socket_depth(card, clearance) + W) / 2 if card.get("in") else W / 2
-    pocket = box(cx - POCKET / 2, D / 2 - POCKET / 2, cx + POCKET / 2, D / 2 + POCKET / 2)
-    out = [
-        (shape.difference(pocket), 0.0, POCKET_DEPTH, "body"),
-        (shape, POCKET_DEPTH, H, "body"),
-    ]
+    if qr:
+        dark, square = qr_dark(qr, cx, D / 2)
+        holes = dark if qr_plate_color(card) == "white" else square.difference(dark)
+        out = [
+            (shape.difference(holes), 0.0, QR_LAYER, "qr"),
+            (shape, QR_LAYER, H, "body"),
+        ]
+    else:
+        pocket = box(cx - POCKET / 2, D / 2 - POCKET / 2, cx + POCKET / 2, D / 2 + POCKET / 2)
+        out = [
+            (shape.difference(pocket), 0.0, POCKET_DEPTH, "body"),
+            (shape, POCKET_DEPTH, H, "body"),
+        ]
     label, _ = code_label(card, font_path, clearance)
     out.append((label, H, H + TEXT_H, "text"))
     arrow = arrow_mark(card)
@@ -280,7 +321,7 @@ def qr_sheet(cards, prefix, font_path: Path, path: Path):
     for i, card in enumerate(cards):
         cx = x0 + (i % cols) * cell
         cy = y0 + (i // cols) * (cell + 4)
-        q = segno.make(prefix + card["id"], error="m", boost_error=False)
+        q = segno.make(prefix + card["id"], error="h", micro=False)  # micro QR は /read（jsQR）で読めない
         m = np.array(list(q.matrix), dtype=bool)
         n = m.shape[0] + 4  # 白いふち 2 マス
         img = Image.new("1", (n, n), 1)
@@ -299,6 +340,8 @@ def main():
     ap.add_argument("--clearance", type=float, default=CLEARANCE, help="くぼみのすきま（片側, mm）")
     ap.add_argument("--check", action="store_true", help="はまる・はまらないを確かめるだけ")
     ap.add_argument("--out", type=Path, default=OUT)
+    ap.add_argument("--qr-print", action="store_true",
+                    help="シールを使わず、底に QR を刷るモデルを stl-qr/ に作る（本体と QR の層を別ファイルに）")
     args = ap.parse_args()
     kit = json.loads(KIT.read_text(encoding="utf-8"))
     cards = kit["cards"]
@@ -307,6 +350,19 @@ def main():
     if not args.fonts:
         ap.error("--fonts が要ります")
     font = args.fonts / "DotGothic16-Regular.ttf"
+    prefix = json.loads((ROOT / "puzzle" / "puzzle-data.json").read_text(encoding="utf-8"))["qrPrefix"]
+    if args.qr_print:
+        out = args.out.parent / "stl-qr"
+        out.mkdir(parents=True, exist_ok=True)
+        for card in cards:
+            groups = {"body": [], "qr": []}
+            for geom, z0, z1, role in parts(card, font, args.clearance, qr=prefix + card["id"]):
+                groups["qr" if role == "qr" else "body"] += extrude(geom, z0, z1)
+            for role, tris in groups.items():
+                name = f"{card['id']}_{role}" + (f"_{qr_plate_color(card)}" if role == "qr" else "")
+                write_stl(out / f"{name}.stl", tris, f"popcorn {name}")
+            print(card["id"], "qr layer:", qr_plate_color(card))
+        return
     args.out.mkdir(parents=True, exist_ok=True)
     for card in cards:
         tris = []
@@ -315,7 +371,6 @@ def main():
         path = args.out / f"{card['id']}.stl"
         write_stl(path, tris, f"popcorn {card['id']}")
         print(path.relative_to(ROOT) if path.is_relative_to(ROOT) else path, len(tris), "triangles")
-    prefix = json.loads((ROOT / "puzzle" / "puzzle-data.json").read_text(encoding="utf-8"))["qrPrefix"]
     qr_sheet(cards, prefix, font, args.out.parent / "qr-sheet.png")
 
 

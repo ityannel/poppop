@@ -104,6 +104,23 @@ def test_every_kit_card_has_a_model():
     assert (ROOT / "puzzle" / "kit3d" / "qr-sheet.png").exists()
 
 
+def test_every_kit_card_has_a_printed_qr_model():
+    stl = ROOT / "puzzle" / "kit3d" / "stl-qr"
+    for card in KIT["cards"]:
+        assert (stl / f"{card['id']}_body.stl").exists()
+        plates = list(stl.glob(f"{card['id']}_qr_*.stl"))
+        assert len(plates) == 1
+        data = plates[0].read_bytes()
+        n = int.from_bytes(data[80:84], "little")
+        assert n > 100 and len(data) == 84 + 50 * n
+
+
+def test_qr_is_not_micro_qr():
+    # /read の jsQR は Micro QR を読めない
+    src = (ROOT / "tools" / "build_puzzle_3d.py").read_text()
+    assert src.count("segno.make(") == src.count("micro=False")
+
+
 def test_wrong_shapes_do_not_fit():
     pytest.importorskip("shapely")
     import sys
