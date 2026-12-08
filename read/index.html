@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="PopCorn のブロックを 1 つずつスマホで読みこんで、プログラムを組み立てて動かすリーダー">
+  <meta name="theme-color" content="#13204a">
+  <title>PopCorn リーダー</title>
+  <link rel="icon" type="image/png" href="../favicon.png">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700;800&family=Silkscreen:wght@400;700&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="read.css">
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <!-- はじめの画面。カメラと音はタップしてからでないと使えない -->
+  <section class="start" id="start">
+    <div class="start-card">
+      <img class="start-logo" src="../popcorn-logo.png" alt="PopCorn">
+      <p class="start-kicker">SCAN &gt;&gt; RUN</p>
+      <h1>ブロックを読みこんで<br>プログラムを動かそう</h1>
+      <ol class="start-steps">
+        <li><span class="dot value"></span>黄色い<b>値</b>ブロックから</li>
+        <li><span class="dot tool"></span>青い<b>道具</b>ブロックを 1 つずつ</li>
+        <li><span class="dot end"></span>ピンクの<b>おわり</b>で完成！</li>
+      </ol>
+      <button class="start-btn" id="startBtn" type="button">カメラをはじめる</button>
+      <p class="start-note" id="startNote">音が出ます。カメラの使用を「許可」してね。</p>
+    </div>
+  </section>
+
+  <main class="reader" id="reader" hidden>
+    <video class="video" id="video" playsinline muted autoplay></video>
+
+    <!-- まんなかの枠。まわりは暗くする -->
+    <div class="viewfinder" aria-hidden="true">
+      <div class="frame" id="frame">
+        <svg class="ring" id="ring">
+          <path class="ring-base" id="ringBase"></path>
+          <path class="ring-trail" id="ringTrail" pathLength="100"></path>
+          <path class="ring-comet" id="ringComet" pathLength="100"></path>
+        </svg>
+        <span class="corner tl"></span><span class="corner tr"></span>
+        <span class="corner bl"></span><span class="corner br"></span>
+        <div class="frame-label" id="frameLabel"></div>
+      </div>
+    </div>
+
+    <header class="hud">
+      <img class="hud-logo" src="../popcorn-logo.png" alt="PopCorn">
+      <p class="guide" id="guide">ブロックを<br>まんなかの枠にあわせてね</p>
+      <p class="step" id="step" aria-live="polite">まずは黄色い「値」ブロックから</p>
+    </header>
+
+    <footer class="tray">
+      <div class="program" id="program" aria-label="組み立てたプログラム"></div>
+      <div class="tray-buttons">
+        <button class="tbtn" id="undoBtn" type="button" disabled>1 つもどす</button>
+        <button class="tbtn" id="clearBtn" type="button" disabled>さいしょから</button>
+      </div>
+    </footer>
+
+    <div class="toast" id="toast" role="status" hidden></div>
+
+    <!-- 実行結果 -->
+    <section class="sheet" id="sheet" hidden aria-labelledby="sheetTitle">
+      <div class="sheet-card">
+        <p class="sheet-kicker" id="sheetKicker">RUN</p>
+        <h2 id="sheetTitle">うごいた！</h2>
+        <pre class="sheet-code" id="sheetCode"></pre>
+        <p class="sheet-label">画面に出たもの</p>
+        <pre class="sheet-output" id="sheetOutput"></pre>
+        <p class="sheet-note" id="sheetNote" hidden></p>
+        <button class="start-btn" id="againBtn" type="button">もういちど作る</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="../puzzle/vendor/jsQR.js"></script>
+  <script src="../popcorn-localization.js"></script>
+  <script src="read.js"></script>
+</body>
+</html>

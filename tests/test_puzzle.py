@@ -94,3 +94,20 @@ def test_every_card_has_a_sticker():
         head = png.read_bytes()[:24]
         assert (int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")) == (1244, 1323)
         assert f'id="{card["id"]}"' in cut
+
+
+def test_reader_page_points_at_existing_files():
+    read = ROOT / "read"
+    page = (read / "index.html").read_text(encoding="utf-8")
+    for src in ["../puzzle/vendor/jsQR.js", "../popcorn-localization.js", "read.js", "read.css", "../popcorn-logo.png"]:
+        assert src in page
+        assert (read / src).resolve().exists(), src
+    script = (read / "read.js").read_text(encoding="utf-8")
+    for src in ['"../playground-worker.js"', '"../puzzle/puzzle-data.json"']:
+        assert src in script
+        assert (read / src.strip('"')).resolve().exists(), src
+    workflow = (ROOT / ".github" / "workflows" / "playground-pages.yml").read_text(encoding="utf-8")
+    assert '"read/**"' in workflow
+    assert "read" in workflow.split("cp -r", 1)[1].splitlines()[0].split()
+    redirects = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))["redirects"]
+    assert {"source": "/read", "destination": "/read/", "permanent": True} in redirects

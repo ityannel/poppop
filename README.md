@@ -114,6 +114,11 @@ The site has two pages:
   every goal's answer through the interpreter. The camera needs HTTPS or
   `localhost`; without a camera, the on-screen cards work too. `puzzle/vendor/`
   holds jsQR and qrcode-generator unchanged (see its README).
+- `/read/` is the phone reader for the same blocks. It reads one block at a
+  time from the frame in the middle of the screen (the rest is dimmed), plays
+  a sound, vibrates where the phone supports it and runs a light around the
+  frame for each block, then runs the program once the pink end block is read.
+  It uses `puzzle/puzzle-data.json` and the Playground worker.
 
 Start it locally from the repository root:
 

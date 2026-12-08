@@ -10,6 +10,11 @@
       "permanent": true
     },
     {
+      "source": "/read",
+      "destination": "/read/",
+      "permanent": true
+    },
+    {
       "source": "/en",
       "destination": "/en/",
       "permanent": true
