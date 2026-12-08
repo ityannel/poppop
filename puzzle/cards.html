@@ -85,23 +85,48 @@
       text-align: center;
       color: #8a8399;
     }
+    /* ピース形のシール。大きさは tools/build_puzzle_stickers.py の CANVAS_W × BODY_H（mm） */
+    .sheet.stickers {
+      grid-template-columns: repeat(2, 79mm);
+      grid-auto-rows: 84mm;
+      gap: 4mm 6mm;
+    }
+    .sticker {
+      display: block;
+      width: 79mm;
+      height: 84mm;
+      break-inside: avoid;
+    }
+    .guide .modes { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0; }
+    .guide .modes label { font-weight: 400; }
     @page { size: A4 portrait; margin: 8mm; }
     @media print {
       body { background: #fff; }
       .guide { display: none; }
       .sheet { margin: 0; }
       .card:nth-child(9n) { break-after: page; }
+      .sticker:nth-child(6n) { break-after: page; }
     }
   </style>
 </head>
 <body>
   <section class="guide">
     <h1>パズル用カードの印刷</h1>
-    <ul>
+    <div class="modes" role="radiogroup" aria-label="印刷するもの">
+      <label><input type="radio" name="mode" value="stickers" checked> ピース形のシール（展示用）</label>
+      <label><input type="radio" name="mode" value="cards"> シンプルなカード（試し刷り用）</label>
+    </div>
+    <ul id="guideStickers">
+      <li>A4 縦、<b>倍率 100%（実際のサイズ）</b>で印刷してください。1 ページに 6 枚です。</li>
+      <li>A4 のシール用紙に印刷して、厚紙や MDF 板に貼ってから、紺のふちに沿って切ります。</li>
+      <li>レーザーカッターやカッティングマシンで切るときは <a href="stickers/cut.svg" download>ピースの外形（cut.svg）</a> を使えます。並べ方はこのページと違うので、シールを貼ってから位置を合わせてください。</li>
+      <li>デコボコがあるので、値 → 道具 → おわり の順にしかつながりません。つなぎ目の「&gt;&gt;」がそのまま PopCorn のパイプになります。</li>
+    </ul>
+    <ul id="guideCards" hidden>
       <li>A4 縦、<b>倍率 100%（実際のサイズ）</b>で印刷してください。1 ページに 9 枚、トランプくらいの大きさです。</li>
       <li>点線で切ります。厚紙かラミネートにすると、たくさんの人が触っても長持ちします。</li>
-      <li>QR コードの中には「POPCORN-PUZZLE:」とカードの番号だけが入っています。</li>
     </ul>
+    <p>QR コードの中には「POPCORN-PUZZLE:」とカードの番号だけが入っています。</p>
     <p>
       <label for="copies">1 種類あたりの枚数</label>
       <input id="copies" type="number" min="1" max="5" value="1">

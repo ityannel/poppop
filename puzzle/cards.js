@@ -1,4 +1,6 @@
-// 印刷用カードを puzzle-data.json から作る。カードを足したら、このページを開き直すだけで QR も増える。
+// 印刷用カードを puzzle-data.json から作る。
+// シンプルなカードはこのページが QR ごと描くので、カードを足したら開き直すだけで増える。
+// ピース形のシールは tools/build_puzzle_stickers.py で作った stickers/<番号>.png を並べる。
 (() => {
   "use strict";
 
@@ -53,12 +55,30 @@
     return el;
   }
 
+  function stickerElement(card) {
+    const img = document.createElement("img");
+    img.className = "sticker";
+    img.src = `stickers/${card.id}.png`;
+    img.alt = `${KIND_NAME[card.kind]} ${card.id}：${card.code}（${card.label}）`;
+    return img;
+  }
+
+  function currentMode() {
+    const checked = document.querySelector('input[name="mode"]:checked');
+    return checked ? checked.value : "stickers";
+  }
+
   function render() {
     const copies = Math.max(1, Math.min(5, Number(document.getElementById("copies").value) || 1));
+    const mode = currentMode();
     const sheet = document.getElementById("sheet");
     sheet.innerHTML = "";
+    sheet.classList.toggle("stickers", mode === "stickers");
+    document.getElementById("guideStickers").hidden = mode !== "stickers";
+    document.getElementById("guideCards").hidden = mode !== "cards";
+    const make = mode === "stickers" ? stickerElement : cardElement;
     for (const card of data.cards) {
-      for (let i = 0; i < copies; i += 1) sheet.appendChild(cardElement(card));
+      for (let i = 0; i < copies; i += 1) sheet.appendChild(make(card));
     }
   }
 
@@ -67,6 +87,7 @@
     data = await res.json();
     render();
     document.getElementById("copies").addEventListener("change", render);
+    for (const radio of document.querySelectorAll('input[name="mode"]')) radio.addEventListener("change", render);
     document.getElementById("printBtn").addEventListener("click", () => window.print());
   }
 

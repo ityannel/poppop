@@ -81,3 +81,16 @@ def test_pages_deploy_includes_the_puzzle():
     workflow = (ROOT / ".github" / "workflows" / "playground-pages.yml").read_text(encoding="utf-8")
     assert '"puzzle/**"' in workflow
     assert "puzzle" in workflow.split("cp -r", 1)[1].splitlines()[0]
+
+
+def test_every_card_has_a_sticker():
+    # シールは tools/build_puzzle_stickers.py で作る。カードを足したら作り直す
+    stickers = PUZZLE / "stickers"
+    cut = (stickers / "cut.svg").read_text(encoding="utf-8")
+    for card in DATA["cards"]:
+        png = stickers / f"{card['id']}.png"
+        assert png.exists(), f"{png.name} がありません"
+        # PNG の幅と高さ（IHDR）。79mm × 84mm を 400dpi で
+        head = png.read_bytes()[:24]
+        assert (int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")) == (1244, 1323)
+        assert f'id="{card["id"]}"' in cut
