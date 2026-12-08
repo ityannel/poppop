@@ -7,15 +7,17 @@ QR は刷らずに、白いシールに刷って裏に貼る（`../qr-sheet.pdf`
 
 どれも 180 mm 角に入る。ファイルの向きのまま（文字が上、裏が下）で置く。
 
-| ファイル | ピース | 色 |
+| ファイル | ピース | 色（例） |
 |---|---|---|
-| `0-test-blue.stl` | Str, Num, Sum | 青 |
-| `1-blue.stl` | Chars, Unique, Join, Map (Num), Length, Factorial | 青 |
-| `2-blue.stl` | Map (@ * 2), Sort, Reverse, Take (2), First | 青 |
-| `3-yellow.stl` | 2026, "popcorn", [5, 3, 8, 1, 6] | 黄 |
-| `4-pink.stl` | Display. | ピンク |
+| `0-test-blue.stl` | Str, Num, Sum | 色 A |
+| `1-blue.stl` | Chars, Unique, Join, Map (Num), Length, Factorial | 色 A |
+| `2-blue.stl` | Map (@ * 2), Sort, Reverse, Take (2), First | 色 A |
+| `3-yellow.stl` | 2026, "popcorn", [5, 3, 8, 1, 6] | 色 B |
+| `4-pink.stl` | Display. | 色 C（なければ B） |
 
-色はめやす。1 色しかなければ全部同じ色でもよい（形と上の文字で見分けられる）。
+色は手持ちのどれでもよい。全部同じ色でも遊べる（型はつなぎ目の形で決まり、上の文字でピースがわかる）。
+ファイル名の色（blue / yellow / pink）は目印で、その色である必要はない。
+はしに置く値（`3-yellow`）と Display.（`4-pink`）だけでも、道具と別の色にすると、どこから読むかがわかりやすい。
 
 **最初に `0-test-blue` だけ刷って、はまり具合を確かめる。**
 Str の出っぱり（▲）は Num のくぼみに入り、Sum のくぼみには入らないのが正しい。
@@ -27,7 +29,17 @@ Str の出っぱり（▲）は Num のくぼみに入り、Sum のくぼみに�
 - 積層 0.2 mm、壁 3 周、中身 15〜20 %、サポートなし
 - 象の足（1 層目のはみ出し）の補正を 0.1 mm ほど入れると、つなぎ目がきつくなりにくい
   - PrusaSlicer・Bambu Studio・OrcaSlicer は「Elephant foot compensation」、Cura は「Initial Layer Horizontal Expansion」を −0.1
-- 上の文字は本体と同じ色で 0.8 mm 浮き出る。もっと読みやすくしたいときは、刷ったあとで文字の上だけ白のペイントマーカーでなぞる
+- 上の文字は本体と同じ色で 0.8 mm 浮き出る
+
+## 文字だけ別の色にする（できれば）
+
+プリンターが途中で止めてフィラメントを替えられる（一時停止・色替え）なら、
+**6.0 mm まで刷ったところ（31 層目の前、6.2 mm の層）** で替えると、上の文字と >> だけが別の色になる。
+
+- 道具（色 A の本体）は文字を色 B、値（色 B の本体）は逆に文字を色 A にすると、値がはしのピースだと目立つ
+- 入れ方: Bambu Studio・OrcaSlicer はプレビューのつまみを 6.20 mm に合わせて「+」を右クリック →「Add Pause」、
+  PrusaSlicer は「+」で色替え（M600）、Cura は Post Processing の「Filament Change」で Layer 31
+- 替えられないプリンターなら 1 色のままでよい。あとで文字の上だけペイントマーカーでなぞってもよい
 
 ## QR シール
 
