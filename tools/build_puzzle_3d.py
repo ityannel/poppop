@@ -6,9 +6,10 @@ puzzle/kit3d/kit.json のカードごとに puzzle/kit3d/stl/<ID>.stl を書き�
 - ピースは平たいタイル。右に出っぱり（出口）、左にくぼみ（入口）がある。上から押しこんでつなぐ。
 - 出っぱりの頭の形が PopCorn の型になっている。
     ● 数     … まる
-    ▲ 文字   … 横に広い三角
-    [■] 数のリスト   … カッコ（コの字）の中に四角
-    [▲] 文字のリスト … カッコの中に三角
+    ▲ 文字   … 三角（角は丸い）
+    [■] 数のリスト   … 横に広い台（カッコの底）の上に、低い四角
+    [▲] 文字のリスト … 横に広い台の上に、とんがり
+  どこも 4 mm より細くせず、角はすべて丸める（細い腕や鋭い角は、FDM だと折れたりきつくなったりする）。
 - くぼみは、そのピースが受けとれる型の出っぱりを全部重ねた形に、すきま（--clearance）を足したもの。
   だから受けとれない型の出っぱりは、どこかがぶつかって入らない。
   たとえば Sum のくぼみは [■] だけなので、Chars から出てくる [▲] は入らない（文字は足せない）。
@@ -36,8 +37,9 @@ QR の中身は POPCORN-PUZZLE:<ID> で、/read で読める。
 フォルダに要るもの: DotGothic16-Regular.ttf（Google Fonts）
 
 印刷のめやす（FDM、0.4 mm ノズル）: 層 0.2 mm、壁 3 周、充填 20 %、サポートなし。
-値は黄、道具は青、おわりはピンクのフィラメントで刷る。上の文字は本体と同じ色で 0.8 mm 浮き出る。
-すきまはプリンターによって違う。まず 1 組だけ刷って、きつければ --clearance を 0.3〜0.35 にする。
+値は黄、道具は白、おわりはピンクのフィラメントで刷る。上の文字は本体と同じ色で 0.8 mm 浮き出る。
+すきまはプリンターによって違う。まず plates/0-joint-test.stl（つなぎ目だけ）を刷り、
+.25 のくぼみがきつく .35 がちょうどよければ --clearance 0.35 にする。
 """
 
 from __future__ import annotations
@@ -67,45 +69,70 @@ TEXT_H = 0.8  # 上の文字の高さ
 STICKER = 32.0  # 裏に貼る QR シールの一辺（qr-sheet と同じ）
 GUIDE = 33.0  # シールを貼る位置を示す、裏の四すみの L 字の溝（内側の一辺）
 GUIDE_ARM, GUIDE_W, GUIDE_DEPTH = 5.0, 0.8, 0.4
-CLEARANCE = 0.25  # くぼみ側のすきま（片側）
+CLEARANCE = 0.25  # くぼみ側のすきま（片側）。試し刷りでぴったりだった ● に合わせて、どの型もこれ 1 つ
+FOOT = 0.3  # 底の 2 層（0.4 mm）だけ外形をこれだけ細らせる。1 層めが広がる「象の足」でつなぎ目がきつくならないように
 
 # つなぎ目の形（mm）。y=0 がピースのふち、+y が外。x は横（ふちにそって）
+#
+# 決まり（試し刷りで ▲ がきつく、カッコが折れそうだった反省から）
+# - 出っぱりは、どこも 4 mm より細くしない。角はすべて半径 2 mm 以上で丸める（0.4 mm ノズルで 10 本ぶん）。
+#   とがった角は、ノズルの丸みで出っぱり側がふくらみ、くぼみ側は埋まって、すきまが消える。▲ がきつかったのはこれ。
+# - 細い腕やすきまの奥の細い壁（カッコの形）はなくす。型の区別は、形のおおまかな違いだけでつける:
+#     数・文字（1 つの値）… ふちから少し離れた、ひとかたまりの頭。● まる / ▲ 三角
+#     リスト ……………… ふちのすぐ外に横に広い台（カッコの底）。その上に [■] 低い四角 / [▲] 高いとんがり
+# - まちがった型は、どう動かしても 1.5 mm 以上はみ出す（--check で確かめる）。
 J = dict(
-    neck_w=6.0, neck_l=3.5,
-    r=6.6,  # ● 数：まるの半径
-    tw=21.0, th=12.0,  # ▲ 文字：三角の底辺と高さ
-    bw=19.0, bh=2.6, arm=2.4, armh=13.0,  # カッコ（リスト）
-    sq=8.0,  # [■] の中の四角
-    etw=12.0, eth=12.0,  # [▲] の中の三角
+    neck_w=8.0,  # 首の幅
+    list_neck=4.5,  # リストの台が始まるところ（ふちから）
+    one_neck=6.0,  # ● ▲ の頭が始まるところ
+    r=7.5,  # ● まるの半径
+    tw=18.0, th=18.0,  # ▲ 三角の底辺と高さ
+    bw=26.0, bh=5.0,  # リストの台（カッコの底）
+    rw=14.0, rh=5.0,  # [■] 台の上の四角
+    sb=9.0, sh=13.0,  # [▲] 台の上のとんがり（底辺と高さ）
+    round=2.0,  # 出っぱりの角の丸み
+    fillet=2.0,  # 首のつけ根などのへこんだ角の丸み
 )
 TYPES = ("num", "text", "list", "tlist")
 
 
+def _round(g, r):
+    """出た角を半径 r で丸める"""
+    return g.buffer(-r, 64).buffer(r, 64)
+
+
+def _fillet(g, r):
+    """へこんだ角を半径 r で丸める"""
+    return g.buffer(r, 64).buffer(-r, 64)
+
+
 def head(kind: str):
-    y0 = J["neck_l"]
+    r = J["round"]
     if kind == "num":
-        return Point(0, y0 + J["r"] - 0.2).buffer(J["r"], 96)
+        y = J["one_neck"]
+        return Point(0, y + J["r"]).buffer(J["r"], 128)
     if kind == "text":
-        return Polygon([(-J["tw"] / 2, y0), (J["tw"] / 2, y0), (0, y0 + J["th"])])
-    bw, bh, arm, armh = J["bw"], J["bh"], J["arm"], J["armh"]
-    bracket = unary_union([
-        box(-bw / 2, y0, bw / 2, y0 + bh),
-        box(-bw / 2, y0, -bw / 2 + arm, y0 + armh),
-        box(bw / 2 - arm, y0, bw / 2, y0 + armh),
-    ])
+        y = J["one_neck"]
+        return _round(Polygon([(-J["tw"] / 2, y), (J["tw"] / 2, y), (0, y + J["th"])]), r)
+    y0 = J["list_neck"]
+    base = box(-J["bw"] / 2, y0, J["bw"] / 2, y0 + J["bh"])
+    yb = y0 + J["bh"] - 1.0
     if kind == "list":
-        q = J["sq"]
-        inner = box(-q / 2, y0 + bh - 0.3, q / 2, y0 + bh + q)
+        top = box(-J["rw"] / 2, yb, J["rw"] / 2, yb + J["rh"])
     elif kind == "tlist":
-        inner = Polygon([(-J["etw"] / 2, y0 + bh - 0.3), (J["etw"] / 2, y0 + bh - 0.3), (0, y0 + bh + J["eth"])])
+        top = Polygon([(-J["sb"] / 2, yb), (J["sb"] / 2, yb), (0, yb + J["sh"])])
     else:
         raise ValueError(kind)
-    return unary_union([bracket, inner])
+    return _round(unary_union([base, top]), r)
 
 
 def tab(kind: str):
     """出っぱり（ふちの外側の部分）。"""
-    return unary_union([box(-J["neck_w"] / 2, -0.01, J["neck_w"] / 2, J["neck_l"] + 0.5), head(kind)])
+    # 首は頭の中まで通して、首と頭のさかいに小さな角が出ないようにする
+    neck = J["one_neck"] + 3.0 if kind in ("num", "text") else J["list_neck"] + 2.0
+    shape = unary_union([box(-J["neck_w"] / 2, -5.0, J["neck_w"] / 2, neck), head(kind)])
+    shape = _round(_fillet(shape, J["fillet"]), J["round"])
+    return shape.intersection(box(-40, -0.01, 40, 60))
 
 
 def socket(kinds, clearance=CLEARANCE):
@@ -121,9 +148,12 @@ def _place(shape, edge_x):
 def outline(card, clearance=CLEARANCE):
     body = box(0, 0, W, D)
     if card.get("out"):
-        body = body.union(_place(tab(card["out"]), W))
+        # 首のつけ根のへこんだ角も丸める（折れるときはここから）
+        body = _fillet(body.union(_place(tab(card["out"]), W)), J["fillet"])
     if card.get("in"):
         body = body.difference(_place(socket(card["in"], clearance), 0))
+    # くぼみの入口の角とピースの四すみを丸める（相手の首のつけ根の丸みより大きく）
+    body = _round(body, J["fillet"] + clearance + 0.25)
     return orient(body, 1.0)
 
 
@@ -237,8 +267,9 @@ def parts(card, font_path: Path, clearance=CLEARANCE, qr: str | None = None):
         # 裏は平ら。シールの位置だけ、四すみの浅い L 字の溝で示す。
         # くぼみにすると、下向きに刷ったときに天井が 34 mm の橋渡しになって、貼る面が荒れる
         guides = sticker_guides(cx, D / 2)
+        # 底の 2 層は少し細らせる（1 層めのふくらみ＝象の足で、つなぎ目がきつくならないように）
         out = [
-            (shape.difference(guides), 0.0, GUIDE_DEPTH, "body"),
+            (shape.buffer(-FOOT, 64).difference(guides), 0.0, GUIDE_DEPTH, "body"),
             (shape, GUIDE_DEPTH, H, "body"),
         ]
     label, _ = code_label(card, font_path, clearance)
@@ -295,31 +326,49 @@ def write_stl(path: Path, tris, name: str):
 
 # ---------- 確かめ ----------
 
-def overlap(tab_shape, sock, slack=(4.0, 1.5, 4.0)):
-    """出っぱりをくぼみに入れようとして、いちばんうまくいったときにはみ出す面積（mm²）。
-    横に ±4 mm、ふちから 1.5 mm まで離す、±4° 回す、の中で探す。"""
+def _moves(tab_shape, slack=(4.0, 1.5, 4.0), steps=(17, 4, 5)):
+    """出っぱりを、横に ±4 mm、ふちから 1.5 mm まで離す、±4° 回す、の中で動かした形"""
     dxm, dym, rm = slack
-    best = 1e9
-    for r in np.linspace(-rm, rm, 9):
+    for r in np.linspace(-rm, rm, steps[2]):
         tr = affinity.rotate(tab_shape, r, origin=(0, 0))
-        for dx in np.linspace(-dxm, dxm, 33):
-            for dy in np.linspace(-dym, 0.0, 9):
-                best = min(best, affinity.translate(tr, dx, dy).difference(sock).area)
+        for dx in np.linspace(-dxm, dxm, steps[0]):
+            for dy in np.linspace(-dym, 0.0, steps[1]):
+                yield affinity.translate(tr, dx, dy)
+
+
+def overlap(tab_shape, sock):
+    """出っぱりをくぼみに入れようとして、いちばんうまくいったときにはみ出す面積（mm²）。"""
+    return min(t.difference(sock).area for t in _moves(tab_shape))
+
+
+def protrude(tab_shape, sock):
+    """いちばんうまく入れたときに、出っぱりがくぼみからはみ出す深さ（mm）。0 なら入る。"""
+    best = 1e9
+    for t in _moves(tab_shape):
+        out = t.difference(sock)
+        if out.area < 1e-4:
+            return 0.0
+        best = min(best, max(sock.exterior.distance(Point(c)) for g in _polys(out) for c in g.exterior.coords))
     return best
 
 
-def check(cards, clearance=CLEARANCE, need=3.0):
-    """受けとれる型はぴったり入り（はみ出し 0）、受けとれない型は need mm² 以上ぶつかるか。"""
+def check(cards, clearance=CLEARANCE, need=1.5):
+    """受けとれる型はそのまま入り（はみ出し 0）、受けとれない型は need mm 以上はみ出すか。"""
     sockets = sorted({tuple(c["in"]) for c in cards if c.get("in")})
     ok = True
     for kinds in sockets:
         sock = socket(kinds, clearance)
         row = []
         for k in TYPES:
-            a = overlap(tab(k), sock)
-            good = a < 0.01 if k in kinds else a > need
+            if k in kinds:
+                a = tab(k).difference(sock).area
+                good = a < 1e-3
+                row.append(f"{k}: 入る{'' if good else ' ✗'}")
+            else:
+                d = protrude(tab(k), sock)
+                good = d >= need
+                row.append(f"{k}:{d:5.2f}{'' if good else ' ✗'}")
             ok &= good
-            row.append(f"{k}:{a:6.2f}{'' if good else ' ✗'}")
         print(f"{'+'.join(kinds):24s}", "  ".join(row))
     return ok
 
@@ -355,14 +404,68 @@ def qr_sheet(cards, prefix, font_path: Path, path: Path):
 # 1 色のプリンターで、色を替えずに刷るためのプレート（180 mm 角に入る）。
 # プレートごとに 1 色。QR は刷らず、裏にシール（qr-sheet）を貼る。
 PLATES = [
-    ("0-test-blue", ["KT1", "KT2", "KT7"]),  # まず試し刷り: KT1 → KT2 ははまり、KT1 → KT7 ははまらない
-    ("1-blue", ["KT3", "KT4", "KT5", "KT6", "KT8", "KT9"]),
-    ("2-blue", ["KT10", "KT11", "KT12", "KT13", "KT14"]),
-    ("3-yellow", ["KV1", "KV2", "KV3"]),
-    ("4-pink", ["D"]),
+    ("1-white", ["KT1", "KT2", "KT7", "KT3", "KT4", "KT5"]),  # KT1 → KT2 ははまり、KT1 → KT7 ははまらない
+    ("2-white", ["KT6", "KT8", "KT9", "KT10", "KT11", "KT12"]),
+    ("3-white", ["KT13", "KT14"]),
+    ("4-yellow", ["KV1", "KV2", "KV3"]),
+    ("5-pink", ["D"]),
 ]
-PLATE_GAP = 8.0
-COLOR = {"value": "yellow", "tool": "blue", "end": "pink"}
+PLATE_GAP = 6.0
+COLOR = {"value": "yellow", "tool": "white", "end": "pink"}
+
+# つなぎ目だけの試し刷り（0-joint-test.stl）。型ごとに 1 行: 出っぱり 1 つと、すきま 2 とおりのくぼみ
+SYMBOL = {"num": "●", "text": "▲", "list": "[■]", "tlist": "[▲]"}
+TEST_CLEARANCES = (CLEARANCE, CLEARANCE + 0.1)
+COUPON_D = 36.0
+
+
+def _label(text, font_path: Path, cx, cy, px):
+    shape, _, _ = pixel_text(text, font_path, 16)
+    shape = affinity.scale(shape, px, -px, origin=(0, 0))
+    minx, miny, maxx, maxy = shape.bounds
+    return affinity.translate(shape, cx - (minx + maxx) / 2, cy - (miny + maxy) / 2)
+
+
+def coupon(kind, font_path: Path, clearance=None):
+    """試し刷り用の小片。clearance を渡さなければ出っぱり、渡せばそのすきまのくぼみ。(外形, 上の文字)"""
+    def place(g, x):
+        return affinity.affine_transform(g, [0, 1, -1, 0, x, COUPON_D / 2])
+
+    if clearance is None:
+        w = 18.0
+        body = _fillet(box(0, 0, w, COUPON_D).union(place(tab(kind), w)), J["fillet"])
+        body = _round(body, J["fillet"] + CLEARANCE + 0.25)
+        text = _label(SYMBOL[kind], font_path, w / 2, COUPON_D / 2, 0.45)
+    else:
+        w = 40.0
+        hole = place(socket([kind], clearance), 0)
+        body = _round(box(0, 0, w, COUPON_D).difference(hole), J["fillet"] + clearance + 0.25)
+        cx = (hole.intersection(box(0, 0, w, COUPON_D)).bounds[2] + w) / 2
+        text = unary_union([_label(SYMBOL[kind], font_path, cx, COUPON_D * 0.68, 0.4),
+                            _label(f"{clearance:.2f}"[1:], font_path, cx, COUPON_D * 0.3, 0.4)])
+    return orient(body, 1.0), text
+
+
+def joint_test(font_path: Path, path: Path):
+    """0-joint-test.stl: 4 行（● ▲ [■] [▲]）× 出っぱり 1 つ ＋ くぼみ 2 つ（すきま .25 / .35）"""
+    tris = []
+    for row, kind in enumerate(TYPES):
+        x = 0.0
+        y = -row * (COUPON_D + 8.0)
+        for c in (None, *TEST_CLEARANCES):
+            body, text = coupon(kind, font_path, c)
+            minx, _, maxx, _ = body.bounds
+            dx = x - minx
+            for geom, z0, z1 in ((body.buffer(-FOOT, 64), 0.0, GUIDE_DEPTH), (body, GUIDE_DEPTH, H), (text, H, H + TEXT_H)):
+                tris += extrude(affinity.translate(geom, dx, y), z0, z1)
+            x += maxx - minx + 8.0
+    xs = [v[0] for t in tris for v in t]; ys = [v[1] for t in tris for v in t]
+    cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
+    tris = [[(x - cx, y - cy, z) for x, y, z in t] for t in tris]
+    size = (max(xs) - min(xs), max(ys) - min(ys))
+    assert max(size) <= 180, size
+    write_stl(path, tris, "popcorn joint test")
+    return [round(v, 1) for v in size]
 
 
 def plates(cards, font_path: Path, out: Path, clearance=CLEARANCE):
@@ -371,7 +474,9 @@ def plates(cards, font_path: Path, out: Path, clearance=CLEARANCE):
     out.mkdir(parents=True, exist_ok=True)
     listed = [cid for _, ids in PLATES for cid in ids]
     assert sorted(listed) == sorted(by_id), "プレートに入っていないピースがある"
-    info = []
+    info = [{"plate": "0-joint-test", "pieces": [], "color": COLOR["tool"],
+             "size_mm": joint_test(font_path, out / "0-joint-test.stl")}]
+    print("0-joint-test", info[0]["size_mm"])
     for name, ids in PLATES:
         colors = {COLOR[by_id[i]["kind"]] for i in ids}
         assert len(colors) == 1, f"{name}: 色のちがうピースがまざっている"

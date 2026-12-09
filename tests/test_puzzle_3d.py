@@ -127,7 +127,7 @@ def test_plates_hold_every_piece_once_in_one_color():
     assert sorted(ids) == sorted(c["id"] for c in KIT["cards"])
     for p in info:
         assert max(p["size_mm"]) <= 180
-        assert p["color"] in ("blue", "yellow", "pink")
+        assert p["color"] in ("white", "yellow", "pink")
         data = (ROOT / "puzzle" / "kit3d" / "plates" / f"{p['plate']}.stl").read_bytes()
         n = int.from_bytes(data[80:84], "little")
         assert n > 100 and len(data) == 84 + 50 * n
@@ -146,11 +146,28 @@ def test_wrong_shapes_do_not_fit():
     sys.path.insert(0, str(ROOT / "tools"))
     import build_puzzle_3d as b
 
+    # 受けとれる型はそのまま入り、受けとれない型は、どう動かしても 1.5 mm 以上はみ出す
     for kinds in {tuple(c["in"]) for c in KIT["cards"] if c.get("in")}:
         sock = b.socket(kinds)
         for k in b.TYPES:
-            area = b.overlap(b.tab(k), sock)
             if k in kinds:
-                assert area < 0.01, (kinds, k, area)
+                assert b.tab(k).difference(sock).area < 1e-3, (kinds, k)
             else:
-                assert area > 3.0, (kinds, k, area)
+                assert b.protrude(b.tab(k), sock) >= 1.5, (kinds, k)
+
+
+def test_joints_have_no_thin_parts():
+    # 出っぱりは、直径 4 mm の円が入らないほど細いところがない（ノズル 0.4 mm で 10 本ぶん）。
+    # ピースのふちにつながるところ（y < 1）は除く
+    pytest.importorskip("shapely")
+    import sys
+
+    from shapely.geometry import box
+
+    sys.path.insert(0, str(ROOT / "tools"))
+    import build_puzzle_3d as b
+
+    for k in b.TYPES:
+        t = b.tab(k)
+        thin = t.difference(t.buffer(-1.99, 64).buffer(1.99, 64)).intersection(box(-30, 1, 30, 40))
+        assert thin.buffer(-0.1).is_empty, (k, thin.area)  # 計算の誤差の細い帯だけは残る
