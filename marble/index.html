@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PopCorn ビー玉コース（試作）</title>
+<style>
+body{margin:0;background:#fff6e3;color:#13204a;font-family:"DotGothic16",system-ui,sans-serif;text-align:center}
+canvas,video{max-width:100%;border:3px solid #13204a;background:#222}
+button{font:inherit;font-size:1.1em;margin:6px;padding:10px 16px;border:3px solid #13204a;background:#fff;cursor:pointer}
+#log{font-size:.95em;min-height:3em;padding:6px}
+</style></head><body>
+<h1>ビー玉コース（試作）</h1>
+<p>色つきの玉を見つけて、玉の上にプログラムの値を重ねます。<br>プログラム: <b>[5, 3, 8, 1, 6] &gt;&gt; Sort &gt;&gt; Take (2) &gt;&gt; Sum</b></p>
+<div><button id="sim">ためし（シミュレーション）</button><button id="cam">カメラで見る</button></div>
+<div><canvas id="c" width="640" height="300"></canvas></div>
+<p id="log"></p>
+<video id="v" playsinline muted hidden></video>
+<script>
+// 玉 = 色。値はプログラムの入力リストの順に割り当てる
+const BALLS = [
+  {name:"赤", rgb:[230,50,50], value:5},
+  {name:"青", rgb:[50,100,230], value:3},
+  {name:"緑", rgb:[40,180,80], value:8},
+  {name:"黄", rgb:[240,200,30], value:1},
+  {name:"桃", rgb:[240,90,170], value:6},
+];
+const TAKE = 2;
+// ---- プログラム（Sort >> Take(2) >> Sum）。玉ごとに「Take を通れるか」を決める ----
+const sorted = [...BALLS].sort((a, b) => a.value - b.value);
+const passed = new Set(sorted.slice(0, TAKE).map((b) => b.name));
+const answer = sorted.slice(0, TAKE).reduce((s, b) => s + b.value, 0);
+// ---- 色の判定（画面の色が玉の色に近い点の重心）----
+function track(img, w, h) {
+  const out = {};
+  for (const b of BALLS) {
+    let n = 0, sx = 0, sy = 0;
+    for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) {
+      const i = (y * w + x) * 4;
+      const d = Math.abs(img[i] - b.rgb[0]) + Math.abs(img[i + 1] - b.rgb[1]) + Math.abs(img[i + 2] - b.rgb[2]);
+      if (d < 90) { n++; sx += x; sy += y; }
+    }
+    if (n > 12) out[b.name] = { x: sx / n, y: sy / n, n };
+  }
+  return out;
+}
+const c = document.getElementById("c"), g = c.getContext("2d", { willReadFrequently: true });
+const off = document.createElement("canvas"); off.width = c.width; off.height = c.height;
+const og = off.getContext("2d", { willReadFrequently: true });
+let source = null, t0 = 0;
+function drawSim(t) { // 傾いたコースを玉が転がる絵（カメラのかわり）
+  og.fillStyle = "#333"; og.fillRect(0, 0, 640, 300);
+  og.fillStyle = "#555"; og.fillRect(20, 120, 600, 70);
+  BALLS.forEach((b, i) => {
+    const run = Math.max(0, t - i * 0.9);
+    const rank = sorted.indexOf(b); // 小さい順
+    const x = 40 + run * run * 120 + run * 40;
+    const stop = rank >= TAKE ? Math.min(x, 400 - (rank - TAKE) * 32) : Math.min(x, 600 - rank * 32); // 仕切りで止まる / 奥にたまる
+    og.fillStyle = `rgb(${b.rgb})`; og.beginPath(); og.arc(stop, 155, 14, 0, 7); og.fill();
+  });
+  og.fillStyle = "#fff"; og.fillRect(410, 105, 6, 100); // 仕切り
+}
+function frame(ts) {
+  if (!source) return;
+  if (source === "sim") drawSim((ts - t0) / 1000 % 9);
+  else og.drawImage(document.getElementById("v"), 0, 0, 640, 300);
+  g.drawImage(off, 0, 0);
+  const img = og.getImageData(0, 0, 640, 300).data;
+  const found = track(img, 640, 300);
+  g.font = "bold 22px DotGothic16, sans-serif"; g.textAlign = "center";
+  let line = [];
+  for (const b of BALLS) {
+    const f = found[b.name]; if (!f) continue;
+    const ok = passed.has(b.name);
+    const past = f.x > 416;
+    const txt = past && !ok ? "×" : String(b.value);
+    g.fillStyle = "#fff"; g.strokeStyle = "#13204a"; g.lineWidth = 4;
+    g.strokeText(txt, f.x, f.y - 24); g.fillText(txt, f.x, f.y - 24);
+    line.push(`${b.name}=${b.value}${past ? (ok ? "（通過）" : "（止められた）") : ""}`);
+  }
+  document.getElementById("log").textContent = line.join("　") + `　／ こたえ ${answer}`;
+  requestAnimationFrame(frame);
+}
+document.getElementById("sim").onclick = () => { source = "sim"; t0 = performance.now(); requestAnimationFrame(frame); };
+document.getElementById("cam").onclick = async () => {
+  const v = document.getElementById("v");
+  v.srcObject = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } } });
+  await v.play(); source = "cam"; requestAnimationFrame(frame);
+};
+</script></body></html>
