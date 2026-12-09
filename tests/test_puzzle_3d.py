@@ -56,7 +56,11 @@ def test_kit_cards_are_well_formed():
 
 
 @pytest.mark.parametrize("card", [c for c in KIT["cards"] if c["kind"] != "end"], ids=lambda c: c["id"])
-def test_shape_matches_what_popcorn_really_returns(tmp_path, capsys, card):
+def test_shape_matches_what_popcorn_really_returns(tmp_path, capsys, monkeypatch, card):
+    # Input のピースは、来た人が入れた文字を返す
+    import io
+
+    monkeypatch.setattr("sys.stdin", io.StringIO("popcorn\n"))
     # 出口の形どおりの値が出てくるか。例の値を入口に入れて、出てきたものの形を見る。
     # （Display は "12" も 12 も 12 と出すので、文字は「リストでない」ことだけ見る。
     #   "pop" >> Num のように中身しだいで止まる場合は、形では防げない）
@@ -200,3 +204,12 @@ def test_plates_and_docs_have_no_yellow():
     for path in (kit3d / "plates" / "PRINT.md", kit3d / "README.md", kit3d / "plates" / "plates.json"):
         text = path.read_text(encoding="utf-8")
         assert "黄" not in text and "yellow" not in text, path
+
+
+def test_there_is_an_input_piece():
+    # 値のピースには、来た人が文字を入れる Input もある（/read が入力らんを出す）
+    inputs = [c for c in KIT["cards"] if c["kind"] == "value" and "Input" in c["code"]]
+    assert len(inputs) == 1 and inputs[0]["out"] == "text"
+    read_js = (ROOT / "read" / "read.js").read_text(encoding="utf-8")
+    assert 'm.type === "input"' in read_js and "input-result" in read_js
+    assert 'id="sheetInput"' in (ROOT / "read" / "index.html").read_text(encoding="utf-8")

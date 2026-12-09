@@ -300,11 +300,35 @@
       } else if (m.type === "result") {
         finish(m);
       } else if (m.type === "input") {
-        worker.postMessage({ type: "input-result", id: m.id, value: "" });
+        askInput(m.id, m.prompt);
       }
     });
     // 先にインタプリタを起こしておく（読み終わってから待たせないため）
     worker.postMessage({ type: "validate-source", source: "1.", requestId: "warmup" });
+  }
+
+  // Input のピース: 入力を待つあいだ、結果の画面に入力らんを出す
+  let pendingInput = null;
+
+  function askInput(id, prompt) {
+    pendingInput = id;
+    lastActionAt = Date.now();
+    $("sheetTitle").textContent = "入力を待っています";
+    $("sheetOutput").textContent = stdout.join("\n");
+    $("sheetInputLabel").textContent = prompt && prompt !== "?" ? `「${prompt}」を入れてね` : "ことばを入れてね";
+    $("sheetInput").hidden = false;
+    const box = $("sheetInputBox");
+    box.value = "";
+    box.focus();
+  }
+
+  function answerInput(value) {
+    if (pendingInput === null) return;
+    worker.postMessage({ type: "input-result", id: pendingInput, value });
+    pendingInput = null;
+    lastActionAt = Date.now();
+    $("sheetInput").hidden = true;
+    $("sheetTitle").textContent = "PopCorn が動いています";
   }
 
   function highlight(source) {
@@ -352,6 +376,8 @@
 
   function finish(m) {
     running = false;
+    pendingInput = null;
+    $("sheetInput").hidden = true;
     lastActionAt = Date.now();
     const output = stdout.join("\n").replace(/\s+$/, "");
     const note = $("sheetNote");
@@ -412,6 +438,8 @@
 
   // 途中で止まった組み立てや、出しっぱなしの結果を片づける
   function checkIdle() {
+    // 入力しないまま離れたら、空の入力で進めて片づける
+    if (pendingInput !== null && Date.now() - lastActionAt > RESULT_RESET_MS) answerInput("");
     if (running || !reads.length) return;
     const idle = Date.now() - lastActionAt;
     if (!$("sheet").hidden) {
@@ -545,6 +573,10 @@
     $("undoBtn").addEventListener("click", () => { reads.pop(); lastRead = { id: null, at: 0 }; lastActionAt = Date.now(); renderProgram(); });
     $("clearBtn").addEventListener("click", reset);
     $("againBtn").addEventListener("click", reset);
+    $("sheetInput").addEventListener("submit", (event) => {
+      event.preventDefault();
+      answerInput($("sheetInputBox").value);
+    });
     window.addEventListener("resize", sizeRing);
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState !== "visible") return;

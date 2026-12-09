@@ -13,7 +13,7 @@
 | `1-blue.stl` | Str, Num, Sum, Chars, Unique, Join | 青 | 白 |
 | `2-blue.stl` | Map (Num), Length, Factorial, Map (@ * 2), Sort, Reverse | 青 | 白 |
 | `3-blue.stl` | Take (2), First | 青 | 白 |
-| `4-green.stl` | 2026, "popcorn", [5, 3, 8, 1, 6] | 緑 | 白 |
+| `4-green.stl` | 2026, "popcorn", [5, 3, 8, 1, 6], "?" >> Input | 緑 | 白 |
 | `5-pink.stl` | Display. | ピンク | 白 |
 
 学校のプリンターにあるのは青・白・緑・ピンク。本体は 値＝緑、道具＝青、おわり＝ピンクで、白は文字だけ。

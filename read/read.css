@@ -460,6 +460,17 @@ b { font-weight: 400; color: var(--pink); }
 
 .sheet-note { margin: 0 0 14px; font-size: 15px; }
 
+.sheet-input { margin: 0 0 14px; }
+.sheet-input-row { display: flex; gap: 8px; }
+.sheet-input input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border: var(--line);
+  font: 400 22px/1.3 var(--mono);
+}
+.sheet-input .start-btn { flex: none; }
+
 .burst {
   position: fixed;
   z-index: 10;

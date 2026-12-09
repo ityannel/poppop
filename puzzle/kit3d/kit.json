@@ -10,6 +10,7 @@
     { "id": "KV1", "kind": "value", "code": "2026",            "label": "数",           "out": "num" },
     { "id": "KV2", "kind": "value", "code": "\"popcorn\"",     "label": "文字",         "out": "text" },
     { "id": "KV3", "kind": "value", "code": "[5, 3, 8, 1, 6]", "label": "数のリスト",   "out": "list" },
+    { "id": "KV4", "kind": "value", "code": "\"?\" >> Input", "label": "入力した文字", "out": "text" },
     { "id": "KT1",  "kind": "tool", "code": ">> Str",         "label": "文字にする",       "in": ["num"],                   "out": "text" },
     { "id": "KT2",  "kind": "tool", "code": ">> Num",         "label": "数にする",         "in": ["text"],                  "out": "num" },
     { "id": "KT3",  "kind": "tool", "code": ">> Chars",       "label": "1 文字ずつに分ける", "in": ["text"],                  "out": "tlist" },

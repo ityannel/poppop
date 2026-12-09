@@ -463,7 +463,7 @@ PLATES = [
     ("1-blue", ["KT1", "KT2", "KT7", "KT3", "KT4", "KT5"]),  # KT1 → KT2 ははまり、KT1 → KT7 ははまらない
     ("2-blue", ["KT6", "KT8", "KT9", "KT10", "KT11", "KT12"]),
     ("3-blue", ["KT13", "KT14"]),
-    ("4-green", ["KV1", "KV2", "KV3"]),
+    ("4-green", ["KV1", "KV2", "KV3", "KV4"]),
     ("5-pink", ["D"]),
 ]
 PLATE_GAP = 6.0

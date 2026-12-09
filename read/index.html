@@ -76,6 +76,14 @@
         <pre class="sheet-code" id="sheetCode"></pre>
         <p class="sheet-label">画面に出たもの</p>
         <pre class="sheet-output" id="sheetOutput"></pre>
+        <!-- Input のピース: PopCorn が入力を待っているあいだだけ出す -->
+        <form class="sheet-input" id="sheetInput" hidden>
+          <label class="sheet-label" id="sheetInputLabel" for="sheetInputBox"></label>
+          <div class="sheet-input-row">
+            <input id="sheetInputBox" type="text" autocomplete="off" autocapitalize="off" enterkeyhint="done">
+            <button class="start-btn" type="submit">OK</button>
+          </div>
+        </form>
         <p class="sheet-note" id="sheetNote" hidden></p>
         <button class="start-btn" id="againBtn" type="button">もういちど作る</button>
       </div>
