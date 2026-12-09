@@ -91,7 +91,7 @@ def overview_png(path: Path, cards, font, ui, small):
     by_id = {c["id"]: c for c in cards}
     s = 3.7
     side = 180 * s
-    names = [("0-joint-test", [], b.COLOR["tool"])] + [(n, ids, b.COLOR[by_id[ids[0]]["kind"]]) for n, ids in b.PLATES]
+    names = [(f"0-joint-test-{b.PLATE_TAG}", [], b.COLOR["tool"])] + [(f"{n}-{b.PLATE_TAG}", ids, b.COLOR[by_id[ids[0]]["kind"]]) for n, ids in b.PLATES]
     img = Image.new("RGB", (int(len(names) * (side + 40) + 40), int(side + 200)), CREAM)
     d = ImageDraw.Draw(img)
     for n, (name, ids, color) in enumerate(names):

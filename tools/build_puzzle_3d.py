@@ -40,7 +40,7 @@ QR の中身は POPCORN-PUZZLE:<ID> で、/read で読める。
 印刷のめやす（FDM、0.4 mm ノズル）: 層 0.2 mm、壁 3 周、充填 20 %、サポートなし。
 本体は 値＝緑、道具＝青、おわり＝ピンク。白は上の文字だけに使う（学校のプリンターにあるのは青・白・緑・ピンク）。
 上の文字は 6.2 mm の層の前でフィラメントを白に替えて刷る。文字は 0.8 mm 浮き出る。
-すきまはプリンターによって違う。まず plates/0-joint-test.stl（つなぎ目だけ）を刷り、
+すきまはプリンターによって違う。まず plates/0-joint-test-mini-v2.stl か 0-joint-test-v2.stl（つなぎ目だけ）を刷り、
 .35 のくぼみがちょうどよいか見る（試し刷りでは .35 がちょうどよかった）。合わなければ --clearance .30 や .40 で作り直す。
 """
 
@@ -467,6 +467,7 @@ PLATES = [
     ("4-green", ["KV1", "KV2", "KV3", "KV4"]),
     ("5-pink", ["D"]),
 ]
+PLATE_TAG = "v2"  # プレートのファイル名につける版。ピースの形やすきまを変えたら上げる（古いファイルが新しいピースとまざらないように）
 PLATE_GAP = 6.0  # プレートの上で、ピースとピースのあいだ（出っぱりもふくめて）の最小のすきま
 
 
@@ -523,13 +524,15 @@ def coupon(kind, font_path: Path, clearance=None):
     return orient(body, 1.0), text
 
 
-def joint_test(font_path: Path, path: Path):
-    """0-joint-test.stl: 4 行（● ▲ [■] [▲]）× 出っぱり 1 つ ＋ くぼみ 3 つ（すきま .30 / .35 / .40）"""
+def joint_test(font_path: Path, path: Path, clearances=None):
+    """0-joint-test-v2.stl: 4 行（● ▲ [■] [▲]）× 出っぱり 1 つ ＋ くぼみ 3 つ（すきま .30 / .35 / .40）。
+    clearances を 1 つだけ渡すと mini（くぼみ 1 つ、小さくて早く刷れる）"""
+    clearances = clearances or TEST_CLEARANCES
     tris = []
     for row, kind in enumerate(TYPES):
         x = 0.0
         y = -row * (COUPON_D + 8.0)
-        for c in (None, *TEST_CLEARANCES):
+        for c in (None, *clearances):
             body, text = coupon(kind, font_path, c)
             minx, _, maxx, _ = body.bounds
             dx = x - minx
@@ -551,9 +554,16 @@ def plates(cards, font_path: Path, out: Path, clearance=CLEARANCE):
     out.mkdir(parents=True, exist_ok=True)
     listed = [cid for _, ids in PLATES for cid in ids]
     assert sorted(listed) == sorted(by_id), "プレートに入っていないピースがある"
-    info = [{"plate": "0-joint-test", "pieces": [], "color": COLOR["tool"], "text": TEXT_COLOR,
-             "size_mm": joint_test(font_path, out / "0-joint-test.stl")}]
-    print("0-joint-test", info[0]["size_mm"])
+    tag = PLATE_TAG
+    info = []
+    for stem, cl in ((f"0-joint-test-mini-{tag}", (clearance,)), (f"0-joint-test-{tag}", None)):
+        info.append({"plate": stem, "version": tag, "pieces": [], "color": COLOR["tool"], "text": TEXT_COLOR,
+                     "size_mm": joint_test(font_path, out / f"{stem}.stl", cl)})
+        print(stem, info[-1]["size_mm"])
+    keep = {f"{stem}.stl" for stem in [i["plate"] for i in info]} | {f"{n}-{tag}.stl" for n, _ in PLATES}
+    for old in out.glob("*.stl"):  # 古い版のファイルが残って、まざらないように
+        if old.name not in keep:
+            old.unlink()
     for name, ids in PLATES:
         colors = {COLOR[by_id[i]["kind"]] for i in ids}
         assert len(colors) == 1, f"{name}: 色のちがうピースがまざっている"
@@ -571,8 +581,9 @@ def plates(cards, font_path: Path, out: Path, clearance=CLEARANCE):
         tris = [[(x - cx, y - cy, z) for x, y, z in t] for t in tris]
         size = (max(xs) - min(xs), max(ys) - min(ys))
         assert max(size) <= 180, f"{name} が 180 mm に入らない: {size}"
-        write_stl(out / f"{name}.stl", tris, f"popcorn plate {name}")
-        info.append({"plate": name, "pieces": ids, "color": colors.pop(), "text": TEXT_COLOR, "size_mm": [round(v, 1) for v in size]})
+        stem = f"{name}-{tag}"
+        write_stl(out / f"{stem}.stl", tris, f"popcorn plate {stem}")
+        info.append({"plate": stem, "version": tag, "pieces": ids, "color": colors.pop(), "text": TEXT_COLOR, "size_mm": [round(v, 1) for v in size]})
         print(name, ids, info[-1]["color"], info[-1]["size_mm"])
     (out / "plates.json").write_text(json.dumps(info, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return info

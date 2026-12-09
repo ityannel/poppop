@@ -1,6 +1,18 @@
 [
   {
-    "plate": "0-joint-test",
+    "plate": "0-joint-test-mini-v2",
+    "version": "v2",
+    "pieces": [],
+    "color": "blue",
+    "text": "white",
+    "size_mm": [
+      83.0,
+      168.0
+    ]
+  },
+  {
+    "plate": "0-joint-test-v2",
+    "version": "v2",
     "pieces": [],
     "color": "blue",
     "text": "white",
@@ -10,7 +22,8 @@
     ]
   },
   {
-    "plate": "1-blue",
+    "plate": "1-blue-v2",
+    "version": "v2",
     "pieces": [
       "KT1",
       "KT2",
@@ -27,7 +40,8 @@
     ]
   },
   {
-    "plate": "2-blue",
+    "plate": "2-blue-v2",
+    "version": "v2",
     "pieces": [
       "KT6",
       "KT8",
@@ -44,7 +58,8 @@
     ]
   },
   {
-    "plate": "3-blue",
+    "plate": "3-blue-v2",
+    "version": "v2",
     "pieces": [
       "KT13",
       "KT14"
@@ -57,7 +72,8 @@
     ]
   },
   {
-    "plate": "4-green",
+    "plate": "4-green-v2",
+    "version": "v2",
     "pieces": [
       "KV1",
       "KV2",
@@ -72,7 +88,8 @@
     ]
   },
   {
-    "plate": "5-pink",
+    "plate": "5-pink-v2",
+    "version": "v2",
     "pieces": [
       "D"
     ],

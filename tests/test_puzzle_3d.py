@@ -231,3 +231,21 @@ def test_pieces_on_a_plate_stay_apart():
         for i, p in enumerate(placed):
             for q in placed[i + 1:]:
                 assert p.distance(q) >= b.PLATE_GAP - 1e-6, (name, p.distance(q))
+
+
+def test_plate_files_all_carry_the_current_version():
+    # 古い版のプレート（つなぎ目の形がちがう）を新しいピースとまぜて刷らないように、
+    # プレートのファイル名には版（-v2 など）がつき、plates/ には今の版のファイルしかない
+    sys_path = ROOT / "tools"
+    import sys
+
+    sys.path.insert(0, str(sys_path))
+    pytest.importorskip("shapely")
+    import build_puzzle_3d as b
+
+    folder = ROOT / "puzzle" / "kit3d" / "plates"
+    info = json.loads((folder / "plates.json").read_text(encoding="utf-8"))
+    names = {p["plate"] for p in info}
+    assert all(n.endswith("-" + b.PLATE_TAG) for n in names)
+    assert {f.stem for f in folder.glob("*.stl")} == names
+    assert (folder / "PRINT.md").read_text(encoding="utf-8").count("-" + b.PLATE_TAG + ".stl") >= 7
