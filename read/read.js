@@ -450,22 +450,29 @@
   }
 
   // ---------- カメラ ----------
-  async function start() {
+  let facing = "environment";
+  try { if (new URLSearchParams(location.search).get("cam") === "front") facing = "user"; } catch { /* そのまま */ }
+
+  async function start(mode) {
+    facing = mode === "user" ? "user" : "environment";
     ensureAudio();
     $("startBtn").disabled = true;
+    $("startFrontBtn").disabled = true;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       $("startNote").textContent = "この端末ではカメラが使えません。https のページで開いているか確かめてね。";
       $("startBtn").disabled = false;
+      $("startFrontBtn").disabled = false;
       return;
     }
     try {
       stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+        video: { facingMode: { ideal: facing }, width: { ideal: 1920 }, height: { ideal: 1080 } },
         audio: false,
       });
     } catch {
       $("startNote").textContent = "カメラを使えませんでした。ブラウザの設定でカメラを「許可」してね。";
       $("startBtn").disabled = false;
+      $("startFrontBtn").disabled = false;
       return;
     }
     $("start").hidden = true;
@@ -522,10 +529,24 @@
     ctx.drawImage(video, c.x, c.y, c.w, c.h, 0, 0, canvas.width, canvas.height);
     if (detector) {
       const codes = await detector.detect(canvas);
-      return codes.length ? codes.map((code) => code.rawValue) : null;
+      if (codes.length) return codes.map((code) => code.rawValue);
+      if (facing !== "user") return null;
     }
     const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
-    const code = window.jsQR(image.data, image.width, image.height, { inversionAttempts: "dontInvert" });
+    if (!window.jsQR) return null;
+    let code = window.jsQR(image.data, image.width, image.height, { inversionAttempts: "dontInvert" });
+    if (!code && facing === "user") {
+      // インカメは鏡写しになることがあるので、左右を反転した絵でも試す
+      const flipped = document.createElement("canvas");
+      flipped.width = canvas.width;
+      flipped.height = canvas.height;
+      const fctx = flipped.getContext("2d");
+      fctx.translate(flipped.width, 0);
+      fctx.scale(-1, 1);
+      fctx.drawImage(canvas, 0, 0);
+      const fi = fctx.getImageData(0, 0, flipped.width, flipped.height);
+      code = window.jsQR(fi.data, fi.width, fi.height, { inversionAttempts: "dontInvert" });
+    }
     return code ? [code.data] : null;
   }
 
@@ -569,7 +590,9 @@
     renderProgram();
     startWorker();
 
-    $("startBtn").addEventListener("click", start);
+    $("startBtn").addEventListener("click", () => start("environment"));
+    $("startFrontBtn").addEventListener("click", () => start("user"));
+    if (facing === "user") $("startBtn").textContent = "うしろカメラではじめる";
     $("undoBtn").addEventListener("click", () => { reads.pop(); lastRead = { id: null, at: 0 }; lastActionAt = Date.now(); renderProgram(); });
     $("clearBtn").addEventListener("click", reset);
     $("againBtn").addEventListener("click", reset);

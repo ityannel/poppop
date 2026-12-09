@@ -485,3 +485,5 @@ b { font-weight: 400; color: var(--pink); }
 @media (prefers-reduced-motion: reduce) {
   .frame, .frame.shake { animation: none; }
 }
+
+.start-btn-sub { margin-top: 12px; background: #fff; font-size: 0.9em; }
