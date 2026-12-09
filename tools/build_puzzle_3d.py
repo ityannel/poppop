@@ -84,14 +84,16 @@ FOOT = 0.3  # 底の 2 層（0.4 mm）だけ外形をこれだけ細らせる。
 J = dict(
     neck_w=8.0,  # 首の幅
     list_neck=4.5,  # リストの台が始まるところ（ふちから）
-    one_neck=6.0,  # ● ▲ の頭が始まるところ
+    one_neck=4.5,  # ● ▲ の頭が始まるところ（リストの台と同じ）
     r=7.5,  # ● まるの半径
+    flat=12.0,  # ● の下の平らなところの幅
     tw=18.0, th=18.0,  # ▲ 三角の底辺と高さ
     bw=26.0, bh=5.0,  # リストの台（カッコの底）
     rw=14.0, rh=5.0,  # [■] 台の上の四角
     sb=9.0, sh=13.0,  # [▲] 台の上のとんがり（底辺と高さ）
     round=2.0,  # 出っぱりの角の丸み
-    fillet=2.0,  # 首のつけ根などのへこんだ角の丸み
+    fillet=2.0,  # 首と頭のさかいの、へこんだ角の丸み
+    base=1.0,  # 首がピースのふちにつながるところの丸み（大きいと、相手のくぼみの入口も大きく削ることになる）
 )
 TYPES = ("num", "text", "list", "tlist")
 
@@ -109,8 +111,10 @@ def _fillet(g, r):
 def head(kind: str):
     r = J["round"]
     if kind == "num":
+        # まるの下を平らにする（どの型も、ふちに近い側は同じ高さの平らな面で、くぼみの「肩」に引っかかる）
         y = J["one_neck"]
-        return Point(0, y + J["r"]).buffer(J["r"], 128)
+        return _round(unary_union([Point(0, y + J["r"]).buffer(J["r"], 128),
+                                   box(-J["flat"] / 2, y, J["flat"] / 2, y + J["r"])]), r)
     if kind == "text":
         y = J["one_neck"]
         return _round(Polygon([(-J["tw"] / 2, y), (J["tw"] / 2, y), (0, y + J["th"])]), r)
@@ -149,11 +153,12 @@ def outline(card, clearance=CLEARANCE):
     body = box(0, 0, W, D)
     if card.get("out"):
         # 首のつけ根のへこんだ角も丸める（折れるときはここから）
-        body = _fillet(body.union(_place(tab(card["out"]), W)), J["fillet"])
+        body = _fillet(body.union(_place(tab(card["out"]), W)), J["base"])
     if card.get("in"):
         body = body.difference(_place(socket(card["in"], clearance), 0))
-    # くぼみの入口の角とピースの四すみを丸める（相手の首のつけ根の丸みより大きく）
-    body = _round(body, J["fillet"] + clearance + 0.25)
+    # くぼみの入口の角とピースの四すみを丸める（相手の首のつけ根の丸みより少し大きく）。
+    # 大きくしすぎると、入口の両わきの「肩」（出っぱりの頭を引っかけて抜けなくするところ）まで削れて、抜け落ちる
+    body = _round(body, J["base"] + clearance + 0.25)
     return orient(body, 1.0)
 
 
@@ -352,6 +357,22 @@ def protrude(tab_shape, sock):
     return best
 
 
+def hold(card, kind, clearance=CLEARANCE, pull=3.0):
+    """はまった出っぱりを、ふちから pull mm 引きぬこうとしたとき、肩にぶつかる深さ（mm）。
+    横に ±4 mm、±4° 回してもよい中で、いちばんぶつからない動かし方での値。0 なら抜け落ちる。"""
+    body = outline(card, clearance)
+    t = _place(tab(kind), 0)
+    best = 1e9
+    for r in np.linspace(-4, 4, 5):
+        tr = affinity.rotate(t, r, origin=(0, D / 2))
+        for dy in np.linspace(-4, 4, 17):
+            hit = affinity.translate(tr, -pull, dy).intersection(body)
+            if hit.area < 1e-3:
+                return 0.0
+            best = min(best, max(c[0] for g in _polys(hit) for c in g.exterior.coords) - min(c[0] for g in _polys(hit) for c in g.exterior.coords))
+    return best
+
+
 def check(cards, clearance=CLEARANCE, need=1.5):
     """受けとれる型はそのまま入り（はみ出し 0）、受けとれない型は need mm 以上はみ出すか。"""
     sockets = sorted({tuple(c["in"]) for c in cards if c.get("in")})
@@ -370,6 +391,13 @@ def check(cards, clearance=CLEARANCE, need=1.5):
                 row.append(f"{k}:{d:5.2f}{'' if good else ' ✗'}")
             ok &= good
         print(f"{'+'.join(kinds):24s}", "  ".join(row))
+    # はまったものは、引っぱっても抜けない（肩に 1.5 mm 以上かかる）
+    for card in cards:
+        for k in card.get("in", []):
+            h = hold(card, k, clearance)
+            if h < need:
+                ok = False
+                print(f"{card['id']} に {k} が抜け落ちる: {h:.2f} ✗")
     return ok
 
 
@@ -433,13 +461,13 @@ def coupon(kind, font_path: Path, clearance=None):
 
     if clearance is None:
         w = 18.0
-        body = _fillet(box(0, 0, w, COUPON_D).union(place(tab(kind), w)), J["fillet"])
-        body = _round(body, J["fillet"] + CLEARANCE + 0.25)
+        body = _fillet(box(0, 0, w, COUPON_D).union(place(tab(kind), w)), J["base"])
+        body = _round(body, J["base"] + CLEARANCE + 0.25)
         text = _label(SYMBOL[kind], font_path, w / 2, COUPON_D / 2, 0.45)
     else:
         w = 40.0
         hole = place(socket([kind], clearance), 0)
-        body = _round(box(0, 0, w, COUPON_D).difference(hole), J["fillet"] + clearance + 0.25)
+        body = _round(box(0, 0, w, COUPON_D).difference(hole), J["base"] + clearance + 0.25)
         cx = (hole.intersection(box(0, 0, w, COUPON_D)).bounds[2] + w) / 2
         text = unary_union([_label(SYMBOL[kind], font_path, cx, COUPON_D * 0.68, 0.4),
                             _label(f"{clearance:.2f}"[1:], font_path, cx, COUPON_D * 0.3, 0.4)])
