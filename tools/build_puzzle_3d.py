@@ -21,6 +21,7 @@ puzzle/kit3d/kit.json のカードごとに puzzle/kit3d/stl/<ID>.stl を書き�
     pip install shapely numpy pillow segno
     python tools/build_puzzle_3d.py --fonts path/to/fonts            # STL を作る
     python tools/build_puzzle_3d.py --fonts path/to/fonts --check    # はまる・はまらないを計算で確かめる
+    python tools/check_puzzle_3d.py                                  # 書き出した STL で、刷ったときのことまで厳密に確かめる
 
 1 色のプリンター用に、色ごとのプレートにまとめるなら --plates（puzzle/kit3d/plates/）。
 
@@ -466,7 +467,25 @@ PLATES = [
     ("4-green", ["KV1", "KV2", "KV3", "KV4"]),
     ("5-pink", ["D"]),
 ]
-PLATE_GAP = 6.0
+PLATE_GAP = 6.0  # プレートの上で、ピースとピースのあいだ（出っぱりもふくめて）の最小のすきま
+
+
+def plate_layout(cards_by_id, ids, clearance=CLEARANCE):
+    """プレートに 2 列で並べたときの、ピースごとの (id, 横のずれ, 縦のずれ)。
+    右の列は、同じ行の左のピースの出っぱりの先から PLATE_GAP あける（出っぱりの長さはピースごとにちがう）。
+    ピースのあいだは、どこも PLATE_GAP 以上あく（プリントでくっつかないように）。"""
+    out = []
+    y = 0.0
+    for r in range(0, len(ids), 2):
+        row = ids[r:r + 2]
+        x, h = 0.0, 0.0
+        for cid in row:
+            minx, miny, maxx, maxy = outline(cards_by_id[cid], clearance).bounds
+            out.append((cid, x - minx, y - maxy))
+            x += (maxx - minx) + PLATE_GAP
+            h = max(h, maxy - miny)
+        y -= h + PLATE_GAP
+    return out
 COLOR = {"value": "green", "tool": "blue", "end": "pink"}  # 本体の色。学校のプリンターにあるのは青・白・緑・ピンク（黄はない）
 TEXT_COLOR = "white"  # 上の文字（6.2 mm の層から）。白は文字だけに使う
 TEXT_LAYER = 31  # 文字が始まる層（0.2 mm の層で数えて。6.0 mm まで刷ったあと）
@@ -539,14 +558,14 @@ def plates(cards, font_path: Path, out: Path, clearance=CLEARANCE):
         colors = {COLOR[by_id[i]["kind"]] for i in ids}
         assert len(colors) == 1, f"{name}: 色のちがうピースがまざっている"
         tris = []
-        for k, cid in enumerate(ids):
+        placed = []
+        for cid, dx, dy in plate_layout(by_id, ids, clearance):
             card = by_id[cid]
-            col, row = k % 2, k // 2
-            minx, miny, maxx, maxy = outline(card, clearance).bounds
-            dx = col * (maxx - minx + PLATE_GAP) - minx
-            dy = -row * (maxy - miny + PLATE_GAP) - miny
+            placed.append(affinity.translate(outline(card, clearance), dx, dy))
             for geom, z0, z1, _ in parts(card, font_path, clearance):
                 tris += extrude(affinity.translate(geom, dx, dy), z0, z1)
+        gap = min([p.distance(q) for i, p in enumerate(placed) for q in placed[i + 1:]] or [PLATE_GAP])
+        assert gap >= PLATE_GAP - 1e-6, f"{name}: ピースどうしが {gap:.2f} mm しか離れていない"
         xs = [v[0] for t in tris for v in t]; ys = [v[1] for t in tris for v in t]
         cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
         tris = [[(x - cx, y - cy, z) for x, y, z in t] for t in tris]

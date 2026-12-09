@@ -213,3 +213,21 @@ def test_there_is_an_input_piece():
     read_js = (ROOT / "read" / "read.js").read_text(encoding="utf-8")
     assert 'm.type === "input"' in read_js and "input-result" in read_js
     assert 'id="sheetInput"' in (ROOT / "read" / "index.html").read_text(encoding="utf-8")
+
+
+def test_pieces_on_a_plate_stay_apart():
+    # プレートの上で、ピースとピースは（出っぱりの先もふくめて）PLATE_GAP 以上はなれている。
+    # 近すぎるとプリントでくっついて、はがせなくなる
+    pytest.importorskip("shapely")
+    import sys
+
+    from shapely import affinity
+
+    sys.path.insert(0, str(ROOT / "tools"))
+    import build_puzzle_3d as b
+
+    for name, ids in b.PLATES:
+        placed = [affinity.translate(b.outline(CARDS[cid]), dx, dy) for cid, dx, dy in b.plate_layout(CARDS, ids)]
+        for i, p in enumerate(placed):
+            for q in placed[i + 1:]:
+                assert p.distance(q) >= b.PLATE_GAP - 1e-6, (name, p.distance(q))

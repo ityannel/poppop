@@ -111,11 +111,8 @@ def overview_png(path: Path, cards, font, ui, small):
                                    affinity.translate(text, x - minx, -row * (b.COUPON_D + 8.0))))
                     x += maxx - minx + 8.0
         else:
-            for k, cid in enumerate(ids):
+            for cid, dx, dy in b.plate_layout(by_id, ids):
                 body, text = piece_shapes(by_id[cid], font)
-                minx, miny, maxx, maxy = body.bounds
-                dx = (k % 2) * (maxx - minx + b.PLATE_GAP) - minx
-                dy = -(k // 2) * (maxy - miny + b.PLATE_GAP) - miny
                 shapes.append((affinity.translate(body, dx, dy), affinity.translate(text, dx, dy)))
         from shapely.ops import unary_union
         allb = unary_union([g for g, _ in shapes])
