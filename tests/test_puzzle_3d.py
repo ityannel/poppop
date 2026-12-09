@@ -249,3 +249,104 @@ def test_plate_files_all_carry_the_current_version():
     assert all(n.endswith("-" + b.PLATE_TAG) for n in names)
     assert {f.stem for f in folder.glob("*.stl")} == names
     assert (folder / "PRINT.md").read_text(encoding="utf-8").count("-" + b.PLATE_TAG + ".stl") >= 7
+
+
+# ---------- 古い形の道具ピース（すでに刷ってしまった 1-white / 2-white / 3-white）を使うための確認 ----------
+
+LEGACY = KIT["legacyPuzzles"]
+LEGACY_CARDS = {k: dict(v) for k, v in CARDS.items()}
+LEGACY_CARDS["D"]["in"] = KIT["legacy"]["endAccepts"]  # 古い形に合わせた Display. は数だけ受けとる
+
+
+def _legacy_build():
+    import sys
+
+    pytest.importorskip("shapely")
+    sys.path.insert(0, str(ROOT / "tools"))
+    import build_puzzle_3d as b
+
+    return b
+
+
+def test_legacy_shapes_are_what_was_printed():
+    # 刷ってしまった古い版（68bed0f の STL）の道具ピースの面積。形をうっかり変えていないか（誤差 0.5 mm² まで）
+    b = _legacy_build()
+    printed = {"KT1": 2766.6, "KT3": 2766.0, "KT5": 2695.6, "KT7": 2742.2, "KT8": 2688.1, "KT11": 2726.4, "KT13": 2726.4}
+    for cid, area in printed.items():
+        assert abs(b.legacy_shape(CARDS[cid]).area - area) < 0.5, cid
+    # 値は古い形から出っぱりだけ 0.1 mm 細い。ピースの本体（左のふちの側）は同じ
+    assert abs(b.legacy_shape(CARDS["KV1"]).area - 3039.5) < 40
+
+
+@pytest.mark.parametrize("puzzle", LEGACY, ids=lambda p: p["id"])
+def test_legacy_puzzle_has_one_answer(tmp_path, capsys, puzzle):
+    def fits_legacy(ids):
+        kind = LEGACY_CARDS[ids[0]]["out"]
+        for i in ids[1:]:
+            if kind not in LEGACY_CARDS[i]["in"]:
+                return False
+            kind = LEGACY_CARDS[i].get("out")
+        return True
+
+    answer = puzzle["answer"]
+    assert answer[0] == puzzle["value"] and answer[-1] == "D"
+    assert set(answer[1:-1]) <= set(puzzle["tools"]) and fits_legacy(answer)
+    hits = []
+    for n in range(1, len(puzzle["tools"]) + 1):
+        for perm in itertools.permutations(puzzle["tools"], n):
+            ids = [puzzle["value"], *perm, "D"]
+            if not fits_legacy(ids):
+                continue
+            src = " ".join(CARDS[i]["code"] for i in ids)
+            code, out = run(tmp_path, capsys, src)
+            assert code == 0, f"形ははまるのに動かない: {src}"
+            if out == puzzle["output"]:
+                hits.append(ids)
+    assert hits == [answer]
+
+
+@pytest.mark.parametrize("puzzle", LEGACY, ids=lambda p: p["id"])
+def test_legacy_answer_joints_do_not_pull_apart(puzzle):
+    # 答えのつなぎ目は、どれも抜けない（古い道具ピースどうしで抜ける組は、お題に使わない）
+    b = _legacy_build()
+    answer = puzzle["answer"]
+    for a, c in zip(answer, answer[1:]):
+        status, play = b.legacy_pair(CARDS[a], LEGACY_CARDS[c])
+        assert status == "holds", (a, c, status)
+        assert play <= 1.5, (a, c, play)  # 古い [■] どうしは 1.0 mm くらい動く。Display. は 0.5 mm くらい
+
+
+def test_legacy_value_and_end_pieces_have_room():
+    # まだ刷っていない値と Display. は、古い道具ピース（すきま 0.25、きつい）とぴったりにならないよう、
+    # 出っぱり・ピースがそれぞれ 0.15 mm ふくらんでも入る
+    b = _legacy_build()
+    from shapely.geometry import box
+
+    def margin(a, c):
+        t = b.legacy_shape(CARDS[a]).intersection(box(b.W + 0.002, -50, b.W + 80, 100))
+        from shapely import affinity
+
+        t = affinity.translate(t, -b.W, 0)
+        body = b.legacy_shape(CARDS[c])
+        return t.buffer(0.15, 32).intersection(body.buffer(0.15, 32)).area
+
+    for p in LEGACY:
+        ans = p["answer"]
+        for a, c in zip(ans, ans[1:]):
+            if a.startswith("KV") or c == "D":
+                assert margin(a, c) < 1e-3, (a, c)
+
+
+def test_legacy_plates_and_sticker():
+    b = _legacy_build()
+    info = json.loads((ROOT / "puzzle" / "kit3d" / "legacy" / "plates.json").read_text(encoding="utf-8"))
+    assert {p["plate"] for p in info} == {f"{n}-{b.LEGACY_TAG}" for n, _ in b.LEGACY_PLATES}
+    for p in info:
+        assert (ROOT / "puzzle" / "kit3d" / "legacy" / f"{p['plate']}.stl").exists()
+        assert p["color"] in ("green", "pink") and max(p["size_mm"]) <= 180
+    for cid in ("KV1", "KV2", "KV3", "KV4", "D"):
+        card = CARDS[cid]
+        sd = b.legacy_depth(card)
+        cx = (sd + b.W) / 2 if sd else b.W / 2
+        assert b.legacy_shape(card).contains(b.sticker_guides(cx, b.D / 2)), cid
+        assert cx - b.STICKER / 2 > sd + 1.0, cid

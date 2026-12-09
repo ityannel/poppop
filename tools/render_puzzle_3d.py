@@ -43,22 +43,26 @@ def draw_geom(d: ImageDraw.ImageDraw, geom, tf, fill, outline=INK, width=2):
             d.polygon([tf(x, y) for x, y in h.coords], fill=CREAM, outline=outline, width=width)
 
 
-def piece_shapes(card, font):
-    """(外形, 上の文字) mm"""
-    body = b.outline(card)
-    texts = [g for g, z0, z1, role in b.parts(card, font) if role == "text"]
+def piece_shapes(card, font, legacy=False):
+    """(外形, 上の文字) mm。legacy は、刷ってしまった古い道具ピースに合わせた形"""
+    if legacy:
+        body = b.legacy_shape(card)
+        texts = [g for g, z0, z1, role in b.legacy_parts(card, font) if role == "text"]
+    else:
+        body = b.outline(card)
+        texts = [g for g, z0, z1, role in b.parts(card, font) if role == "text"]
     from shapely.ops import unary_union
     return body, unary_union(texts)
 
 
-def draw_piece(d, card, font, ox, oy, s, color, shadow=True):
-    body, text = piece_shapes(card, font)
+def draw_piece(d, card, font, ox, oy, s, color, shadow=True, legacy=False):
+    body, text = piece_shapes(card, font, legacy)
     tf = lambda x, y: (ox + x * s, oy - y * s)  # noqa: E731
     if shadow:
         draw_geom(d, affinity.translate(body, 0.6, -0.6), tf, (215, 205, 185), outline=None, width=0)
     fill = FILL[color]
     draw_geom(d, body, tf, fill, outline=tuple(int(c * 0.7) for c in fill), width=2)
-    draw_geom(d, text, tf, FILL[b.TEXT_COLOR], outline=None, width=0)  # 上の文字は白
+    draw_geom(d, text, tf, (150, 150, 165) if color == "white" else FILL[b.TEXT_COLOR], outline=None, width=0)  # 上の文字は白（白いピースは灰色）
 
 
 def joints_png(path: Path, ui: ImageFont.FreeTypeFont, small: ImageFont.FreeTypeFont):
@@ -152,6 +156,26 @@ def plan_png(path: Path, kit, font, ui, small):
     img.save(path)
 
 
+def legacy_plan_png(path: Path, kit, font, ui, small):
+    """古い道具ピース（刷ってしまった 1-white など）と、それに合わせて作る値・Display. の予定図"""
+    cards = kit["cards"]
+    by_id = {c["id"]: c for c in cards}
+    s = 3.6
+    pitch = b.W * s
+    colors = {"value": "green", "tool": "white", "end": "pink"}
+    img = Image.new("RGB", (2020, 1500), CREAM)
+    d = ImageDraw.Draw(img)
+    d.text((50, 30), "古い道具ピースを使うお題（上から見たところ）", fill=INK, font=ui)
+    d.text((50, 92), "白＝刷ってしまった古いピース。緑・ピンク＝古い形に合わせて新しく作る（legacy/）。Display. は数で終わるお題だけ", fill=GRAY, font=small)
+    y = 150
+    for p in kit["legacyPuzzles"]:
+        d.text((50, y), f"{p['title']}（こたえ {p['output']}）", fill=INK, font=small)
+        for i, cid in enumerate(p["answer"]):
+            draw_piece(d, by_id[cid], font, 60 + i * pitch, y + 44 + b.D * s, s, colors[by_id[cid]["kind"]], legacy=True)
+        y += 60 + b.D * s + 50
+    img.save(path)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--fonts", type=Path, required=True, help="DotGothic16-Regular.ttf のあるフォルダ")
@@ -163,6 +187,7 @@ def main():
     joints_png(out / "joints.png", ui, small)
     overview_png(out / "plates" / "overview.png", kit["cards"], font, ui, small)
     plan_png(out / "plan.png", kit, font, ui, small)
+    legacy_plan_png(out / "legacy" / "plan.png", kit, font, ui, small)
 
 
 if __name__ == "__main__":

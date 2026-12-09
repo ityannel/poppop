@@ -65,5 +65,47 @@
       "answer": ["KV3", "KT11", "KT12", "KT13", "KT7", "D"],
       "hint": "形はぜんぶ [■]。ここは形ではなく、順番を考える。"
     }
+  ],
+  "legacy": {
+    "about": "2026-12-09 に古い形（コミット 68bed0f、すきま 0.25）の道具ピース 1-white / 2-white / 3-white を刷ってしまったので、それを使うためのもの。値と Display. は legacy/ のプレートで作りなおす（puzzle/kit3d/legacy/README.md）。古い道具ピースどうしは、Chars・Unique の出っぱりが [▲] のくぼみから抜けるので、抜けない組だけでできるお題にしてある。",
+    "endAccepts": ["num"]
+  },
+  "legacyPuzzles": [
+    {
+      "id": "L-top2",
+      "title": "大きい 2 つ",
+      "value": "KV3",
+      "tools": ["KT11", "KT12", "KT13", "KT7", "KT14"],
+      "output": "14",
+      "answer": ["KV3", "KT11", "KT12", "KT13", "KT7", "D"],
+      "hint": "形はぜんぶ [■]。ここは形ではなく、順番を考える。"
+    },
+    {
+      "id": "L-small2",
+      "title": "小さい 2 つ",
+      "value": "KV3",
+      "tools": ["KT7", "KT8", "KT11", "KT13", "KT14"],
+      "output": "4",
+      "answer": ["KV3", "KT11", "KT13", "KT7", "D"],
+      "hint": "[5, 3, 8, 1, 6] のうち、いちばん小さい 2 つを足す。"
+    },
+    {
+      "id": "L-last2",
+      "title": "うしろの 2 つ",
+      "value": "KV3",
+      "tools": ["KT7", "KT8", "KT12", "KT13", "KT14"],
+      "output": "7",
+      "answer": ["KV3", "KT12", "KT13", "KT7", "D"],
+      "hint": "うしろから 2 つを足す。1 + 6。"
+    },
+    {
+      "id": "L-fact",
+      "title": "足して、かいじょう",
+      "value": "KV3",
+      "tools": ["KT7", "KT9", "KT11", "KT13", "KT14"],
+      "output": "24",
+      "answer": ["KV3", "KT11", "KT13", "KT7", "KT9", "D"],
+      "hint": "いちばん小さい 2 つを足して、その数の かいじょう（4 × 3 × 2 × 1）。"
+    }
   ]
 }

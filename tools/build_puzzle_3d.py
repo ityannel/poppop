@@ -47,8 +47,10 @@ QR の中身は POPCORN-PUZZLE:<ID> で、/read で読める。
 from __future__ import annotations
 
 import argparse
+import collections
 import json
 import struct
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -58,7 +60,9 @@ from shapely import affinity
 from shapely.geometry import MultiPolygon, Point, Polygon, box
 from shapely.geometry.polygon import orient
 from shapely.ops import unary_union
+from shapely.prepared import prep
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 ROOT = Path(__file__).resolve().parents[1]
 KIT = ROOT / "puzzle" / "kit3d" / "kit.json"
 OUT = ROOT / "puzzle" / "kit3d" / "stl"
@@ -193,12 +197,12 @@ def pixel_text(text: str, font_path: Path, size_px: int = 8):
     return shape, a.shape[1], a.shape[0]
 
 
-def code_label(card, font_path: Path, clearance=CLEARANCE):
+def code_label(card, font_path: Path, clearance=CLEARANCE, depth=None):
     # PopCorn は大文字と小文字を区別するので、小文字のあるドット絵フォントで書く。
     # 細かくなりすぎないよう、すきまは詰める（Map (@ * 2) → Map(@*2)）
     text = card["code"].replace(">> ", "").replace(" ", "")
     shape, wpx, hpx = pixel_text(text, font_path, 16)
-    left = socket_depth(card, clearance) + 3.0
+    left = (socket_depth(card, clearance) if depth is None else depth) + 3.0
     right = W - 3.0
     px = min(0.75, (right - left) / wpx)
     shape = affinity.scale(shape, px, -px, origin=(0, 0))  # y を上向きに
@@ -258,11 +262,13 @@ def qr_plate_color(card):
     return "blue" if card["kind"] == "end" else "white"
 
 
-def parts(card, font_path: Path, clearance=CLEARANCE, qr: str | None = None):
+def parts(card, font_path: Path, clearance=CLEARANCE, qr: str | None = None, shape=None, depth=None):
     """(形, 下の高さ, 上の高さ, 役目) のリスト。役目は body / qr / text。
     qr に QR の中身を渡すと、シール用のくぼみのかわりに底へ QR を刷る（qr の層は別の色）。"""
-    shape = outline(card, clearance)
-    cx = (socket_depth(card, clearance) + W) / 2 if card.get("in") else W / 2
+    if shape is None:
+        shape = outline(card, clearance)
+    sd = socket_depth(card, clearance) if depth is None else depth
+    cx = (sd + W) / 2 if sd else W / 2
     if qr:
         dark, square = qr_dark(qr, cx, D / 2)
         holes = dark if qr_plate_color(card) == "white" else square.difference(dark)
@@ -279,7 +285,7 @@ def parts(card, font_path: Path, clearance=CLEARANCE, qr: str | None = None):
             (shape.buffer(-FOOT, 64).difference(guides), 0.0, GUIDE_DEPTH, "body"),
             (shape, GUIDE_DEPTH, H, "body"),
         ]
-    label, _ = code_label(card, font_path, clearance)
+    label, _ = code_label(card, font_path, clearance, sd)
     out.append((label, H, H + TEXT_H, "text"))
     arrow = arrow_mark(card)
     if arrow is not None:
@@ -471,7 +477,7 @@ PLATE_TAG = "v2"  # プレートのファイル名につける版。ピースの
 PLATE_GAP = 6.0  # プレートの上で、ピースとピースのあいだ（出っぱりもふくめて）の最小のすきま
 
 
-def plate_layout(cards_by_id, ids, clearance=CLEARANCE):
+def plate_layout(cards_by_id, ids, clearance=CLEARANCE, shape_fn=None):
     """プレートに 2 列で並べたときの、ピースごとの (id, 横のずれ, 縦のずれ)。
     右の列は、同じ行の左のピースの出っぱりの先から PLATE_GAP あける（出っぱりの長さはピースごとにちがう）。
     ピースのあいだは、どこも PLATE_GAP 以上あく（プリントでくっつかないように）。"""
@@ -481,7 +487,7 @@ def plate_layout(cards_by_id, ids, clearance=CLEARANCE):
         row = ids[r:r + 2]
         x, h = 0.0, 0.0
         for cid in row:
-            minx, miny, maxx, maxy = outline(cards_by_id[cid], clearance).bounds
+            minx, miny, maxx, maxy = (shape_fn(cards_by_id[cid]) if shape_fn else outline(cards_by_id[cid], clearance)).bounds
             out.append((cid, x - minx, y - maxy))
             x += (maxx - minx) + PLATE_GAP
             h = max(h, maxy - miny)
@@ -589,6 +595,146 @@ def plates(cards, font_path: Path, out: Path, clearance=CLEARANCE):
     return info
 
 
+# ---------- 古い形（すでに刷ってしまった 1-white / 2-white / 3-white）に合わせるピース ----------
+#
+# 古い版（コミット 68bed0f、首 8 mm・すきま 0.25 mm）の道具ピースを、2026-12-09 に刷ってしまった。
+# 新しい形（-v2）とはつながらない。そこで、まだ刷っていない「値」と「Display.」だけを、古い道具ピースに合わせて作る
+# （古い形の計算は puzzle_3d_legacy_shapes.py に残してある）。
+# - 値: 出っぱりは古い形のまま 0.1 mm 細くする（古い道具のくぼみはすきま 0.25 で、きつかったため）
+# - Display.: くぼみは古い ● の出っぱりの形（+0.35）。数で終わるお題だけ作る。入口の角は丸めず、肩を残して抜けないようにする
+#   （4 種を重ねたくぼみは、● が肩に引っかかりにくくて抜けた）
+# 古い道具ピースどうしは、94 組のうち 22 組（Chars・Unique の出っぱりを [▲] のくぼみへ、など）が抜ける。
+# 抜けない組だけでできるお題は kit.json の legacyPuzzles。
+LEGACY_THIN = 0.10  # 値の出っぱりを細くする量（片側）
+LEGACY_END_CLEARANCE = 0.35  # Display. のくぼみのすきま
+LEGACY_END_KINDS = ("num",)  # Display. が受けとる型。4 種を重ねると ● が肩に引っかかりにくく、抜けてしまうので、数だけ
+LEGACY_TAG = "legacy"
+LEGACY_PLATES = [("4-green", ["KV1", "KV2", "KV3", "KV4"]), ("5-pink", ["D"])]
+
+
+def _thin_tab(shape, delta=LEGACY_THIN):
+    """ふちから 1 mm 手前から外を、delta だけ細くする（出っぱり）"""
+    cut = W - 1.0
+    band = shape.intersection(box(cut - 1.0, -1, W + 80, D + 1)).buffer(-delta, 64).intersection(box(cut, -1, W + 80, D + 1))
+    return orient(unary_union([shape.intersection(box(-1, -1, cut, D + 1)), band]), 1.0)
+
+
+def _legacy_end_hole():
+    import puzzle_3d_legacy_shapes as old
+
+    # 古い道具ピースの出っぱりは、つけ根が広がって（へこんだ角の丸み）いるので、そのつけ根もふくめた形を重ねる
+    tabs = [affinity.translate(old.outline({"out": k}).intersection(box(W, -50, W + 80, 100)), -W, 0) for k in LEGACY_END_KINDS]
+    return unary_union(tabs).buffer(LEGACY_END_CLEARANCE, 64).union(box(-5, -5, 0.0, D + 5))
+
+
+def legacy_end_outline():
+    """古い ● の出っぱりを受けとる Display. の外形（くぼみの入口の角は丸めない）"""
+    r = 1.6  # ピースの四すみだけ丸める
+    body = box(0, 0, W, D).difference(_legacy_end_hole())
+    return orient(body.intersection(box(0, 0, W, D).buffer(-r, 64).buffer(r, 64)), 1.0)
+
+
+def legacy_shape(card):
+    """古い道具ピースに合わせた外形。道具は古い版そのまま（刷ってしまったもの）、値は出っぱりを細く、Display. は作りなおし"""
+    import puzzle_3d_legacy_shapes as old
+
+    if card["kind"] == "end":
+        return legacy_end_outline()
+    shape = old.outline(card)
+    return _thin_tab(shape) if card["kind"] == "value" else shape
+
+
+def legacy_depth(card):
+    import puzzle_3d_legacy_shapes as old
+
+    if card["kind"] == "end":
+        return _legacy_end_hole().intersection(box(0, 0, W, D)).bounds[2]
+    return old.socket_depth(card) if card.get("in") else 0.0
+
+
+def legacy_parts(card, font_path: Path):
+    return parts(card, font_path, 0.25, shape=legacy_shape(card), depth=legacy_depth(card))
+
+
+def lock_escapes(tab_shape, body, goal=3.0, dp=0.1, ddy=0.25, drot=1.0, dymax=3.0, rotmax=4):
+    """はまった（ぶつからない）姿勢のどこから始めても、引く・ずらす・回すで goal mm 引けるか。
+    引けたら抜ける。戻り値 (状態, 動けた最大の引き量 mm)。状態は 'holds' / 'pulls-out' / 'no'（はまらない）。
+    tab_shape は出っぱり（ふち x=0 から +x へ、中心が y=D/2）、body は受ける側のピース。"""
+    body = prep(body)
+    t = tab_shape.buffer(-0.002, 16)
+    P, Y = int(round(goal / dp)), int(round(dymax / ddy))
+
+    def at(i, j, k):
+        return affinity.translate(affinity.rotate(t, k * drot, origin=(0, D / 2)), -i * dp, j * ddy)
+
+    cache = {}
+
+    def free(i, j, k):
+        if (i, j, k) not in cache:
+            cache[(i, j, k)] = not body.intersects(at(i, j, k))
+        return cache[(i, j, k)]
+
+    seen, queue = set(), collections.deque()
+    for j in range(-Y, Y + 1):
+        for k in range(-rotmax, rotmax + 1):
+            if free(0, j, k):
+                seen.add((0, j, k))
+                queue.append((0, j, k))
+    if not queue:
+        return "no", 0.0
+    most = 0
+    while queue:
+        i, j, k = queue.popleft()
+        most = max(most, i)
+        if i >= P:
+            return "pulls-out", round(most * dp, 2)
+        for di, dj, dk in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)):
+            n = (i + di, j + dj, k + dk)
+            if n in seen or n[0] < 0 or abs(n[1]) > Y or abs(n[2]) > rotmax:
+                continue
+            if free(*n):
+                seen.add(n)
+                queue.append(n)
+    return "holds", round(most * dp, 2)
+
+
+def legacy_pair(a_card, c_card):
+    """古い形のピース a の出っぱりを c のくぼみに入れたときの (状態, 遊び mm)"""
+    tab_shape = affinity.translate(legacy_shape(a_card).intersection(box(W + 0.002, -50, W + 80, 100)), -W, 0)
+    return lock_escapes(tab_shape, legacy_shape(c_card))
+
+
+def legacy_plates(cards, font_path: Path, out: Path):
+    """古い道具ピースに合わせた「値」と Display. のプレート（puzzle/kit3d/legacy/）"""
+    by_id = {c["id"]: c for c in cards}
+    out.mkdir(parents=True, exist_ok=True)
+    info = []
+    for name, ids in LEGACY_PLATES:
+        tris, placed = [], []
+        for cid, dx, dy in plate_layout(by_id, ids, shape_fn=legacy_shape):
+            placed.append(affinity.translate(legacy_shape(by_id[cid]), dx, dy))
+            for geom, z0, z1, _ in legacy_parts(by_id[cid], font_path):
+                tris += extrude(affinity.translate(geom, dx, dy), z0, z1)
+        gap = min([p.distance(q) for i, p in enumerate(placed) for q in placed[i + 1:]] or [PLATE_GAP])
+        assert gap >= PLATE_GAP - 1e-6, f"{name}: ピースどうしが {gap:.2f} mm しか離れていない"
+        xs = [v[0] for t in tris for v in t]; ys = [v[1] for t in tris for v in t]
+        cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
+        tris = [[(x - cx, y - cy, z) for x, y, z in t] for t in tris]
+        size = (max(xs) - min(xs), max(ys) - min(ys))
+        assert max(size) <= 180, f"{name} が 180 mm に入らない: {size}"
+        stem = f"{name}-{LEGACY_TAG}"
+        write_stl(out / f"{stem}.stl", tris, f"popcorn plate {stem}")
+        color = {COLOR[by_id[i]["kind"]] for i in ids}.pop()
+        info.append({"plate": stem, "version": LEGACY_TAG, "pieces": ids, "color": color, "text": TEXT_COLOR,
+                     "size_mm": [round(v, 1) for v in size]})
+        print(stem, ids, color, info[-1]["size_mm"])
+    for old in out.glob("*.stl"):
+        if old.stem not in {i["plate"] for i in info}:
+            old.unlink()
+    (out / "plates.json").write_text(json.dumps(info, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return info
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--fonts", type=Path, required=False, help="DotGothic16-Regular.ttf のあるフォルダ")
@@ -597,6 +743,8 @@ def main():
     ap.add_argument("--out", type=Path, default=OUT)
     ap.add_argument("--plates", action="store_true",
                     help="1 色のプリンター用に、ピースを plates/ にプレートごとにまとめる（QR はシール）")
+    ap.add_argument("--legacy", action="store_true",
+                    help="すでに刷った古い形の道具ピース（1-white など）に合わせた、値と Display. のプレートを legacy/ に作る")
     ap.add_argument("--qr-print", action="store_true",
                     help="シールを使わず、底に QR を刷るモデルを stl-qr/ に作る（本体と QR の層を別ファイルに）")
     args = ap.parse_args()
@@ -610,6 +758,9 @@ def main():
     prefix = json.loads((ROOT / "puzzle" / "puzzle-data.json").read_text(encoding="utf-8"))["qrPrefix"]
     if args.plates:
         plates(cards, font, args.out.parent / "plates", args.clearance)
+        return
+    if args.legacy:
+        legacy_plates(cards, font, args.out.parent / "legacy")
         return
     if args.qr_print:
         out = args.out.parent / "stl-qr"
