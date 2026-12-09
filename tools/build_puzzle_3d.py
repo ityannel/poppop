@@ -37,7 +37,8 @@ QR の中身は POPCORN-PUZZLE:<ID> で、/read で読める。
 フォルダに要るもの: DotGothic16-Regular.ttf（Google Fonts）
 
 印刷のめやす（FDM、0.4 mm ノズル）: 層 0.2 mm、壁 3 周、充填 20 %、サポートなし。
-値は緑、道具は白、おわりはピンクのフィラメントで刷る（学校のプリンターにあるのは青・白・緑・ピンク）。上の文字は本体と同じ色で 0.8 mm 浮き出る。
+本体は 値＝緑、道具＝青、おわり＝ピンク。白は上の文字だけに使う（学校のプリンターにあるのは青・白・緑・ピンク）。
+上の文字は 6.2 mm の層の前でフィラメントを白に替えて刷る。文字は 0.8 mm 浮き出る。
 すきまはプリンターによって違う。まず plates/0-joint-test.stl（つなぎ目だけ）を刷り、
 .35 のくぼみがちょうどよいか見る（試し刷りでは .35 がちょうどよかった）。合わなければ --clearance .30 や .40 で作り直す。
 """
@@ -252,8 +253,8 @@ def qr_dark(text: str, cx: float, cy: float):
 def qr_plate_color(card):
     """底の QR の層を何色で刷るか。穴から本体の色が見える。
     QR は「明るい地に暗いマス」でないと /read で読めないので、
-    緑の本体は白い底に穴（穴＝暗いマス）、白・ピンクの本体は青い底に穴（穴＝明るいマス）。"""
-    return "white" if card["kind"] == "value" else "blue"
+    緑・青の本体は白い底に穴（穴＝暗いマス）、ピンクの本体は青い底に穴（穴＝明るいマス）。"""
+    return "blue" if card["kind"] == "end" else "white"
 
 
 def parts(card, font_path: Path, clearance=CLEARANCE, qr: str | None = None):
@@ -459,14 +460,16 @@ def qr_sheet(cards, prefix, font_path: Path, path: Path):
 # 1 色のプリンターで、色を替えずに刷るためのプレート（180 mm 角に入る）。
 # プレートごとに 1 色。QR は刷らず、裏にシール（qr-sheet）を貼る。
 PLATES = [
-    ("1-white", ["KT1", "KT2", "KT7", "KT3", "KT4", "KT5"]),  # KT1 → KT2 ははまり、KT1 → KT7 ははまらない
-    ("2-white", ["KT6", "KT8", "KT9", "KT10", "KT11", "KT12"]),
-    ("3-white", ["KT13", "KT14"]),
+    ("1-blue", ["KT1", "KT2", "KT7", "KT3", "KT4", "KT5"]),  # KT1 → KT2 ははまり、KT1 → KT7 ははまらない
+    ("2-blue", ["KT6", "KT8", "KT9", "KT10", "KT11", "KT12"]),
+    ("3-blue", ["KT13", "KT14"]),
     ("4-green", ["KV1", "KV2", "KV3"]),
     ("5-pink", ["D"]),
 ]
 PLATE_GAP = 6.0
-COLOR = {"value": "green", "tool": "white", "end": "pink"}  # 学校のプリンターにあるのは青・白・緑・ピンク（黄はない）
+COLOR = {"value": "green", "tool": "blue", "end": "pink"}  # 本体の色。学校のプリンターにあるのは青・白・緑・ピンク（黄はない）
+TEXT_COLOR = "white"  # 上の文字（6.2 mm の層から）。白は文字だけに使う
+TEXT_LAYER = 31  # 文字が始まる層（0.2 mm の層で数えて。6.0 mm まで刷ったあと）
 
 # つなぎ目だけの試し刷り（0-joint-test.stl）。型ごとに 1 行: 出っぱり 1 つと、すきま 3 とおりのくぼみ
 SYMBOL = {"num": "●", "text": "▲", "list": "[■]", "tlist": "[▲]"}
@@ -529,7 +532,7 @@ def plates(cards, font_path: Path, out: Path, clearance=CLEARANCE):
     out.mkdir(parents=True, exist_ok=True)
     listed = [cid for _, ids in PLATES for cid in ids]
     assert sorted(listed) == sorted(by_id), "プレートに入っていないピースがある"
-    info = [{"plate": "0-joint-test", "pieces": [], "color": COLOR["tool"],
+    info = [{"plate": "0-joint-test", "pieces": [], "color": COLOR["tool"], "text": TEXT_COLOR,
              "size_mm": joint_test(font_path, out / "0-joint-test.stl")}]
     print("0-joint-test", info[0]["size_mm"])
     for name, ids in PLATES:
@@ -550,7 +553,7 @@ def plates(cards, font_path: Path, out: Path, clearance=CLEARANCE):
         size = (max(xs) - min(xs), max(ys) - min(ys))
         assert max(size) <= 180, f"{name} が 180 mm に入らない: {size}"
         write_stl(out / f"{name}.stl", tris, f"popcorn plate {name}")
-        info.append({"plate": name, "pieces": ids, "color": colors.pop(), "size_mm": [round(v, 1) for v in size]})
+        info.append({"plate": name, "pieces": ids, "color": colors.pop(), "text": TEXT_COLOR, "size_mm": [round(v, 1) for v in size]})
         print(name, ids, info[-1]["color"], info[-1]["size_mm"])
     (out / "plates.json").write_text(json.dumps(info, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return info

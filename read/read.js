@@ -64,13 +64,13 @@
     return isReverse() ? last === "value" : last === "end";
   }
 
-  // 紙のカード（値＝黄・道具＝青）と 3D のピース（値＝緑・道具＝白）で色がちがうので、色はピンクの「おわり」だけ書く
+  // 値の色は紙のカード（黄）と 3D のピース（緑）でちがうので書かない。道具（青）とおわり（ピンク）はどちらも同じ
   function nextStepText() {
     if (!ready) return "PopCorn を準備しています…";
     if (!reads.length) return "はしの「値」か、ピンクの「おわり」から";
     if (isComplete()) return "完成！";
-    if (isReverse()) return `${reads.length} こ読めた！ 次は「道具」か、はしの「値」`;
-    return `${reads.length} こ読めた！ 次は「道具」かピンクの「おわり」`;
+    if (isReverse()) return `${reads.length} こ読めた！ 次は青い「道具」か、はしの「値」`;
+    return `${reads.length} こ読めた！ 次は青い「道具」かピンクの「おわり」`;
   }
 
   function renderProgram(enteredId) {

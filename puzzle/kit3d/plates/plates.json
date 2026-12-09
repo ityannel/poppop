@@ -2,14 +2,15 @@
   {
     "plate": "0-joint-test",
     "pieces": [],
-    "color": "white",
+    "color": "blue",
+    "text": "white",
     "size_mm": [
       171.0,
       168.0
     ]
   },
   {
-    "plate": "1-white",
+    "plate": "1-blue",
     "pieces": [
       "KT1",
       "KT2",
@@ -18,14 +19,15 @@
       "KT4",
       "KT5"
     ],
-    "color": "white",
+    "color": "blue",
+    "text": "white",
     "size_mm": [
       176.1,
       144.0
     ]
   },
   {
-    "plate": "2-white",
+    "plate": "2-blue",
     "pieces": [
       "KT6",
       "KT8",
@@ -34,19 +36,21 @@
       "KT11",
       "KT12"
     ],
-    "color": "white",
+    "color": "blue",
+    "text": "white",
     "size_mm": [
       175.0,
       144.0
     ]
   },
   {
-    "plate": "3-white",
+    "plate": "3-blue",
     "pieces": [
       "KT13",
       "KT14"
     ],
-    "color": "white",
+    "color": "blue",
+    "text": "white",
     "size_mm": [
       175.0,
       44.0
@@ -60,6 +64,7 @@
       "KV3"
     ],
     "color": "green",
+    "text": "white",
     "size_mm": [
       176.1,
       94.0
@@ -71,6 +76,7 @@
       "D"
     ],
     "color": "pink",
+    "text": "white",
     "size_mm": [
       64.0,
       44.0

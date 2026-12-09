@@ -127,8 +127,9 @@ def test_plates_hold_every_piece_once_in_one_color():
     assert sorted(ids) == sorted(c["id"] for c in KIT["cards"])
     for p in info:
         assert max(p["size_mm"]) <= 180
-        # 学校のプリンターにあるのは青・白・緑・ピンク（黄はない）
-        assert p["color"] in ("blue", "white", "green", "pink")
+        # 学校のプリンターにあるのは青・白・緑・ピンク（黄はない）。白は上の文字だけに使う
+        assert p["color"] in ("blue", "green", "pink")
+        assert p["text"] == "white"
         data = (ROOT / "puzzle" / "kit3d" / "plates" / f"{p['plate']}.stl").read_bytes()
         n = int.from_bytes(data[80:84], "little")
         assert n > 100 and len(data) == 84 + 50 * n

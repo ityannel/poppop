@@ -58,8 +58,7 @@ def draw_piece(d, card, font, ox, oy, s, color, shadow=True):
         draw_geom(d, affinity.translate(body, 0.6, -0.6), tf, (215, 205, 185), outline=None, width=0)
     fill = FILL[color]
     draw_geom(d, body, tf, fill, outline=tuple(int(c * 0.7) for c in fill), width=2)
-    darker = tuple(int(c * 0.82) for c in fill)
-    draw_geom(d, text, tf, darker, outline=None, width=0)
+    draw_geom(d, text, tf, FILL[b.TEXT_COLOR], outline=None, width=0)  # 上の文字は白
 
 
 def joints_png(path: Path, ui: ImageFont.FreeTypeFont, small: ImageFont.FreeTypeFont):
@@ -98,7 +97,7 @@ def overview_png(path: Path, cards, font, ui, small):
     for n, (name, ids, color) in enumerate(names):
         x0, y0 = 40 + n * (side + 40), 140
         d.text((x0, 30), f"{name}.stl", fill=INK, font=ui)
-        d.text((x0, 80), f"1 色: {NAME[color]}", fill=INK, font=small)
+        d.text((x0, 80), f"本体: {NAME[color]} → 文字: {NAME[b.TEXT_COLOR]}", fill=INK, font=small)
         d.rectangle([x0, y0, x0 + side, y0 + side], fill=PLATE, outline=GRAY, width=2)
         d.text((x0, y0 + side + 14), "180 mm 角", fill=GRAY, font=small)
         shapes = []
@@ -126,7 +125,7 @@ def overview_png(path: Path, cards, font, ui, small):
         fill = FILL[color]
         for body, text in shapes:
             draw_geom(d, body, tf, fill, outline=tuple(int(c * 0.75) for c in fill))
-            draw_geom(d, text, tf, tuple(int(c * 0.8) for c in fill), outline=None, width=0)
+            draw_geom(d, text, tf, FILL[b.TEXT_COLOR], outline=None, width=0)
     img.save(path)
 
 
@@ -139,7 +138,7 @@ def plan_png(path: Path, kit, font, ui, small):
     d = ImageDraw.Draw(img)
     d.text((50, 30), "予定図（上から見たところ）", fill=INK, font=ui)
     d.text((50, 92), f"値は{NAME[b.COLOR['value']]}、道具は{NAME[b.COLOR['tool']]}、Display. は{NAME[b.COLOR['end']]}。"
-                     "裏には QR シールを貼る", fill=GRAY, font=small)
+                     f"上の文字は{NAME[b.TEXT_COLOR]}。裏には QR シールを貼る", fill=GRAY, font=small)
     y = 150
     examples = [p for p in kit["puzzles"] if p["id"] in ("digits", "popcorn120")]
     for p in examples:
@@ -147,7 +146,7 @@ def plan_png(path: Path, kit, font, ui, small):
         for i, cid in enumerate(p["answer"]):
             draw_piece(d, by_id[cid], font, 60 + i * pitch, y + 50 + b.D * s, s, b.COLOR[by_id[cid]["kind"]])
         y += 60 + b.D * s + 70
-    d.text((50, y), f"ピース {len(cards)} 枚（3 色）", fill=INK, font=small)
+    d.text((50, y), f"ピース {len(cards)} 枚", fill=INK, font=small)
     y += 50
     col_w = (b.W + 26) * s
     for n, card in enumerate(cards):
