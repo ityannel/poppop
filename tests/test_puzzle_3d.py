@@ -127,7 +127,8 @@ def test_plates_hold_every_piece_once_in_one_color():
     assert sorted(ids) == sorted(c["id"] for c in KIT["cards"])
     for p in info:
         assert max(p["size_mm"]) <= 180
-        assert p["color"] in ("white", "yellow", "pink")
+        # 学校のプリンターにあるのは青・白・緑・ピンク（黄はない）
+        assert p["color"] in ("blue", "white", "green", "pink")
         data = (ROOT / "puzzle" / "kit3d" / "plates" / f"{p['plate']}.stl").read_bytes()
         n = int.from_bytes(data[80:84], "little")
         assert n > 100 and len(data) == 84 + 50 * n
@@ -171,3 +172,30 @@ def test_joints_have_no_thin_parts():
         t = b.tab(k)
         thin = t.difference(t.buffer(-1.99, 64).buffer(1.99, 64)).intersection(box(-30, 1, 30, 40))
         assert thin.buffer(-0.1).is_empty, (k, thin.area)  # 計算の誤差の細い帯だけは残る
+
+
+def test_joined_pieces_do_not_pull_apart():
+    # パズルは最後に裏返して QR を読むので、ジグソーパズルのように首のくびれで引っかかって抜けないこと。
+    # 受けとれる型ごとに: 引っぱると肩に 1.5 mm 以上かかり（横にずらしても、少し回しても）、
+    # 肩に当たるまでの遊びは 0.75 mm まで
+    pytest.importorskip("shapely")
+    import sys
+
+    sys.path.insert(0, str(ROOT / "tools"))
+    import build_puzzle_3d as b
+
+    assert b.CLEARANCE == 0.35  # 2 回めの試し刷りでちょうどよかったすきま
+    for kinds in sorted({tuple(c["in"]) for c in KIT["cards"] if c.get("in")}):
+        card = {"in": list(kinds)}
+        for k in kinds:
+            assert b.hold(card, k) >= 1.5, (kinds, k)
+            assert b.play(card, k) <= b.MAX_PLAY, (kinds, k)
+
+
+def test_plates_and_docs_have_no_yellow():
+    # 黄のフィラメントはないので、プレートにも刷り方にも黄を使わない
+    kit3d = ROOT / "puzzle" / "kit3d"
+    assert not list((kit3d / "plates").glob("*yellow*"))
+    for path in (kit3d / "plates" / "PRINT.md", kit3d / "README.md", kit3d / "plates" / "plates.json"):
+        text = path.read_text(encoding="utf-8")
+        assert "黄" not in text and "yellow" not in text, path

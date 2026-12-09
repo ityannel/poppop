@@ -25,8 +25,8 @@ puzzle/kit3d/kit.json のカードごとに puzzle/kit3d/stl/<ID>.stl を書き�
 1 色のプリンター用に、色ごとのプレートにまとめるなら --plates（puzzle/kit3d/plates/）。
 
 2 色で刷れるプリンターなら、シールのかわりに底へ QR を刷ることもできる（--qr-print）。puzzle/kit3d/stl-qr/ に
-<ID>_body.stl（本体）と <ID>_qr_white.stl / <ID>_qr_navy.stl（底 0.6 mm の QR の層）を作る。
-2 つを 1 つの物体として読みこみ（位置はそのまま）、QR の層を白（黄のピースは紺）で刷って、
+<ID>_body.stl（本体）と <ID>_qr_white.stl / <ID>_qr_blue.stl（底 0.6 mm の QR の層）を作る。
+2 つを 1 つの物体として読みこみ（位置はそのまま）、QR の層をファイル名の色で刷って、
 0.6 mm でフィラメントを本体の色に替える。QR の層の穴から本体の色が見えて、それが QR のマスになる。
 多色プリンターなら、QR の層だけ別の色を割りあてればよい。
 
@@ -37,9 +37,9 @@ QR の中身は POPCORN-PUZZLE:<ID> で、/read で読める。
 フォルダに要るもの: DotGothic16-Regular.ttf（Google Fonts）
 
 印刷のめやす（FDM、0.4 mm ノズル）: 層 0.2 mm、壁 3 周、充填 20 %、サポートなし。
-値は黄、道具は白、おわりはピンクのフィラメントで刷る。上の文字は本体と同じ色で 0.8 mm 浮き出る。
+値は緑、道具は白、おわりはピンクのフィラメントで刷る（学校のプリンターにあるのは青・白・緑・ピンク）。上の文字は本体と同じ色で 0.8 mm 浮き出る。
 すきまはプリンターによって違う。まず plates/0-joint-test.stl（つなぎ目だけ）を刷り、
-.25 のくぼみがきつく .35 がちょうどよければ --clearance 0.35 にする。
+.35 のくぼみがちょうどよいか見る（試し刷りでは .35 がちょうどよかった）。合わなければ --clearance .30 や .40 で作り直す。
 """
 
 from __future__ import annotations
@@ -69,7 +69,7 @@ TEXT_H = 0.8  # 上の文字の高さ
 STICKER = 32.0  # 裏に貼る QR シールの一辺（qr-sheet と同じ）
 GUIDE = 33.0  # シールを貼る位置を示す、裏の四すみの L 字の溝（内側の一辺）
 GUIDE_ARM, GUIDE_W, GUIDE_DEPTH = 5.0, 0.8, 0.4
-CLEARANCE = 0.25  # くぼみ側のすきま（片側）。試し刷りでぴったりだった ● に合わせて、どの型もこれ 1 つ
+CLEARANCE = 0.35  # くぼみ側のすきま（片側）。2 回めの試し刷り（.25 / .35）で .35 がちょうどよかった。どの型もこれ 1 つ
 FOOT = 0.3  # 底の 2 層（0.4 mm）だけ外形をこれだけ細らせる。1 層めが広がる「象の足」でつなぎ目がきつくならないように
 
 # つなぎ目の形（mm）。y=0 がピースのふち、+y が外。x は横（ふちにそって）
@@ -82,15 +82,15 @@ FOOT = 0.3  # 底の 2 層（0.4 mm）だけ外形をこれだけ細らせる。
 #     リスト ……………… ふちのすぐ外に横に広い台（カッコの底）。その上に [■] 低い四角 / [▲] 高いとんがり
 # - まちがった型は、どう動かしても 1.5 mm 以上はみ出す（--check で確かめる）。
 J = dict(
-    neck_w=8.0,  # 首の幅
+    neck_w=6.0,  # 首の幅。頭の平らな底（肩に引っかかるところ）より、はっきり細くする（8 だと ● が肩をすべって抜けかけた）
     list_neck=4.5,  # リストの台が始まるところ（ふちから）
     one_neck=4.5,  # ● ▲ の頭が始まるところ（リストの台と同じ）
-    r=7.5,  # ● まるの半径
+    r=8.0,  # ● まるの半径
     flat=12.0,  # ● の下の平らなところの幅
-    tw=18.0, th=18.0,  # ▲ 三角の底辺と高さ
+    tw=19.0, th=19.0,  # ▲ 三角の底辺と高さ
     bw=26.0, bh=5.0,  # リストの台（カッコの底）
     rw=14.0, rh=5.0,  # [■] 台の上の四角
-    sb=9.0, sh=13.0,  # [▲] 台の上のとんがり（底辺と高さ）
+    sb=8.0, sh=14.0,  # [▲] 台の上のとんがり（底辺と高さ）。細く高くして、▲ が入りかけないように
     round=2.0,  # 出っぱりの角の丸み
     fillet=2.0,  # 首と頭のさかいの、へこんだ角の丸み
     base=1.0,  # 首がピースのふちにつながるところの丸み（大きいと、相手のくぼみの入口も大きく削ることになる）
@@ -252,8 +252,8 @@ def qr_dark(text: str, cx: float, cy: float):
 def qr_plate_color(card):
     """底の QR の層を何色で刷るか。穴から本体の色が見える。
     QR は「明るい地に暗いマス」でないと /read で読めないので、
-    青・ピンクの本体は白い底に穴（穴＝暗いマス）、黄の本体は紺の底に穴（穴＝明るいマス）。"""
-    return "navy" if card["kind"] == "value" else "white"
+    緑の本体は白い底に穴（穴＝暗いマス）、白・ピンクの本体は青い底に穴（穴＝明るいマス）。"""
+    return "white" if card["kind"] == "value" else "blue"
 
 
 def parts(card, font_path: Path, clearance=CLEARANCE, qr: str | None = None):
@@ -373,6 +373,28 @@ def hold(card, kind, clearance=CLEARANCE, pull=3.0):
     return best
 
 
+def play(card, kind, clearance=CLEARANCE, step=0.05, most=3.0):
+    """はまった出っぱりを引っぱったとき、肩に当たるまでに動く長さ（遊び, mm）。
+    横に ±2 mm、±4° 回してもよい中で（はじめにぶつからない置き方だけ）、いちばん長く動ける値。"""
+    body = outline(card, clearance)
+    t0 = _place(tab(kind), 0)
+    best = 0.0
+    for r in np.linspace(-4, 4, 9):
+        tr = affinity.rotate(t0, r, origin=(0, D / 2))
+        for dy in np.linspace(-2, 2, 33):
+            t = affinity.translate(tr, 0, dy)
+            if t.intersection(body).area > 1e-3:
+                continue
+            p = 0.0
+            while p < most and affinity.translate(t, -(p + step), 0).intersection(body).area < 1e-3:
+                p += step
+            best = max(best, p)
+    return best
+
+
+MAX_PLAY = 0.75  # 遊びはこれまで（試し刷りでちょうどよかった ● → ● は 0.4 くらい）
+
+
 def check(cards, clearance=CLEARANCE, need=1.5):
     """受けとれる型はそのまま入り（はみ出し 0）、受けとれない型は need mm 以上はみ出すか。"""
     sockets = sorted({tuple(c["in"]) for c in cards if c.get("in")})
@@ -391,13 +413,18 @@ def check(cards, clearance=CLEARANCE, need=1.5):
                 row.append(f"{k}:{d:5.2f}{'' if good else ' ✗'}")
             ok &= good
         print(f"{'+'.join(kinds):24s}", "  ".join(row))
-    # はまったものは、引っぱっても抜けない（肩に 1.5 mm 以上かかる）
-    for card in cards:
-        for k in card.get("in", []):
-            h = hold(card, k, clearance)
-            if h < need:
-                ok = False
-                print(f"{card['id']} に {k} が抜け落ちる: {h:.2f} ✗")
+    # はまったものは、引っぱっても抜けない（肩に 1.5 mm 以上かかる）。遊びも小さい。
+    # 抜けるかどうかはくぼみの形（受けとれる型）だけで決まるので、型の組ごとに 1 回
+    print("抜けない（肩にかかる深さ / 遊び）")
+    for kinds in sockets:
+        card = {"in": list(kinds)}
+        row = []
+        for k in kinds:
+            h, p = hold(card, k, clearance), play(card, k, clearance)
+            good = h >= need and p <= MAX_PLAY
+            row.append(f"{k}:{h:5.2f} /{p:5.2f}{'' if good else ' ✗'}")
+            ok &= good
+        print(f"{'+'.join(kinds):24s}", "  ".join(row))
     return ok
 
 
@@ -435,15 +462,15 @@ PLATES = [
     ("1-white", ["KT1", "KT2", "KT7", "KT3", "KT4", "KT5"]),  # KT1 → KT2 ははまり、KT1 → KT7 ははまらない
     ("2-white", ["KT6", "KT8", "KT9", "KT10", "KT11", "KT12"]),
     ("3-white", ["KT13", "KT14"]),
-    ("4-yellow", ["KV1", "KV2", "KV3"]),
+    ("4-green", ["KV1", "KV2", "KV3"]),
     ("5-pink", ["D"]),
 ]
 PLATE_GAP = 6.0
-COLOR = {"value": "yellow", "tool": "white", "end": "pink"}
+COLOR = {"value": "green", "tool": "white", "end": "pink"}  # 学校のプリンターにあるのは青・白・緑・ピンク（黄はない）
 
-# つなぎ目だけの試し刷り（0-joint-test.stl）。型ごとに 1 行: 出っぱり 1 つと、すきま 2 とおりのくぼみ
+# つなぎ目だけの試し刷り（0-joint-test.stl）。型ごとに 1 行: 出っぱり 1 つと、すきま 3 とおりのくぼみ
 SYMBOL = {"num": "●", "text": "▲", "list": "[■]", "tlist": "[▲]"}
-TEST_CLEARANCES = (CLEARANCE, CLEARANCE + 0.1)
+TEST_CLEARANCES = (0.30, 0.35, 0.40)  # 0.35 を中心に
 COUPON_D = 36.0
 
 
@@ -465,7 +492,7 @@ def coupon(kind, font_path: Path, clearance=None):
         body = _round(body, J["base"] + CLEARANCE + 0.25)
         text = _label(SYMBOL[kind], font_path, w / 2, COUPON_D / 2, 0.45)
     else:
-        w = 40.0
+        w = 36.0
         hole = place(socket([kind], clearance), 0)
         body = _round(box(0, 0, w, COUPON_D).difference(hole), J["base"] + clearance + 0.25)
         cx = (hole.intersection(box(0, 0, w, COUPON_D)).bounds[2] + w) / 2
@@ -475,7 +502,7 @@ def coupon(kind, font_path: Path, clearance=None):
 
 
 def joint_test(font_path: Path, path: Path):
-    """0-joint-test.stl: 4 行（● ▲ [■] [▲]）× 出っぱり 1 つ ＋ くぼみ 2 つ（すきま .25 / .35）"""
+    """0-joint-test.stl: 4 行（● ▲ [■] [▲]）× 出っぱり 1 つ ＋ くぼみ 3 つ（すきま .30 / .35 / .40）"""
     tris = []
     for row, kind in enumerate(TYPES):
         x = 0.0

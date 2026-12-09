@@ -64,12 +64,13 @@
     return isReverse() ? last === "value" : last === "end";
   }
 
+  // 紙のカード（値＝黄・道具＝青）と 3D のピース（値＝緑・道具＝白）で色がちがうので、色はピンクの「おわり」だけ書く
   function nextStepText() {
     if (!ready) return "PopCorn を準備しています…";
-    if (!reads.length) return "はしの黄色い「値」か、ピンクの「おわり」から";
+    if (!reads.length) return "はしの「値」か、ピンクの「おわり」から";
     if (isComplete()) return "完成！";
-    if (isReverse()) return `${reads.length} こ読めた！ 次は青い「道具」か黄色い「値」`;
-    return `${reads.length} こ読めた！ 次は青い「道具」かピンクの「おわり」`;
+    if (isReverse()) return `${reads.length} こ読めた！ 次は「道具」か、はしの「値」`;
+    return `${reads.length} こ読めた！ 次は「道具」かピンクの「おわり」`;
   }
 
   function renderProgram(enteredId) {
@@ -266,11 +267,11 @@
     if (isComplete()) return;
     if (reads.includes(id)) return reject("そのブロックはもう読んだよ");
     if (!reads.length) {
-      if (b.kind === "tool") return reject("はしのブロックから！ 黄色い「値」かピンクの「おわり」");
+      if (b.kind === "tool") return reject("はしのブロックから！ 「値」かピンクの「おわり」");
     } else if (isReverse()) {
       if (b.kind === "end") return reject("ピンクの「おわり」は 1 つだけだよ");
     } else if (b.kind === "value") {
-      return reject("黄色い「値」ブロックは 1 つだけだよ");
+      return reject("「値」ブロックは 1 つだけだよ");
     }
 
     reads.push(id);
