@@ -18,7 +18,7 @@ puzzle/kit3d/kit.json のカードごとに puzzle/kit3d/stl/<ID>.stl を書き�
 
 使い方:
 
-    pip install shapely numpy pillow segno
+    pip install shapely numpy pillow segno reportlab
     python tools/build_puzzle_3d.py --fonts path/to/fonts            # STL を作る
     python tools/build_puzzle_3d.py --fonts path/to/fonts --check    # はまる・はまらないを計算で確かめる
     python tools/check_puzzle_3d.py                                  # 書き出した STL で、刷ったときのことまで厳密に確かめる
@@ -437,31 +437,92 @@ def check(cards, clearance=CLEARANCE, need=1.5):
 
 
 def qr_sheet(cards, prefix, font_path: Path, path: Path):
-    """裏に貼る QR シール（A4, 400 dpi の PNG と実寸の PDF）。1 枚 32 mm 角、下に小さく ID とコード。"""
+    """裏に貼る QR シール（A4 1 枚）。PDF はベクターで、100 % で刷ると 1 枚がちょうど STICKER mm 角になる。
+    PNG は見本（PDF を 200 dpi にしたもの）。
+    - QR の静かな余白はシールの中に 3 マス（ピースの色の上に貼るので、余白もシールに入れる）
+    - 切る線は 32 mm 角の灰色の細い線。四すみの外に、トンボ（切る位置のしるし）
+    - 上に 50 mm のものさし。刷ったら定規で測り、50 mm でなければ拡大・縮小されている"""
     import segno
+    from reportlab.lib.colors import Color
+    from reportlab.lib.units import mm as MM
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.ttfonts import TTFont
+    from reportlab.pdfgen import canvas
 
-    dpi = 400
-    mm = dpi / 25.4
-    page = Image.new("RGB", (round(210 * mm), round(297 * mm)), "white")
-    d = ImageDraw.Draw(page)
-    font = ImageFont.truetype(str(font_path), round(2.6 * mm))
-    cell, side, cols = 40.0, 32.0, 4
-    x0, y0 = (210 - cols * cell) / 2, 14.0
-    for i, card in enumerate(cards):
-        cx = x0 + (i % cols) * cell
-        cy = y0 + (i // cols) * (cell + 4)
-        q = segno.make(prefix + card["id"], error="h", micro=False)  # micro QR は /read（jsQR）で読めない
+    pdfmetrics.registerFont(TTFont("Dot", str(font_path)))
+    plate_of = {cid: name for name, ids in PLATES for cid in ids}
+    by_id = {c["id"]: c for c in cards}
+    order = [cid for _, ids in PLATES for cid in ids if cid in by_id] + [c["id"] for c in cards if c["id"] not in plate_of]
+
+    pw, ph = 210.0, 297.0
+    side, quiet = STICKER, 3  # シールの一辺、静かな余白（マス）
+    cols, px, py = 4, 46.0, 46.0  # 列の数、となりのシールまで（横・縦）
+    x0, y0 = (pw - (cols - 1) * px - side) / 2, 48.0  # 左上のシールの左上（上から）
+    ink, grey, navy = Color(0, 0, 0), Color(.6, .6, .6), Color(19 / 255, 32 / 255, 74 / 255)
+
+    pdf = path.with_suffix(".pdf")
+    c = canvas.Canvas(str(pdf), pagesize=(pw * MM, ph * MM))
+    c.setTitle("PopCorn puzzle QR stickers (32 mm)")
+    Y = lambda y: (ph - y) * MM  # 上からの mm → PDF の座標
+
+    c.setFillColor(navy)
+    c.setFont("Dot", 13)
+    c.drawString(x0 * MM, Y(16), "PopCorn パズル QR シール（1 まい 32 mm 角）")
+    c.setFont("Dot", 8.5)
+    for i, line in enumerate([
+        "「実際のサイズ（100 %）」で刷る。「ページに合わせる」はオフに。白いつやなしのシール用紙に。",
+        "灰色の線の上を切り、ピースの裏の L 字の内側に貼る。下の名前とピースの上の文字を見くらべてから貼る。",
+    ]):
+        c.drawString(x0 * MM, Y(23 + i * 4.6), line)
+    # ものさし（50 mm）
+    rx, ry = x0, 36.0
+    c.setStrokeColor(ink)
+    c.setLineWidth(0.25 * MM)
+    c.line(rx * MM, Y(ry), (rx + 50) * MM, Y(ry))
+    for k in range(0, 51, 5):
+        c.line((rx + k) * MM, Y(ry), (rx + k) * MM, Y(ry - (2.5 if k % 10 == 0 else 1.5)))
+    c.setFont("Dot", 8)
+    c.drawString((rx + 53) * MM, Y(ry + 0.6), "← ここが 50 mm なら OK（ちがえば拡大・縮小されている）")
+
+    for i, cid in enumerate(order):
+        card = by_id[cid]
+        sx, sy = x0 + (i % cols) * px, y0 + (i // cols) * py  # シールの左上（上から mm）
+        q = segno.make(prefix + cid, error="h", micro=False)  # micro QR は /read（jsQR）で読めない
         m = np.array(list(q.matrix), dtype=bool)
-        n = m.shape[0] + 4  # 白いふち 2 マス
-        img = Image.new("1", (n, n), 1)
-        for (yy, xx) in zip(*np.nonzero(m)):
-            img.putpixel((xx + 2, yy + 2), 0)
-        size = round(side * mm)
-        page.paste(img.resize((size, size), Image.NEAREST).convert("RGB"), (round(cx * mm), round(cy * mm)))
-        d.rectangle([round(cx * mm), round(cy * mm), round((cx + side) * mm), round((cy + side) * mm)], outline=(200, 200, 200))
-        d.text((round(cx * mm), round((cy + side + 0.8) * mm)), f"{card['id']}  {card['code'].replace('>> ', '')}", fill=(19, 32, 74), font=font)
-    page.save(path, dpi=(dpi, dpi))
-    page.save(path.with_suffix(".pdf"), resolution=dpi)  # PDF は A4 の実寸になる
+        cell = side / (m.shape[0] + 2 * quiet)
+        c.setFillColor(ink)
+        for r, row in enumerate(m):  # 横につながった黒いマスは 1 つの四角に（すき間の白い線が出ないように）
+            j = 0
+            while j < len(row):
+                if row[j]:
+                    k = j
+                    while k < len(row) and row[k]:
+                        k += 1
+                    c.rect((sx + (quiet + j) * cell) * MM, Y(sy + (quiet + r + 1) * cell),
+                           (k - j) * cell * MM, cell * MM, stroke=0, fill=1)
+                    j = k
+                else:
+                    j += 1
+        # 切る線と、四すみのトンボ
+        c.setStrokeColor(grey)
+        c.setLineWidth(0.1 * MM)
+        c.rect(sx * MM, Y(sy + side), side * MM, side * MM, stroke=1, fill=0)
+        for cx, cy, dx, dy in ((sx, sy, -1, -1), (sx + side, sy, 1, -1), (sx, sy + side, -1, 1), (sx + side, sy + side, 1, 1)):
+            c.line((cx + dx * 1.0) * MM, Y(cy), (cx + dx * 3.0) * MM, Y(cy))
+            c.line(cx * MM, Y(cy + dy * 1.0), cx * MM, Y(cy + dy * 3.0))
+        c.setFillColor(navy)
+        c.setFont("Dot", 8.5)
+        c.drawString(sx * MM, Y(sy + side + 6.2), f"{cid}  {card['code'].replace('>> ', '')}")
+        c.setFont("Dot", 6.5)
+        c.setFillColor(grey)
+        c.drawString(sx * MM, Y(sy + side + 9.4), f"{plate_of[cid]} プレート" if cid in plate_of else "")
+    c.showPage()
+    c.save()
+    # 見本の PNG（PDF をそのまま絵にする。pdftoppm があれば）
+    import shutil
+    import subprocess
+    if shutil.which("pdftoppm"):
+        subprocess.run(["pdftoppm", "-png", "-r", "200", "-singlefile", str(pdf), str(path.with_suffix(""))], check=True)
 
 
 # 1 色のプリンターで、色を替えずに刷るためのプレート（180 mm 角に入る）。
@@ -745,6 +806,8 @@ def main():
                     help="1 色のプリンター用に、ピースを plates/ にプレートごとにまとめる（QR はシール）")
     ap.add_argument("--legacy", action="store_true",
                     help="すでに刷った古い形の道具ピース（1-white など）に合わせた、値と Display. のプレートを legacy/ に作る")
+    ap.add_argument("--qr-sheet", action="store_true",
+                    help="QR シール（qr-sheet.pdf / .png）だけを作り直す")
     ap.add_argument("--qr-print", action="store_true",
                     help="シールを使わず、底に QR を刷るモデルを stl-qr/ に作る（本体と QR の層を別ファイルに）")
     args = ap.parse_args()
@@ -756,6 +819,9 @@ def main():
         ap.error("--fonts が要ります")
     font = args.fonts / "DotGothic16-Regular.ttf"
     prefix = json.loads((ROOT / "puzzle" / "puzzle-data.json").read_text(encoding="utf-8"))["qrPrefix"]
+    if args.qr_sheet:
+        qr_sheet(cards, prefix, font, args.out.parent / "qr-sheet.png")
+        return
     if args.plates:
         plates(cards, font, args.out.parent / "plates", args.clearance)
         return
