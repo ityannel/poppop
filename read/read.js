@@ -7,13 +7,13 @@
   "use strict";
 
   const $ = (id) => document.getElementById(id);
-  const SCAN_INTERVAL_MS = 110;
+  // 速く読むために短い間かくで見る（BarcodeDetector がない端末は jsQR）
+  const SCAN_INTERVAL_MS = 60;
   const SAME_BLOCK_COOLDOWN_MS = 1600;
-  // 途中で止まったまま次の人が来ても、必ずはしから読みはじめられるように、
+  // 途中で止まったまま次の人が来ても、さいしょから読めるように、
   // しばらく何も読まなかったら組み立てを捨ててさいしょにもどす
   const IDLE_RESET_MS = 40000;
   const RESULT_RESET_MS = 90000;
-  const KIND_NAME = { value: "値", tool: "道具", end: "おわり" };
   const KIND_COLOR = { value: "#ffd23f", tool: "#5b8cff", end: "#ff4f8b" };
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -27,6 +27,7 @@
   let stdout = [];
   let stream = null;
   let detector = null;
+  let scanCount = 0;
   let scanTimer = 0;
   let toastTimer = 0;
   let lastRead = { id: null, at: 0 };
@@ -46,61 +47,54 @@
     toastTimer = setTimeout(() => { el.hidden = true; }, 2400);
   }
 
-  function setStep(text) { $("step").textContent = text; }
+  const kindOf = (id) => blocks.get(id).kind;
+  const has = (kind) => reads.some((id) => kindOf(id) === kind);
 
+  // どの順で読んでもよい。値はいつも先頭、おわりはいつも最後に置く。
+  // 道具は読んだ順。ピンクの「おわり」から読みはじめたときだけ、道具を逆にならべる
   function isReverse() {
-    return reads.length > 0 && blocks.get(reads[0]).kind === "end";
+    return reads.length > 0 && kindOf(reads[0]) === "end";
   }
 
   // 実行する順（値 → 道具 … → おわり）
   function program() {
-    return isReverse() ? reads.slice().reverse() : reads.slice();
+    const tools = reads.filter((id) => kindOf(id) === "tool");
+    if (isReverse()) tools.reverse();
+    return [
+      ...reads.filter((id) => kindOf(id) === "value"),
+      ...tools,
+      ...reads.filter((id) => kindOf(id) === "end"),
+    ];
   }
 
-  // 両はしがそろったら完成
+  // 値とおわりがそろったら完成
   function isComplete() {
-    if (reads.length < 2) return false;
-    const last = blocks.get(reads[reads.length - 1]).kind;
-    return isReverse() ? last === "value" : last === "end";
-  }
-
-  function nextStepText() {
-    if (!ready) return "PopCorn を準備しています…";
-    if (!reads.length) return "はしの黄色い「値」か、ピンクの「おわり」から";
-    if (isComplete()) return "完成！";
-    if (isReverse()) return `${reads.length} こ読めた！ 次は青い「道具」か黄色い「値」`;
-    return `${reads.length} こ読めた！ 次は青い「道具」かピンクの「おわり」`;
+    return has("value") && has("end");
   }
 
   function renderProgram(enteredId) {
     const box = $("program");
     box.innerHTML = "";
     const seq = program();
-    if (!seq.length) {
-      const p = document.createElement("p");
-      p.className = "empty";
-      p.textContent = "読みこんだブロックがここにならびます";
-      box.appendChild(p);
-    }
+    let entered = null;
     for (const id of seq) {
       const b = blocks.get(id);
       const chip = document.createElement("div");
       chip.className = `chip ${b.kind}`;
-      if (id === enteredId && !reducedMotion) chip.classList.add("enter");
+      if (id === enteredId) {
+        entered = chip;
+        if (!reducedMotion) chip.classList.add("enter");
+      }
       const bar = document.createElement("span");
       bar.className = "bar";
       const code = document.createElement("code");
       code.textContent = displayCode(b);
-      const small = document.createElement("small");
-      small.textContent = b.label;
-      chip.append(bar, code, small);
+      chip.append(bar, code);
       box.appendChild(chip);
     }
-    // 新しいチップのある側（逆向きなら左はし）を見せる
-    box.scrollTo({ left: isReverse() ? 0 : box.scrollWidth, behavior: reducedMotion ? "auto" : "smooth" });
-    $("undoBtn").disabled = !reads.length || running;
+    // 新しく読んだチップを見せる
+    if (entered) entered.scrollIntoView({ inline: "nearest", block: "nearest", behavior: reducedMotion ? "auto" : "smooth" });
     $("clearBtn").disabled = !reads.length || running;
-    setStep(nextStepText());
   }
 
   // チップでは ">>" をつなぎ目に描くので、道具とおわりの先頭の ">> " は外す
@@ -264,14 +258,8 @@
     const b = blocks.get(id);
     if (!b) return;
     if (isComplete()) return;
-    if (reads.includes(id)) return reject("そのブロックはもう読んだよ");
-    if (!reads.length) {
-      if (b.kind === "tool") return reject("はしのブロックから！ 黄色い「値」かピンクの「おわり」");
-    } else if (isReverse()) {
-      if (b.kind === "end") return reject("ピンクの「おわり」は 1 つだけだよ");
-    } else if (b.kind === "value") {
-      return reject("黄色い「値」ブロックは 1 つだけだよ");
-    }
+    if (reads.includes(id)) return reject("もう読んだよ");
+    if (b.kind !== "tool" && has(b.kind)) return reject(b.kind === "value" ? "値は 1 つだけ" : "おわりは 1 つだけ");
 
     reads.push(id);
     lastActionAt = Date.now();
@@ -293,17 +281,41 @@
         renderProgram();
         if (isComplete()) run();
       } else if (m.type === "boot-error") {
-        setStep("PopCorn を読みこめませんでした。ページを読みこみ直してね");
+        toast("読みこみ直してね");
       } else if (m.type === "stream") {
         if (m.channel !== "stderr") stdout.push(String(m.text));
       } else if (m.type === "result") {
         finish(m);
       } else if (m.type === "input") {
-        worker.postMessage({ type: "input-result", id: m.id, value: "" });
+        askInput(m.id, m.prompt);
       }
     });
     // 先にインタプリタを起こしておく（読み終わってから待たせないため）
     worker.postMessage({ type: "validate-source", source: "1.", requestId: "warmup" });
+  }
+
+  // Input のピース: 入力を待つあいだ、結果の画面に入力らんを出す
+  let pendingInput = null;
+
+  function askInput(id, prompt) {
+    pendingInput = id;
+    lastActionAt = Date.now();
+    $("sheetTitle").textContent = "入力を待っています";
+    $("sheetOutput").textContent = stdout.join("\n");
+    $("sheetInputLabel").textContent = prompt && prompt !== "?" ? `「${prompt}」を入れてね` : "ことばを入れてね";
+    $("sheetInput").hidden = false;
+    const box = $("sheetInputBox");
+    box.value = "";
+    box.focus();
+  }
+
+  function answerInput(value) {
+    if (pendingInput === null) return;
+    worker.postMessage({ type: "input-result", id: pendingInput, value });
+    pendingInput = null;
+    lastActionAt = Date.now();
+    $("sheetInput").hidden = true;
+    $("sheetTitle").textContent = "PopCorn が動いています";
   }
 
   function highlight(source) {
@@ -339,7 +351,7 @@
     code.appendChild(highlight(source));
     $("sheetKicker").textContent = "RUN";
     $("sheetTitle").textContent = "PopCorn が動いています";
-    $("sheetOutput").textContent = ready ? "" : "PopCorn を準備しています…";
+    $("sheetOutput").textContent = ready ? "" : "…";
     $("sheetNote").hidden = true;
     openSheet("running");
     if (!ready) return; // 準備ができたら startWorker から呼び直す
@@ -351,6 +363,8 @@
 
   function finish(m) {
     running = false;
+    pendingInput = null;
+    $("sheetInput").hidden = true;
     lastActionAt = Date.now();
     const output = stdout.join("\n").replace(/\s+$/, "");
     const note = $("sheetNote");
@@ -360,17 +374,16 @@
       $("sheetKicker").textContent = "ERROR";
       $("sheetTitle").textContent = "エラーになっちゃった";
       $("sheetOutput").textContent = message;
-      note.textContent = "ブロックの組み合わせを変えてみよう。";
-      note.hidden = false;
+      note.hidden = true;
       openSheet("ng");
       soundOops();
       buzz([60, 40, 60]);
     } else {
       $("sheetKicker").textContent = "RUN";
       $("sheetTitle").textContent = "うごいた！";
-      $("sheetOutput").textContent = output === "" ? "（何も表示されなかったよ）" : output;
+      $("sheetOutput").textContent = output;
       const level = data.levels.find((lv) => lv.output === output);
-      note.textContent = level ? `お題「${level.title}」の答えと同じ！🍿` : "";
+      note.textContent = level ? `「${level.title}」🍿` : "";
       note.hidden = !level;
       openSheet("ok");
       soundDone();
@@ -406,11 +419,12 @@
 
   function restartFromEdge() {
     reset();
-    toast("さいしょから！ はしのカードから読もう");
   }
 
   // 途中で止まった組み立てや、出しっぱなしの結果を片づける
   function checkIdle() {
+    // 入力しないまま離れたら、空の入力で進めて片づける
+    if (pendingInput !== null && Date.now() - lastActionAt > RESULT_RESET_MS) answerInput("");
     if (running || !reads.length) return;
     const idle = Date.now() - lastActionAt;
     if (!$("sheet").hidden) {
@@ -421,26 +435,33 @@
   }
 
   // ---------- カメラ ----------
+  let facing = "environment";
+  try { if (new URLSearchParams(location.search).get("cam") === "front") facing = "user"; } catch { /* そのまま */ }
+
+  // ページを開いたらすぐカメラの許可を求める（はじめの画面はない）。
+  // ことわられたときだけ「もう一度」のボタンを出す
+  function cameraFailed(text) {
+    $("startNote").textContent = text;
+    $("startBtn").disabled = false;
+    $("start").hidden = false;
+  }
+
   async function start() {
-    ensureAudio();
     $("startBtn").disabled = true;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      $("startNote").textContent = "この端末ではカメラが使えません。https のページで開いているか確かめてね。";
-      $("startBtn").disabled = false;
+      cameraFailed("この端末ではカメラが使えません");
       return;
     }
     try {
       stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+        video: { facingMode: { ideal: facing }, width: { ideal: 1920 }, height: { ideal: 1080 } },
         audio: false,
       });
     } catch {
-      $("startNote").textContent = "カメラを使えませんでした。ブラウザの設定でカメラを「許可」してね。";
-      $("startBtn").disabled = false;
+      cameraFailed("カメラを「許可」してね");
       return;
     }
     $("start").hidden = true;
-    $("reader").hidden = false;
     const video = $("video");
     video.srcObject = stream;
     await video.play().catch(() => {});
@@ -470,7 +491,8 @@
     const scale = Math.max(box.width / vw, box.height / vh); // object-fit: cover
     const ox = (box.width - vw * scale) / 2;
     const oy = (box.height - vh * scale) / 2;
-    const pad = 0.06;
+    // 枠より少し広めに読む（ぴったり合わせなくても読める）
+    const pad = 0.18;
     let x = (f.left - f.width * pad - box.left - ox) / scale;
     let y = (f.top - f.height * pad - box.top - oy) / scale;
     let w = (f.width * (1 + pad * 2)) / scale;
@@ -493,20 +515,49 @@
     ctx.drawImage(video, c.x, c.y, c.w, c.h, 0, 0, canvas.width, canvas.height);
     if (detector) {
       const codes = await detector.detect(canvas);
-      return codes.length ? codes.map((code) => code.rawValue) : null;
+      if (codes.length) return nearestCenter(codes);
+      // BarcodeDetector が見のがしたときも、ときどき jsQR で読む（インカメは毎回）
+      scanCount += 1;
+      if (facing !== "user" && scanCount % 2) return null;
     }
     const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
-    const code = window.jsQR(image.data, image.width, image.height, { inversionAttempts: "dontInvert" });
-    return code ? [code.data] : null;
+    if (!window.jsQR) return null;
+    let code = window.jsQR(image.data, image.width, image.height, { inversionAttempts: "dontInvert" });
+    if (!code && facing === "user") {
+      // インカメは鏡写しになることがあるので、左右を反転した絵でも試す
+      const flipped = document.createElement("canvas");
+      flipped.width = canvas.width;
+      flipped.height = canvas.height;
+      const fctx = flipped.getContext("2d");
+      fctx.translate(flipped.width, 0);
+      fctx.scale(-1, 1);
+      fctx.drawImage(canvas, 0, 0);
+      const fi = fctx.getImageData(0, 0, flipped.width, flipped.height);
+      code = window.jsQR(fi.data, fi.width, fi.height, { inversionAttempts: "dontInvert" });
+    }
+    return code ? code.data : null;
+  }
+
+  // 枠に 2 つ入ったら、まんなかに近いほうを読む
+  function nearestCenter(codes) {
+    const cx = canvas.width / 2;
+    const cy = canvas.height / 2;
+    let best = codes[0];
+    let bestD = Infinity;
+    for (const code of codes) {
+      const r = code.boundingBox;
+      const d = r ? (r.x + r.width / 2 - cx) ** 2 + (r.y + r.height / 2 - cy) ** 2 : Infinity;
+      if (d < bestD) { best = code; bestD = d; }
+    }
+    return best.rawValue;
   }
 
   function scanLoop() {
     clearTimeout(scanTimer);
     scanTimer = setTimeout(async () => {
       try {
-        const values = await readFrame();
-        if (values && values.length === 1) handleCode(values[0]);
-        else if (values && values.length > 1) toast("ブロックは 1 つずつ枠に入れてね");
+        const value = await readFrame();
+        if (value) handleCode(value);
       } catch { /* 1 フレーム読めなくても次で読む */ }
       if (stream) scanLoop();
     }, SCAN_INTERVAL_MS);
@@ -540,10 +591,16 @@
     renderProgram();
     startWorker();
 
-    $("startBtn").addEventListener("click", start);
-    $("undoBtn").addEventListener("click", () => { reads.pop(); lastRead = { id: null, at: 0 }; lastActionAt = Date.now(); renderProgram(); });
+    // 音はさわってからでないと出せないので、最初のタッチで音を準備する
+    document.addEventListener("pointerdown", ensureAudio, { passive: true });
+    $("startBtn").addEventListener("click", () => { ensureAudio(); start(); });
     $("clearBtn").addEventListener("click", reset);
     $("againBtn").addEventListener("click", reset);
+    $("sheetInput").addEventListener("submit", (event) => {
+      event.preventDefault();
+      answerInput($("sheetInputBox").value);
+    });
+    sizeRing();
     window.addEventListener("resize", sizeRing);
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState !== "visible") return;
@@ -554,7 +611,7 @@
     setInterval(checkIdle, 1000);
   }
 
-  init().catch(() => {
-    $("startNote").textContent = "ブロックのデータを読みこめませんでした。ページを読みこみ直してね。";
-  });
+  // カメラの許可はページを開いたらすぐ求める。ブロックのデータとは並行して進める
+  start();
+  init().catch(() => toast("読みこみ直してね"));
 })();

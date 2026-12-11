@@ -1,72 +1,100 @@
 [
   {
-    "plate": "0-test-blue",
+    "plate": "0-joint-test-mini-v2",
+    "version": "v2",
+    "pieces": [],
+    "color": "blue",
+    "text": "white",
+    "size_mm": [
+      83.0,
+      168.0
+    ]
+  },
+  {
+    "plate": "0-joint-test-v2",
+    "version": "v2",
+    "pieces": [],
+    "color": "blue",
+    "text": "white",
+    "size_mm": [
+      171.0,
+      168.0
+    ]
+  },
+  {
+    "plate": "1-blue-v2",
+    "version": "v2",
     "pieces": [
       "KT1",
       "KT2",
-      "KT7"
-    ],
-    "bottom": "white",
-    "body": "tool",
-    "size_mm": [
-      169.0,
-      96.0
-    ]
-  },
-  {
-    "plate": "1-blue",
-    "pieces": [
+      "KT7",
       "KT3",
       "KT4",
-      "KT5",
-      "KT6",
-      "KT8",
-      "KT9"
+      "KT5"
     ],
-    "bottom": "white",
-    "body": "tool",
+    "color": "blue",
+    "text": "white",
     "size_mm": [
-      172.2,
-      148.0
+      175.5,
+      144.0
     ]
   },
   {
-    "plate": "2-blue",
+    "plate": "2-blue-v2",
+    "version": "v2",
     "pieces": [
+      "KT6",
+      "KT8",
+      "KT9",
       "KT10",
       "KT11",
-      "KT12",
+      "KT12"
+    ],
+    "color": "blue",
+    "text": "white",
+    "size_mm": [
+      168.0,
+      144.0
+    ]
+  },
+  {
+    "plate": "3-blue-v2",
+    "version": "v2",
+    "pieces": [
       "KT13",
       "KT14"
     ],
-    "bottom": "white",
-    "body": "tool",
+    "color": "blue",
+    "text": "white",
     "size_mm": [
-      169.0,
-      148.0
+      168.0,
+      44.0
     ]
   },
   {
-    "plate": "3-yellow",
+    "plate": "4-green-v2",
+    "version": "v2",
     "pieces": [
       "KV1",
       "KV2",
-      "KV3"
+      "KV3",
+      "KV4"
     ],
-    "bottom": "navy",
-    "body": "value",
+    "color": "green",
+    "text": "white",
     "size_mm": [
-      167.0,
-      96.0
+      175.5,
+      94.0
     ]
   },
   {
-    "plate": "4-pink",
+    "plate": "5-pink-v2",
+    "version": "v2",
     "pieces": [
       "D"
     ],
-    "bottom": "white",
-    "body": "end",
+    "color": "pink",
+    "text": "white",
     "size_mm": [
       64.0,
       44.0

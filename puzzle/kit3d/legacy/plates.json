@@ -1,0 +1,31 @@
+[
+  {
+    "plate": "4-green-legacy",
+    "version": "legacy",
+    "pieces": [
+      "KV1",
+      "KV2",
+      "KV3",
+      "KV4"
+    ],
+    "color": "green",
+    "text": "white",
+    "size_mm": [
+      175.7,
+      94.0
+    ]
+  },
+  {
+    "plate": "5-pink-legacy",
+    "version": "legacy",
+    "pieces": [
+      "D"
+    ],
+    "color": "pink",
+    "text": "white",
+    "size_mm": [
+      64.0,
+      44.0
+    ]
+  }
+]
