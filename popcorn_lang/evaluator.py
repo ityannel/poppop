@@ -1061,8 +1061,19 @@ class Evaluator:
             else:
                 interp_env = Environment(parent=env)
                 interp_env.set_current(saved_current)
-                evaluated = await self.eval(part, interp_env)
-                res.append(format_popcorn_str(evaluated))
+                if isinstance(part, FixedDigitsNode):
+                    from .pop_builtins import BUILTIN_REGISTRY
+
+                    evaluated = await self.eval(part.expr, interp_env)
+                    if not _is_number(evaluated):
+                        raise PopCornError(
+                            "TypeError",
+                            f"'{{...:{part.digits}}}' in a string needs a Num, got {popcorn_type_name(evaluated)}",
+                        )
+                    res.append(BUILTIN_REGISTRY["Fixed"]((evaluated, part.digits), interp_env, self))
+                else:
+                    evaluated = await self.eval(part, interp_env)
+                    res.append(format_popcorn_str(evaluated))
         return "".join(res)
 
 

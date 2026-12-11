@@ -1860,3 +1860,10 @@ html[data-theme="kao"] #outputPanel.error::after {
 .theme-mini[data-mini="kao"] b { background: #fff; border-right: 1px solid #111; }
 .theme-mini[data-mini="kao"] u { background: #111; }
 .theme-mini[data-mini="kao"]::after { content: ""; position: absolute; right: 8px; top: 12px; width: 22px; height: 22px; background: #111; -webkit-mask: url("playground/theme/kao-face-open.webp") center / contain no-repeat; mask: url("playground/theme/kao-face-open.webp") center / contain no-repeat; }
+
+html[data-theme] .act-btn[data-tip]::after,
+html[data-theme] .act-btn[data-tip]:hover::after,
+html[data-theme] .act-btn[data-tip]:focus-visible::after { content: none; display: none; }
+html[data-theme] .caption-tip { z-index: 400; background: var(--menu-bg); color: var(--ed-fg); border: 1px solid var(--border); border-radius: 4px; box-shadow: none; }
+html[data-theme^="popcorn"] .caption-tip { border: 2px solid var(--border); border-radius: 0; font-family: "DotGothic16", var(--ui-font); transform: none; transition: none; }
+html[data-theme="kao"] .caption-tip { background: #fff; color: #111; border: 1.5px solid #111; border-radius: 999px; padding: 4px 12px; font-family: "Fredoka", "Kosugi Maru", sans-serif; }
