@@ -401,12 +401,10 @@ class Parser:
                 raise ParseError(f"Expected lowercase variable name in alias {loc}")
             names.append(first.value)
             self.advance()
+            # `as (x)` は `as x` と同じ（名前 1 つなら分解せず、そのまま受け取る）
             if not self.match("COMMA"):
-                nxt = self.current()
-                loc = f"at line {nxt.line}, column {nxt.column}" if nxt else "at EOF"
-                raise ParseError(
-                    f"Destructuring alias requires at least two variable names {loc}"
-                )
+                self.expect("RPAREN")
+                return names
             while True:
                 tok = self.current()
                 if not tok or tok.type != "VARIABLE":

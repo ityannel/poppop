@@ -121,6 +121,18 @@ const reduceForkAndPop = [
 const reduceForkUndefined = analyzeDocument(reduceForkAndPop).filter(d => d.kind === "undefined-variable");
 assert.deepStrictEqual(reduceForkUndefined, []);
 
+// `as (x)` with a single name is the same as `as x`
+const singleParenAlias = [
+    "1 >> Loop as (x):",
+    "    x >> Break when x > 3.",
+    "    x + 1.",
+    ">> result.",
+    "[1, 2] >> Map as (y) (y * 2) >> ys.",
+    "result >> Display.",
+    "ys >> Display."
+].join("\n");
+assert.deepStrictEqual(analyzeDocument(singleParenAlias).filter(d => d.kind === "undefined-variable"), []);
+
 const explicitImplicitSource = ["users >> Map as user:", "    @::name >> Display."].join("\n");
 assert.ok(isImplicitMarkerAtOffset(explicitImplicitSource, explicitImplicitSource.indexOf("@")));
 const valueImplicitSource = "false >> @::is_admin.";

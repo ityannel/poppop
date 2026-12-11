@@ -89,6 +89,38 @@ def test_reduce_accepts_initial_value_and_destructuring_alias():
     assert block.var_names == ["acc", "item"]
 
 
+def test_parenthesized_single_alias_is_same_as_bare_alias():
+    for src in (
+        "1 >> Loop as (x):\n    x + 1.",
+        "[1] >> Map as (x):\n    x * 2.",
+        "[1] >> Map as (x) (x * 2).",
+        "[1, 2] >> Reduce(0) as (acc):\n    acc.",
+        "[1] >> Filter as (x):\n    x > 0.",
+    ):
+        bare = parse_code(src.replace("(x)", "x", 1).replace("(acc)", "acc", 1))
+        paren = parse_code(src)
+        p_node = paren.statements[0].nodes[1]
+        b_node = bare.statements[0].nodes[1]
+        p_names = getattr(p_node, "var_names", None) or getattr(p_node, "alias_names", None)
+        b_names = getattr(b_node, "var_names", None) or getattr(b_node, "alias_names", None)
+        assert p_names == b_names and len(p_names) == 1
+
+    loop = parse_code("1 >> Loop as (x):\n    x + 1.").statements[0].nodes[1]
+    assert loop.alias == "x"
+
+    node = parse_code("1 >> Try:\n    @.\nCatch as (err):\n    err::message.").statements[0].nodes[1]
+    assert node.catch_alias_names == ["err"]
+
+
+def test_parenthesized_alias_rejects_trailing_comma_and_empty():
+    for bad in ("1 >> Loop as (x,):\n    x.", "1 >> Loop as ():\n    1."):
+        try:
+            parse_code(bad)
+        except ParseError:
+            continue
+        raise AssertionError(f"expected ParseError for {bad!r}")
+
+
 def test_stream_block_rejects_legacy_block_delimiters():
     for legacy in (
         "[1] >> Map(x): x * 2. ..",

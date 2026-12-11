@@ -1263,3 +1263,19 @@ def test_interpolation_digits_out_of_range():
     from popcorn_lang.lexer import LexerError
     with pytest.raises(LexerError, match="from 0 to 100"):
         Lexer('"{1:101}"').tokenize()
+
+
+def test_parenthesized_single_alias_runs_like_bare_alias():
+    newton = """
+    1 >> Loop as (x):
+        x >> Break when x * x - 2 < 0.000001 and x * x - 2 > -0.000001.
+        x - (x * x - 2) / (2 * x).
+    >> root.
+    root.
+    """
+    root = run_code(newton)
+    assert abs(root - 2 ** 0.5) < 1e-6
+    assert run_code(newton.replace("as (x)", "as x")) == root
+
+    assert run_code("[1, 2, 3] >> Map as (x) (x * 10) >> ys. ys.") == [10, 20, 30]
+    assert run_code("[(1, 2), (3, 4)] >> Map as (pair):\n    pair[1].\n>> ys. ys.") == [2, 4]
