@@ -968,6 +968,8 @@ doubled >> Display.`;
     });
   }
 
+  let problemMarkers = [];
+
   function showDiagnostics(diagnostics, warnings = []) {
     const errorItems = (diagnostics ?? []).filter(Boolean);
     const warningItems = (warnings ?? []).filter(Boolean);
@@ -1002,6 +1004,12 @@ doubled >> Display.`;
     }
     elements.diagnosticsPanel.classList.toggle("error", errorItems.length > 0);
     if (editor) {
+      const Range = ace.require("ace/range").Range;
+      problemMarkers.forEach((id) => editor.session.removeMarker(id));
+      problemMarkers = items.map((item, index) => {
+        const row = Math.max(0, Number(window.PopCornLocalization?.errorLine(item) ?? 1) - 1);
+        return editor.session.addMarker(new Range(row, 0, row, 1), `pop-problem-line ${kinds[index]}`, "fullLine");
+      });
       editor.session.setAnnotations(items.map((item, index) => {
         const line = window.PopCornLocalization?.errorLine(item);
         return {
@@ -3283,6 +3291,7 @@ doubled >> Display.`;
   const THEMES = {
     popcorn: { label: "PopCorn", dark: false, color: "#ffd23f", pixel: true },
     "popcorn-night": { label: "PopCorn ナイト", dark: true, color: "#172654", pixel: true },
+    "popcorn-xinxin": { label: "芯芯", dark: false, color: "#f5a21f", pixel: true },
     dark: { label: "ダーク", dark: true, color: "#181818" },
     light: { label: "ライト", dark: false, color: "#f8f8f8" },
   };
