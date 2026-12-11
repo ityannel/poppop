@@ -431,7 +431,7 @@ body:not(.is-running) #stopButton { display: none; }
 .left-bar .side-tab { padding: 8px 7px; }
 .left-bar #explorerTab { padding: 8px 8px; }
 
-#editor[hidden], .md-view[hidden] { display: none !important; }
+#editor[hidden], .md-view[hidden], .media-view[hidden] { display: none !important; }
 .md-view {
   flex: 1 1 auto; min-height: 0; overflow: auto;
   padding: 20px 32px 48px; background: var(--bg); color: var(--text);

@@ -44,7 +44,7 @@ doubled >> Display.`;
       "runFeedback",
       "formatButton", "copyCodeButton", "downloadButton", "fileInput",
       "loadFileButton", "shareButton", "decreaseFontButton", "increaseFontButton",
-      "themeButton", "newFileButton", "newFolderButton", "renameButton", "deleteButton", "uploadFileButton", "downloadFileButton", "uploadInput", "fileList", "editorTabs", "mdView", "activeName", "moreTools",
+      "themeButton", "newFileButton", "newFolderButton", "renameButton", "deleteButton", "uploadFileButton", "downloadFileButton", "uploadInput", "fileList", "editorTabs", "mdView", "mediaView", "activeName", "moreTools",
       "sidebarResizer", "resultResizer", "resultDrawerHandle",
       "closeResultDrawerButton",
       "examplesTab", "lessonTab", "lessonTabProgress",
@@ -67,6 +67,8 @@ doubled >> Display.`;
   );
 
   let editor = null;
+  // 画像・バイナリ・仕様書をタブで見ている間は true。そのあいだ、エディターの中身はどのファイルのものでもない。
+  let viewerActive = false;
   let worker = null;
   let runtimeReady = false;
   let running = false;
@@ -298,6 +300,9 @@ doubled >> Display.`;
       : options;
     const markChanged = config.markChanged ?? true;
     const focus = config.focus ?? true;
+    // 画像や仕様書を見ている間にコードが差し込まれたら、まずコードのファイルへ戻る。
+    // 戻らないと、隠れたエディターの中身が画像のファイルへ保存されてしまう。
+    if (viewerActive && !config.keepViewer) leaveViewer();
     if (editor) {
       quietChange = true;
       try { editor.setValue(source, -1); } finally { quietChange = false; }
@@ -684,7 +689,7 @@ doubled >> Display.`;
 
   function scheduleAnalysis() {
     clearTimeout(analysisTimer);
-    if (!runtimeReady || running || activeFile === SPEC_FILE) return;
+    if (!runtimeReady || running || viewerActive) return;
     analysisTimer = setTimeout(() => {
       const requestId = ++analysisSequence;
       latestAnalysis = requestId;
@@ -732,7 +737,7 @@ doubled >> Display.`;
         seedSamples();
         renderExamples();
       }
-      worker.postMessage({ type: "migrate-files", files });
+      worker.postMessage({ type: "migrate-files", files: textFilesOnly() });
       lessonIndex = Math.min(Math.max(0, lessonIndex), Math.max(0, lessons.length - 1));
       completedLessons = new Set(
         [...completedLessons].filter((id) => lessons.some((lesson) => lesson.id === id)),
@@ -749,7 +754,7 @@ doubled >> Display.`;
         if (!localStorage.getItem(BLOCK_BACKUP_KEY)) localStorage.setItem(BLOCK_BACKUP_KEY, localStorage.getItem(FS_KEY) || "");
       } catch {}
       changed.forEach((path) => { files[path] = message.files[path]; });
-      if (changed.includes(activeFile)) setSource(files[activeFile], { markChanged: false, focus: false });
+      if (changed.includes(activeFile) && editorOwnsFile()) setSource(files[activeFile], { markChanged: false, focus: false });
       persistFiles();
       showToast(`保存してあった ${changed.length} 個のコードの { } ブロックを、新しい書き方（: と字下げ）に直しました`);
       return;
@@ -863,7 +868,7 @@ doubled >> Display.`;
 
   function startRun() {
     if (!runtimeReady || running) return;
-    if (activeFile === SPEC_FILE) { showToast("仕様書は、実行できません"); return; }
+    if (viewerActive) { showToast(activeFile === SPEC_FILE ? "仕様書は、実行できません" : "画像やバイナリのファイルは、実行できません"); return; }
     track("pc_run", currentSidePanel === "lesson" && activeLessonId ? "lesson" : String(activeFile || "").startsWith("samples/") ? "sample" : "own");
     running = true;
     document.body.classList.add("is-running");
@@ -885,7 +890,7 @@ doubled >> Display.`;
     elements.checkLessonButton.disabled = true;
     const source = getSource();
     const runFiles = { ...files };
-    if (files[activeFile] !== undefined) runFiles[activeFile] = source;
+    if (editorOwnsFile()) runFiles[activeFile] = source;
     worker.postMessage({
       type: "run",
       source,
@@ -2517,7 +2522,7 @@ doubled >> Display.`;
 
   function formatSource() {
     track("pc_format");
-    if (activeFile === SPEC_FILE) { showToast("仕様書は、整形できません"); return; }
+    if (viewerActive) { showToast(activeFile === SPEC_FILE ? "仕様書は、整形できません" : "画像やバイナリのファイルは、整形できません"); return; }
     const formatter = window.PopCornFormatter;
     if (!formatter) {
       showToast("整形機能を読み込めませんでした");
@@ -2634,8 +2639,14 @@ doubled >> Display.`;
   }
 
   function persistFiles() {
-    if (files[activeFile] !== undefined && (editor || elements.editorFallback)) files[activeFile] = getSource();
-    localStorage.setItem(FS_KEY, JSON.stringify({ files, folders, openTabs, expanded, selected, active: activeFile }));
+    if (editorOwnsFile() && (editor || elements.editorFallback)) files[activeFile] = getSource();
+    try {
+      localStorage.setItem(FS_KEY, JSON.stringify({ files, folders, openTabs, expanded, selected, active: activeFile }));
+      return true;
+    } catch {
+      showToast("ブラウザーの保存容量がいっぱいで、保存できませんでした");
+      return false;
+    }
   }
 
   function loadFileStore() {
@@ -2649,7 +2660,8 @@ doubled >> Display.`;
         activeFile = files[saved.active] !== undefined ? saved.active : Object.keys(files)[0];
         selected = saved.selected || activeFile;
         if (!openTabs.includes(activeFile)) openTabs.push(activeFile);
-        setSource(files[activeFile], { markChanged: false, focus: false });
+        if (fileMode(activeFile) === "text") setSource(files[activeFile], { markChanged: false, focus: false });
+        else showFile(activeFile);
         return;
       }
     } catch {}
@@ -2660,17 +2672,201 @@ doubled >> Display.`;
     persistFiles();
   }
 
+  // 画像やバイナリのファイルは、localStorage に data URL（base64）の文字列で持つ。
+  const IMAGE_TYPES = {
+    png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp",
+    svg: "image/svg+xml", bmp: "image/bmp", ico: "image/x-icon", avif: "image/avif",
+  };
+  const DATA_URL = /^data:([\w.+-]+\/[\w.+-]+);base64,/;
+  const MAX_BINARY_BYTES = 1.5 * 1024 * 1024;
+  const extOf = (path) => (/\.([^./]+)$/.exec(path)?.[1] || "").toLowerCase();
+  const imageType = (path) => IMAGE_TYPES[extOf(path)] || null;
+
+  function looksBinary(text) {
+    const sample = text.slice(0, 8192);
+    if (sample.includes("\u0000")) return true;
+    const broken = (sample.match(/�/g) || []).length;
+    return broken >= 8 && broken / sample.length > 0.02;
+  }
+
+  // text: エディターで開く / image: 画像ビューアー / broken: 画像のはずが中身が画像ではない
+  // binary: 文字ではないファイル / spec: 仕様書
+  function fileMode(path) {
+    if (path === SPEC_FILE) return "spec";
+    const content = files[path];
+    if (typeof content !== "string") return "text";
+    const data = DATA_URL.exec(content);
+    if (data) return data[1].startsWith("image/") ? "image" : "binary";
+    if (extOf(path) === "svg" && /<svg[\s>]/i.test(content)) return "image";
+    if (imageType(path)) return "broken";
+    if (looksBinary(content)) return "binary";
+    return "text";
+  }
+
+  function editorOwnsFile() {
+    return !viewerActive && files[activeFile] !== undefined;
+  }
+
+  function textFilesOnly() {
+    return Object.fromEntries(Object.entries(files).filter(([path]) => fileMode(path) === "text"));
+  }
+
+  function leaveViewer() {
+    let target = openTabs.find((path) => files[path] !== undefined && fileMode(path) === "text")
+      ?? Object.keys(files).find((path) => fileMode(path) === "text");
+    if (!target) {
+      target = uniquePath("main.pop");
+      files[target] = "";
+    }
+    if (!openTabs.includes(target)) openTabs.push(target);
+    activeFile = target;
+    selected = target;
+    showFile(target);
+    renderExplorer();
+  }
+
+  function bytesToDataUrl(bytes, type) {
+    let binary = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return `data:${type};base64,${btoa(binary)}`;
+  }
+
+  function dataUrlBytes(content) {
+    const binary = atob(content.slice(content.indexOf(",") + 1));
+    return Uint8Array.from(binary, (character) => character.charCodeAt(0));
+  }
+
+  function formatBytes(size) {
+    if (size < 1024) return `${size} B`;
+    if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} KB`;
+    return `${(size / 1024 / 1024).toFixed(2)} MB`;
+  }
+
+  function fileByteSize(content) {
+    return DATA_URL.test(content) ? dataUrlBytes(content).length : new Blob([content]).size;
+  }
+
+  function fileBlob(path, content) {
+    const data = DATA_URL.exec(content);
+    if (data) return new Blob([dataUrlBytes(content)], { type: data[1] });
+    const type = extOf(path) === "svg" ? "image/svg+xml" : "text/plain";
+    return new Blob([content], { type: `${type};charset=utf-8` });
+  }
+
+  // 取り込むファイルが文字なら文字のまま、画像やバイナリなら data URL にして持つ。
+  async function readUpload(file) {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const type = imageType(file.name);
+    if (type !== "image/svg+xml") {
+      let text = null;
+      if (!type) {
+        try { text = new TextDecoder("utf-8", { fatal: true }).decode(bytes); } catch {}
+      }
+      if (text === null || text.includes("\u0000")) {
+        if (bytes.length > MAX_BINARY_BYTES) {
+          showToast(`「${file.name}」は大きすぎて取り込めません（${formatBytes(MAX_BINARY_BYTES)} まで）`);
+          return null;
+        }
+        return bytesToDataUrl(bytes, type || file.type || "application/octet-stream");
+      }
+      return text;
+    }
+    return new TextDecoder().decode(bytes);
+  }
+
+  function replaceWithUpload(path) {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = imageType(path) ? "image/*" : "";
+    input.addEventListener("change", async () => {
+      const file = input.files?.[0];
+      if (!file) return;
+      const content = await readUpload(file);
+      if (content === null) return;
+      const before = files[path];
+      files[path] = content;
+      if (!persistFiles()) { files[path] = before; return; }
+      if (activeFile === path) showFile(path);
+      renderExplorer();
+      showToast(`${baseOf(path)} を差し替えました`);
+    });
+    input.click();
+  }
+
+  function setViewerStatus(position, size) {
+    elements.cursorStatus.textContent = position;
+    elements.characterStatus.textContent = size;
+  }
+
+  let mediaObserver = null;
+
+  function renderMedia(path, mode) {
+    mediaObserver?.disconnect();
+    const view = elements.mediaView;
+    const content = files[path] ?? "";
+    const name = baseOf(path);
+    const size = formatBytes(fileByteSize(content));
+    view.dataset.mode = mode;
+    if (mode === "image") {
+      const src = DATA_URL.test(content) ? content : `data:image/svg+xml;charset=utf-8,${encodeURIComponent(content)}`;
+      view.innerHTML = `<div class="media-stage fit"><img class="media-image" alt="${escapeHtml(name)}" draggable="false"></div><p class="media-caption" aria-live="polite"></p>`;
+      const stage = view.querySelector(".media-stage");
+      const image = view.querySelector(".media-image");
+      const caption = view.querySelector(".media-caption");
+      const describe = () => {
+        const fit = stage.classList.contains("fit");
+        const shrunk = fit && (image.naturalWidth > image.clientWidth + 1 || image.naturalHeight > image.clientHeight + 1);
+        const zoom = shrunk ? `${Math.round((image.clientWidth / image.naturalWidth) * 100)}%` : "100%";
+        caption.textContent = `${image.naturalWidth} × ${image.naturalHeight} · ${size} · ${zoom}`;
+        stage.dataset.tip = fit ? (shrunk ? "クリックで実際の大きさ" : "") : "クリックで画面に合わせる";
+        stage.classList.toggle("zoomable", shrunk || !fit);
+      };
+      image.addEventListener("load", () => {
+        setViewerStatus(`${image.naturalWidth} × ${image.naturalHeight}`, size);
+        describe();
+      }, { once: true });
+      image.addEventListener("error", () => renderMedia(path, "broken"), { once: true });
+      stage.addEventListener("click", () => {
+        if (!stage.classList.contains("zoomable")) return;
+        stage.classList.toggle("fit");
+        describe();
+      });
+      mediaObserver?.disconnect();
+      mediaObserver = new ResizeObserver(() => { if (image.naturalWidth) describe(); });
+      mediaObserver.observe(stage);
+      image.src = src;
+      setViewerStatus("画像", size);
+      return;
+    }
+    const broken = mode === "broken";
+    const title = broken ? "この画像は表示できません" : "このファイルは文字ではないため、エディターでは表示できません";
+    const detail = broken
+      ? "中身が画像として読めません。前のバージョンで取り込んだ画像は、取り込むときに壊れていることがあります。元の画像を選び直すと、ここで見られるようになります。"
+      : "画像やバイナリのファイルは、編集すると壊れてしまうため、ここでは開きません。ダウンロードすると、ほかのアプリで開けます。";
+    const action = broken
+      ? `<button type="button" class="dialog-btn primary" data-media-action="replace">${PopIcons.icon("cloud-upload")}<span>画像を選び直す</span></button>`
+      : "";
+    view.innerHTML = `<div class="media-notice" role="status"><span class="media-notice-icon" aria-hidden="true">${PopIcons.icon(broken ? "file-media" : "file-binary")}</span><p class="media-notice-title">${title}</p><p class="media-notice-detail">${detail}</p><div class="media-notice-actions">${action}<button type="button" class="dialog-btn" data-media-action="download">${PopIcons.icon("cloud-download")}<span>ダウンロード</span></button></div></div>`;
+    view.querySelector("[data-media-action=\"replace\"]")?.addEventListener("click", () => replaceWithUpload(path));
+    view.querySelector("[data-media-action=\"download\"]").addEventListener("click", () => downloadFile(path));
+    setViewerStatus(broken ? "画像" : "バイナリ", size);
+  }
+
   let editing = null;
   let dragPath = null;
 
   function fileIconName(path) {
     if (path === SPEC_FILE || /\.md$/i.test(path)) return "markdown";
+    if (imageType(path) || /^data:image\//.test(files[path] ?? "")) return "file-media";
+    if (DATA_URL.test(files[path] ?? "")) return "file-binary";
     return "file";
   }
 
   function fileKind(path) {
     if (path === SPEC_FILE || /\.md$/i.test(path)) return "md";
     if (/\.(pop|popcorn)$/i.test(path)) return "pop";
+    if (fileIconName(path) === "file-media") return "img";
+    if (fileIconName(path) === "file-binary") return "bin";
     return "txt";
   }
 
@@ -2893,13 +3089,20 @@ doubled >> Display.`;
   }
 
   function showFile(path) {
-    const isSpec = path === SPEC_FILE;
-    elements.mdView.hidden = !isSpec;
-    if (editor) elements.editor.hidden = isSpec;
-    else elements.editorFallback.style.display = isSpec ? "none" : "block";
-    if (isSpec) {
+    const mode = fileMode(path);
+    viewerActive = mode !== "text";
+    elements.mdView.hidden = mode !== "spec";
+    elements.mediaView.hidden = !viewerActive || mode === "spec";
+    if (editor) elements.editor.hidden = viewerActive;
+    else elements.editorFallback.style.display = viewerActive ? "none" : "block";
+    if (!viewerActive) { mediaObserver?.disconnect(); elements.mediaView.replaceChildren(); }
+    if (mode === "spec") {
       elements.mdView.innerHTML = renderMarkdown(specText);
       elements.mdView.scrollTop = 0;
+      return;
+    }
+    if (viewerActive) {
+      renderMedia(path, mode);
       return;
     }
     setSource(files[path] ?? "", { markChanged: false });
@@ -2916,7 +3119,7 @@ doubled >> Display.`;
   function openFile(path) {
     if (path !== SPEC_FILE && files[path] === undefined) return;
     if (path !== activeFile) {
-      if (files[activeFile] !== undefined) files[activeFile] = getSource();
+      if (editorOwnsFile()) files[activeFile] = getSource();
       activeFile = path;
       showFile(path);
     }
@@ -2929,7 +3132,7 @@ doubled >> Display.`;
   function closeTab(path) {
     const index = openTabs.indexOf(path);
     if (index < 0) return;
-    if (path === activeFile && files[activeFile] !== undefined) files[activeFile] = getSource();
+    if (path === activeFile && editorOwnsFile()) files[activeFile] = getSource();
     openTabs.splice(index, 1);
     if (path === activeFile) {
       const next = openTabs[index] ?? openTabs[index - 1] ?? Object.keys(files)[0];
@@ -2952,7 +3155,7 @@ doubled >> Display.`;
       renderExplorer();
       return;
     }
-    if (files[activeFile] !== undefined) files[activeFile] = getSource();
+    if (editorOwnsFile()) files[activeFile] = getSource();
     openTabs = keepList;
     if (!openTabs.includes(activeFile)) {
       activeFile = openTabs[0];
@@ -3004,7 +3207,7 @@ doubled >> Display.`;
     if (from === next) { renderExplorer(); return false; }
     if (next.startsWith(`${from}/`)) { showToast("フォルダーを、その中へは移せません"); renderExplorer(); return false; }
     if (files[next] !== undefined || allFolders().includes(next)) { showToast(`「${baseOf(next)}」はもうあります`); renderExplorer(); return false; }
-    if (files[activeFile] !== undefined) files[activeFile] = getSource();
+    if (editorOwnsFile()) files[activeFile] = getSource();
     const remap = (path) => (path === from ? next : path.startsWith(`${from}/`) ? next + path.slice(from.length) : path);
     if (isFolder(from)) {
       Object.keys(files).forEach((path) => {
@@ -3019,6 +3222,7 @@ doubled >> Display.`;
     }
     openTabs = openTabs.map(remap);
     activeFile = remap(activeFile);
+    if (activeFile !== SPEC_FILE && (fileMode(activeFile) !== "text") !== viewerActive) showFile(activeFile);
     selected = next;
     const parent = parentOf(next);
     if (parent && !expanded.includes(parent)) expanded.push(parent);
@@ -3035,7 +3239,7 @@ doubled >> Display.`;
 
   function duplicatePath(path = selected) {
     if (!path || path === SPEC_FILE || isFolder(path)) return;
-    if (path === activeFile) files[path] = getSource();
+    if (path === activeFile && editorOwnsFile()) files[path] = getSource();
     const copy = uniquePath(joinPath(parentOf(path), baseOf(path).replace(/(\.[^.]+)?$/, " のコピー$1")));
     files[copy] = files[path];
     selected = copy;
@@ -3058,7 +3262,7 @@ doubled >> Display.`;
       "削除",
     );
     if (!ok) return;
-    if (files[activeFile] !== undefined) files[activeFile] = getSource();
+    if (editorOwnsFile()) files[activeFile] = getSource();
     const doomed = (p) => p === path || p.startsWith(`${path}/`);
     Object.keys(files).filter(doomed).forEach((p) => delete files[p]);
     folders = folders.filter((p) => !doomed(p));
@@ -3082,8 +3286,11 @@ doubled >> Display.`;
     track("pc_upload");
     let last = null;
     for (const file of Array.from(fileList || [])) {
+      const content = await readUpload(file);
+      if (content === null) continue;
       const path = uniquePath(joinPath(folder, file.name));
-      files[path] = await file.text();
+      files[path] = content;
+      if (!persistFiles()) { delete files[path]; continue; }
       last = path;
     }
     if (folder && !expanded.includes(folder)) expanded.push(folder);
@@ -3092,8 +3299,8 @@ doubled >> Display.`;
 
   function downloadFile(path = activeFile) {
     if (isFolder(path)) { showToast("フォルダーはダウンロードできません"); return; }
-    const content = path === SPEC_FILE ? specText : path === activeFile ? getSource() : files[path];
-    const blob = new Blob([content ?? ""], { type: "text/plain;charset=utf-8" });
+    const content = path === SPEC_FILE ? specText : path === activeFile && editorOwnsFile() ? getSource() : files[path];
+    const blob = fileBlob(path, content ?? "");
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
     link.download = baseOf(path);
@@ -3266,6 +3473,7 @@ doubled >> Display.`;
   }
 
   function downloadSource() {
+    if (viewerActive && activeFile !== SPEC_FILE) { downloadFile(activeFile); return; }
     track("pc_download");
     const blob = new Blob([getSource()], { type: "text/plain;charset=utf-8" });
     const link = document.createElement("a");
@@ -3278,6 +3486,7 @@ doubled >> Display.`;
 
   async function loadFile(file) {
     if (!file) return;
+    if (viewerActive && activeFile !== SPEC_FILE) { await uploadFiles([file], parentOf(activeFile)); return; }
     setSource(await file.text());
     showToast(`${file.name} を読み込みました`);
   }
