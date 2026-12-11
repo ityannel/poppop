@@ -1242,3 +1242,27 @@ def test_fork_one_line_form_rejects_labels():
         assert "Fork:" in str(exc)
     else:
         assert False, "expected ParseError"
+
+
+def test_power_operator():
+    assert run_code("2 >> x. 94*x^3 + 67*x^2 + 77*x - 148.") == 1026
+    assert run_code("2 ^ 10.") == 1024
+    assert run_code("9 ^ 0.5.") == 3
+    assert run_code("[1, 2, 3] >> Map (@ ^ 2).") == [1, 4, 9]
+
+
+def test_power_operator_precedence_and_associativity():
+    assert run_code("2^3^2.") == 512        # 右結合: 2^(3^2)
+    assert run_code("-2^2.") == -4          # 単項 - より強い: -(2^2)
+    assert run_code("(-2)^2.") == 4
+    assert run_code("2^-1.") == 0.5         # 右側には単項 - を書ける
+    assert run_code("2*3^2.") == 18
+    assert run_code("2^3*2.") == 16
+    assert run_code("[2, 3]  >> xs. xs[1]^2.") == 9
+
+
+def test_power_operator_errors():
+    expect_error('"a" ^ 2.', "TypeError")
+    assert "undefined" in expect_error("(-8) ^ 0.5.", "RuntimeError").message
+    assert "undefined" in expect_error("0 ^ -1.", "RuntimeError").message
+    assert "Infinity" in expect_error("10 ^ 400.", "RuntimeError").message

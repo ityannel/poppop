@@ -81,7 +81,7 @@
     ]);
     if (exact.has(message)) return exact.get(message);
 
-    const undefinedMath = message.match(/^(Pow|Exp) is undefined for this value$/);
+    const undefinedMath = message.match(/^(Pow|Exp|\^) is undefined for this value$/);
     if (undefinedMath) return `「${undefinedMath[1]}」は、この値では計算できません。`;
 
     let match = message.match(/^A ':' body runs to the end of its line; start '([^']+)' on a new line$/);

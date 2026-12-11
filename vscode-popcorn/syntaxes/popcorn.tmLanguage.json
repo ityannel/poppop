@@ -134,7 +134,7 @@
         },
         {
           "name": "keyword.operator.arithmetic.popcorn",
-          "match": "\\+|-|\\*|/|%"
+          "match": "\\+|-|\\*|/|%|\\^"
         }
       ]
     },
