@@ -1290,3 +1290,30 @@ body.lesson-open .workspace {
   body.lesson-open .workspace { grid-template-columns: 1fr; grid-template-rows: minmax(430px, 62vh) 55vh 42vh; }
   .sidebar, .editor-column { border-right: 0; border-bottom: 1px solid var(--line); }
 }
+
+/* ボタンなどのキャプション（ブラウザ標準の title の吹き出しの代わり） */
+.caption-tip {
+  position: fixed;
+  z-index: 100;
+  max-width: min(280px, calc(100vw - 16px));
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel-pop);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  font-family: var(--ui-font);
+  font-size: 12px;
+  line-height: 1.5;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-2px);
+  transition: opacity 0.12s ease, transform 0.12s ease;
+}
+.caption-tip.visible {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .caption-tip { transition: none; }
+}

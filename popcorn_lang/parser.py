@@ -858,7 +858,7 @@ class Parser:
                 if seg[0] == "text":
                     parts.append(seg[1])
                 else:
-                    _, expr_src, expr_line, expr_col = seg
+                    _, expr_src, expr_line, expr_col, digits = seg
                     sub_tokens = Lexer(
                         expr_src, line_offset=expr_line, col_offset=expr_col
                     ).tokenize()
@@ -873,6 +873,8 @@ class Parser:
                         raise ParseError(
                             f"Unexpected token {extra.type} ({extra.value}) in interpolation at line {extra.line}, column {extra.column}"
                         )
+                    if digits is not None:
+                        sub_pipe = FixedDigitsNode(expr_line, expr_col, sub_pipe, digits)
                     parts.append(sub_pipe)
             return InterpolatedStringNode(line, col, parts)
 

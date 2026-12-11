@@ -49,6 +49,15 @@ assert.equal(
 );
 
 assert.equal(
+  localizeError("SyntaxError: Digits after ':' in interpolation must be from 0 to 100 at line 2, column 7"),
+  "文法エラー: 文字列補間の「:」のあとの桁数は、0 から 100 にしてください（例: {x:8}）。（2行目）",
+);
+assert.equal(
+  localizeError("TypeError: '{...:8}' in a string needs a Num, got Str"),
+  "型エラー: 文字列補間の {…:8} には数を渡してください（渡されたのは Str です）。",
+);
+
+assert.equal(
   localizeError("RuntimeError: Sqrt requires a non-negative Num"),
   "実行時エラー: Sqrt には 0 以上の数を渡してください。",
 );

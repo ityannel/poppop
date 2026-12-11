@@ -19,6 +19,8 @@ class LexerError(Exception):
 
 # 単一引用符の文字列に、{識別子} のような形があるとき（補間されないことを知らせる注意のため）。
 # `{{name}}` のような二重の波括弧は、テンプレートとして、わざと書くことがあるので、対象にしない。
+# `{x:8}` の末尾の `:桁数`（`x >> Fixed(8)` と同じ）。`a::8` の `::` は対象外
+_FORMAT_DIGITS = re.compile(r"(?<!:):\s*(\d+)\s*$")
 _LOOKS_INTERPOLATED = re.compile(r"(?<!\{)\{\s*[@A-Za-z_(][^{}\n]*\}(?!\})")
 
 _ESCAPE_MAP = {
@@ -166,7 +168,16 @@ class Lexer:
                         )
                     expr_src = code[expr_start:i]
                     advance_char()  # consume '}'
-                    parts.append(("expr", expr_src, expr_line, expr_col))
+                    digits = None
+                    spec = _FORMAT_DIGITS.search(expr_src)
+                    if spec is not None:
+                        digits = int(spec.group(1))
+                        if digits > 100:
+                            raise LexerError(
+                                f"Digits after ':' in interpolation must be from 0 to 100 at line {open_line}, column {open_col}"
+                            )
+                        expr_src = expr_src[: spec.start()]
+                    parts.append(("expr", expr_src, expr_line, expr_col, digits))
                     continue
 
                 if ch == "}":
