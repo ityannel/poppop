@@ -342,6 +342,8 @@ b { font-weight: 400; color: var(--pink); }
 .reset-btn:active { background: rgb(255 255 255 / 12%); }
 .reset-btn:disabled { opacity: 0.35; }
 
+.video.front { transform: scaleX(-1); }
+
 /* ---------- お知らせ ---------- */
 .toast {
   position: absolute;
