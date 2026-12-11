@@ -761,6 +761,15 @@ class Evaluator:
             if _is_number(left) and _is_number(right):
                 return _to_num(float(left) * float(right))
             raise PopCornError("TypeError", "* requires Num values")
+        if op == "^":
+            if not (_is_number(left) and _is_number(right)):
+                raise PopCornError("TypeError", "^ requires Num values")
+            try:
+                return _to_num(math.pow(float(left), float(right)))
+            except OverflowError:
+                raise PopCornError("RuntimeError", "Numeric result is NaN or Infinity")
+            except (ValueError, ZeroDivisionError):
+                raise PopCornError("RuntimeError", "^ is undefined for this value")
         if op == "/":
             if not (_is_number(left) and _is_number(right)):
                 raise PopCornError("TypeError", "/ requires Num values")

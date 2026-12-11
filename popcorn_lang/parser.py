@@ -823,7 +823,19 @@ class Parser:
             self.advance()
             right = self.parse_unary()
             return UnaryOpNode(line, col, op, right)
-        return self.parse_postfix()
+        return self.parse_power()
+
+    def parse_power(self) -> ASTNode:
+        """べき乗 `^` は単項 `-` より強く、右結合: `-2^2` は `-(2^2)`、`2^3^2` は `2^(3^2)`。
+
+        右側には単項 `-` を書ける（`2^-1` は 0.5）。
+        """
+        base = self.parse_postfix()
+        curr = self.current()
+        if curr and curr.type == "OPERATOR" and curr.value == "^":
+            self.advance()
+            return ExpressionNode(curr.line, curr.column, base, "^", self.parse_unary())
+        return base
 
     def _parse_base_primary(self) -> ASTNode:
         curr = self.current()

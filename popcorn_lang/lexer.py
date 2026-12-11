@@ -348,7 +348,7 @@ class Lexer:
                 self.tokens.append(Token(single_map[ch], ch, start_line, start_col))
                 continue
 
-            if ch in ("+", "-", "*", "/", "%", ">", "<"):
+            if ch in ("+", "-", "*", "/", "%", "^", ">", "<"):
                 advance_char()
                 self.tokens.append(Token("OPERATOR", ch, start_line, start_col))
                 continue

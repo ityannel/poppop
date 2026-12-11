@@ -206,7 +206,7 @@ doubled >> Display.`;
             { token: "support.function", regex: "\\b[A-Z][A-Za-z0-9_]*\\b" },
             { token: "variable.language", regex: "@" },
             { token: "constant.numeric", regex: "\\b\\d+(?:\\.\\d+)?\\b" },
-            { token: "keyword.operator", regex: ">[?!]?>|::|==|!=|>=|<=|[+\\-*\\/%><]" },
+            { token: "keyword.operator", regex: ">[?!]?>|::|==|!=|>=|<=|[+\\-*\\/%^><]" },
             { token: "punctuation.operator", regex: "[.():,\\[\\]{}]" },
           ],
         };

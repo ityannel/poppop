@@ -66,6 +66,10 @@ assert.equal(
   "実行時エラー: 「Pow」は、この値では計算できません。",
 );
 assert.equal(
+  localizeError("RuntimeError: ^ is undefined for this value"),
+  "実行時エラー: 「^」は、この値では計算できません。",
+);
+assert.equal(
   localizeError("RuntimeError: Log base must be positive and not 1"),
   "実行時エラー: Log の底は、0 より大きく、1 以外の数にしてください。",
 );

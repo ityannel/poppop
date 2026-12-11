@@ -82,7 +82,7 @@
     ]);
     if (exact.has(message)) return exact.get(message);
 
-    const undefinedMath = message.match(/^(Pow|Exp) is undefined for this value$/);
+    const undefinedMath = message.match(/^(Pow|Exp|\^) is undefined for this value$/);
     if (undefinedMath) return `「${undefinedMath[1]}」は、この値では計算できません。`;
 
     const fixedDigits = message.match(/^'\{\.\.\.:(\d+)\}' in a string needs a Num, got (\w+)$/);
