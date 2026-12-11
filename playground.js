@@ -689,7 +689,8 @@ doubled >> Display.`;
 
   function setRuntimeStatus(kind, text) {
     elements.runtimeStatus.dataset.runtimeState = kind;
-    elements.runtimeStatus.title = text;
+    elements.runtimeStatus.dataset.tip = text;
+    elements.runtimeStatus.removeAttribute("title");
     if (kind !== "loading") announce(text);
   }
 
@@ -2966,7 +2967,7 @@ doubled >> Display.`;
     document.documentElement.dataset.theme = next;
     localStorage.setItem(STORAGE.theme, next);
     elements.themeButton.setAttribute("aria-label", next === "light" ? "ダークモードに切り替える" : "ライトモードに切り替える");
-    elements.themeButton.setAttribute("title", next === "light" ? "ダークモードに切り替える" : "ライトモードに切り替える");
+    elements.themeButton.dataset.tip = (next === "light" ? "ダークモードに切り替える" : "ライトモードに切り替える");
     updateAceTheme();
   }
 
@@ -2974,6 +2975,82 @@ doubled >> Display.`;
     track("pc_theme", document.documentElement.dataset.theme === "light" ? "dark" : "light");
     applyTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light");
     closeToolMenu();
+  }
+
+  // ブラウザ標準の title の吹き出しは使わず、独自のキャプションに統一する。
+  // title は、ホバーかフォーカスの時に data-tip へ移して、標準の吹き出しが出ないようにする。
+  function setupCaptions() {
+    const caption = document.createElement("div");
+    caption.id = "captionTip";
+    caption.className = "caption-tip";
+    caption.setAttribute("role", "tooltip");
+    document.body.appendChild(caption);
+    let showTimer = 0;
+    let current = null;
+
+    function takeTitle(el) {
+      if (el.hasAttribute("title")) {
+        const text = el.getAttribute("title");
+        el.removeAttribute("title");
+        if (text) el.dataset.tip = text;
+      }
+    }
+
+    function hide() {
+      clearTimeout(showTimer);
+      caption.classList.remove("visible");
+      if (current) current.removeAttribute("aria-describedby");
+      current = null;
+    }
+
+    function place(el) {
+      const rect = el.getBoundingClientRect();
+      const tip = caption.getBoundingClientRect();
+      const margin = 8;
+      let left = rect.left + rect.width / 2 - tip.width / 2;
+      left = Math.max(margin, Math.min(left, window.innerWidth - tip.width - margin));
+      let top = rect.bottom + 8;
+      if (top + tip.height > window.innerHeight - margin) top = Math.max(margin, rect.top - tip.height - 8);
+      caption.style.left = `${Math.round(left)}px`;
+      caption.style.top = `${Math.round(top)}px`;
+    }
+
+    function show(el, delay) {
+      takeTitle(el);
+      const text = el.dataset.tip;
+      if (!text) return;
+      if (current === el) return;
+      hide();
+      current = el;
+      showTimer = setTimeout(() => {
+        caption.textContent = text;
+        caption.style.left = "0px";
+        caption.style.top = "0px";
+        place(el);
+        caption.classList.add("visible");
+        el.setAttribute("aria-describedby", "captionTip");
+      }, delay);
+    }
+
+    document.querySelectorAll("[title]").forEach(takeTitle);
+    document.addEventListener("pointerover", (event) => {
+      if (event.pointerType === "touch") return;
+      const el = event.target.closest?.("[title], [data-tip]");
+      if (el) show(el, 350);
+      else hide();
+    });
+    document.addEventListener("pointerout", (event) => {
+      if (current && !current.contains(event.relatedTarget)) hide();
+    });
+    document.addEventListener("focusin", (event) => {
+      const el = event.target.closest?.("[title], [data-tip]");
+      if (el && event.target.matches(":focus-visible")) show(el, 0);
+    });
+    document.addEventListener("focusout", hide);
+    document.addEventListener("pointerdown", hide, true);
+    document.addEventListener("keydown", (event) => { if (event.key === "Escape") hide(); });
+    window.addEventListener("scroll", hide, true);
+    window.addEventListener("resize", hide);
   }
 
   function showToast(message) {
@@ -3157,6 +3234,7 @@ doubled >> Display.`;
   }
 
   applyTheme(localStorage.getItem(STORAGE.theme) === "light" ? "light" : "dark");
+  setupCaptions();
   setupEditor();
   loadFileStore();
   renderExplorer();
