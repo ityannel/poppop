@@ -294,6 +294,7 @@
       <details id="moreTools" class="tool-menu">
       <summary aria-label="その他の操作" title="その他"><span class="ci" data-icon="ellipsis" aria-hidden="true"></span></summary>
       <div class="tool-menu-popover">
+      <button id="formatButton" class="button mobile-only" type="button"><span class="ci" data-icon="wand" aria-hidden="true"></span> 整形</button>
       <button id="copyCodeButton" class="button" type="button"><span class="ci" data-icon="copy" aria-hidden="true"></span> コピー</button>
       <button id="downloadButton" class="button" type="button"><span class="ci" data-icon="save" aria-hidden="true"></span> 保存</button>
       <button id="loadFileButton" class="button" type="button"><span class="ci" data-icon="folder-opened" aria-hidden="true"></span> 読み込む</button>
@@ -316,9 +317,8 @@
       <button id="themeButton" class="button" type="button"><span class="ci" data-icon="color-mode" aria-hidden="true"></span> テーマを選ぶ</button>
       </div>
       </details>
-          <button id="formatButton" class="icon-btn" type="button" title="整形（Shift+Alt+F）" aria-label="整形"><span class="ci" data-icon="wand" aria-hidden="true"></span></button>
           <button id="stopButton" class="icon-btn danger" type="button" title="停止" aria-label="停止" disabled><span class="ci" data-icon="debug-stop" aria-hidden="true"></span></button>
-          <button id="runButton" class="icon-btn run" type="button" title="実行（Ctrl+Enter）" aria-label="実行" disabled><span class="ci" data-icon="play" aria-hidden="true"></span></button>
+          <button id="runButton" class="icon-btn run" type="button" title="実行（Ctrl+Enter）" disabled><span class="ci" data-icon="play" aria-hidden="true"></span><span class="run-label">実行</span></button>
         </div>
       </div>
       <div class="pane-title breadcrumbs">

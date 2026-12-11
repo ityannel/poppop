@@ -588,9 +588,11 @@ html[data-theme] .sidebar {
   box-shadow: none;
   overflow: hidden;
 }
+/* サイドバーの水玉はいったん外す（戻すとき: radial-gradient(rgb(19 32 74 / 10%) 1px, transparent 1.5px) 0 0 / 12px 12px, を前に足す） */
 html[data-theme="popcorn"] .sidebar {
-  background: radial-gradient(rgb(19 32 74 / 10%) 1px, transparent 1.5px) 0 0 / 12px 12px, var(--side-bg);
+  background: var(--side-bg);
 }
+.sidebar-title[hidden] { display: none !important; }
 .sidebar-title {
   display: flex;
   align-items: center;
@@ -652,7 +654,15 @@ html[data-theme] .explorer-head {
   text-align: left;
   cursor: pointer;
 }
-.explorer-section .ci { display: inline-grid; place-items: center; width: 18px; height: 18px; }
+/* 狭いときは PLAYGROUND の文字を「…」で切って、右の操作アイコンに重ねない */
+.explorer-section { overflow: hidden; }
+.explorer-section .pg { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html[data-theme] .explorer-head .explorer-actions { flex: none; }
+/* 操作アイコンはホバーかフォーカスの時だけ場所を取る。ふだんは PLAYGROUND を最後まで見せる */
+@media (hover: hover) and (min-width: 901px) {
+  html[data-theme] .explorer:not(:hover):not(:focus-within) .explorer-actions { display: none; }
+}
+.explorer-section .ci { display: inline-grid; flex: none; place-items: center; width: 18px; height: 18px; }
 .explorer-section .ci svg { width: 14px; height: 14px; }
 html[data-theme] .explorer-actions {
   display: flex;
@@ -877,8 +887,13 @@ html[data-theme] .editor-actions { display: flex; align-items: center; gap: 2px;
 html[data-theme] .editor-actions .icon-btn { width: 26px; height: 26px; border-radius: var(--radius-s); color: var(--tab-on-fg); }
 html[data-theme] .editor-actions .icon-btn svg { width: 16px; height: 16px; }
 html[data-theme] .editor-actions .icon-btn.run { color: #2ea043; }
-html[data-theme^="popcorn"] .editor-actions .icon-btn.run { background: var(--btn-bg); color: var(--btn-fg); border: 2px solid var(--border); width: 30px; height: 26px; }
+html[data-theme^="popcorn"] .editor-actions .icon-btn.run { background: var(--btn-bg); color: var(--btn-fg); border: 2px solid var(--border); height: 26px; }
 html[data-theme] .editor-actions .icon-btn.danger { color: var(--danger); }
+/* 実行ボタンは三角と「実行」の文字。整形は PC では左上の「編集」メニュー、スマホでは「…」の中へ。 */
+html[data-theme] .editor-actions .icon-btn.run { width: auto; padding: 0 10px 0 7px; gap: 5px; display: inline-flex; align-items: center; line-height: 1; font: inherit; font-size: 13px; font-weight: 700; white-space: nowrap; }
+html[data-theme] .editor-actions .icon-btn.run .run-label { line-height: 1; }
+html[data-theme] .editor-actions .icon-btn.danger:disabled { display: none; }
+html[data-theme] .tool-menu-popover .mobile-only { display: none; }
 html[data-theme] .tool-menu > summary { width: 26px; height: 26px; min-height: 0; padding: 0; display: grid; place-items: center; border: 0; border-radius: var(--radius-s); background: transparent; color: var(--tab-on-fg); box-shadow: none; }
 html[data-theme] .tool-menu > summary:hover { background: var(--hover); }
 html[data-theme] .tool-menu-popover {
@@ -1353,6 +1368,8 @@ html[data-theme^="popcorn"] .toast { border: 2px solid var(--border); border-rad
   html[data-theme] .workspace .editor-top { height: 42px !important; }
   html[data-theme] .etab-close { opacity: 1; width: 28px; height: 28px; }
   html[data-theme] .editor-actions .icon-btn { width: 36px; height: 34px; }
+  html[data-theme] .editor-actions .icon-btn.run { width: auto; height: 34px; padding: 0 12px 0 9px; font-size: 14px; }
+  html[data-theme] .tool-menu-popover .mobile-only { display: inline-flex; }
   html[data-theme] .result-column { border-top: var(--bw) solid var(--border); }
   html[data-theme] #maximizePanelButton,
   html[data-theme] #closePanelButton { display: none; }
@@ -1516,8 +1533,9 @@ html[data-theme="popcorn-xinxin"] .app-header.titlebar {
 html[data-theme="popcorn-xinxin"] .sidebar {
   background:
     url("../lp/img/xinxin.png") right 14px bottom 12px / 36px 60px no-repeat,
+    /* 水玉はいったん外す（戻すとき: 下の2行を有効にする）
     radial-gradient(circle, rgb(214 160 92 / 45%) 1.5px, transparent 2px) 0 0 / 14px 14px,
-    radial-gradient(circle, rgb(214 160 92 / 30%) 1px, transparent 1.5px) 7px 7px / 14px 14px,
+    radial-gradient(circle, rgb(214 160 92 / 30%) 1px, transparent 1.5px) 7px 7px / 14px 14px, */
     var(--side-bg);
   image-rendering: pixelated;
 }
@@ -1715,6 +1733,8 @@ html[data-theme="kao"] #editor,
 html[data-theme="kao"] #editor .ace_scroller,
 html[data-theme="kao"] #editor .ace_content,
 html[data-theme="kao"] #editor .ace_gutter { background: #fff var(--dots) !important; }
+/* サイドバーの水玉はいったん外す（戻すときはこの行を消す） */
+html[data-theme="kao"] .sidebar { background: #fff !important; }
 html[data-theme="kao"] #editor .ace_keyword.ace_operator { font-weight: 700; }
 html[data-theme="kao"] #editor .ace_support.ace_function { font-weight: 600; }
 html[data-theme="kao"] #editor .ace_variable.ace_assignment.ace_final { text-decoration: underline 2px; text-underline-offset: 3px; }
@@ -1730,7 +1750,7 @@ html[data-theme="kao"] .etab { border-right: 0; }
 html[data-theme="kao"] .etab.active { box-shadow: none !important; }
 html[data-theme="kao"] .etab.active .etab-name { text-decoration: underline 2px; text-underline-offset: 5px; }
 html[data-theme="kao"] .result-tab.active { box-shadow: inset 0 -2px 0 #111 !important; }
-html[data-theme="kao"] .editor-actions .icon-btn.run { background: #111; color: #fff; border-radius: 999px; width: 34px; }
+html[data-theme="kao"] .editor-actions .icon-btn.run { background: #111; color: #fff; border-radius: 999px; padding: 0 12px 0 9px; }
 html[data-theme="kao"] .file-item.selected { background: #f1f1f1; }
 html[data-theme="kao"] .file-item.selected:focus { background: #111; color: #fff; }
 html[data-theme="kao"] .file-item.selected:focus .ci { color: #fff; }
