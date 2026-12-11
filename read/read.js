@@ -448,6 +448,18 @@
     $("start").hidden = false;
   }
 
+  // うしろカメラ ⇔ インカメ。インカメは鏡写しでも読めるように readFrame で反転も試す
+  let flipping = false;
+  async function flipCamera() {
+    if (flipping) return;
+    flipping = true;
+    if (stream) for (const track of stream.getTracks()) track.stop();
+    stream = null;
+    facing = facing === "user" ? "environment" : "user";
+    await start();
+    flipping = false;
+  }
+
   async function start() {
     $("startBtn").disabled = true;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -466,6 +478,8 @@
     $("start").hidden = true;
     const video = $("video");
     video.srcObject = stream;
+    // インカメは鏡のように見せる（枠はまんなかなので読む場所は変わらない）
+    video.classList.toggle("front", facing === "user");
     await video.play().catch(() => {});
     sizeRing();
     if ("BarcodeDetector" in window) {
@@ -597,6 +611,7 @@
     document.addEventListener("pointerdown", ensureAudio, { passive: true });
     $("startBtn").addEventListener("click", () => { ensureAudio(); start(); });
     $("clearBtn").addEventListener("click", reset);
+    $("flipBtn").addEventListener("click", flipCamera);
     $("againBtn").addEventListener("click", reset);
     $("sheetInput").addEventListener("submit", (event) => {
       event.preventDefault();
