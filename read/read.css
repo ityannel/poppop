@@ -410,6 +410,21 @@ b { font-weight: 400; color: var(--pink); }
 .sheet.ng .sheet-output { color: var(--red); font-size: 16px; }
 .sheet.running .sheet-output { color: var(--muted); }
 
+.sheet-actions { display: flex; gap: 10px; }
+.sheet-actions .start-btn { flex: 1; }
+.open-pg {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  border: var(--line);
+  background: var(--night);
+  box-shadow: var(--shadow-s);
+  color: #fff;
+}
+.open-pg svg { width: 30px; height: 30px; fill: currentColor; }
+.open-pg:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--ink); }
+
 .sheet-note { margin: 0 0 14px; font-size: 15px; }
 
 .sheet-input { margin: 0 0 14px; }

@@ -316,6 +316,15 @@
     $("sheetInput").hidden = true;
   }
 
+  // プレイグラウンドの「共有 URL」と同じ形（#code= に URL 用の base64）
+  function playgroundUrl(source) {
+    const bytes = new TextEncoder().encode(source);
+    let binary = "";
+    bytes.forEach((byte) => { binary += String.fromCharCode(byte); });
+    const code = btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    return `../playground/#code=${code}`;
+  }
+
   function highlight(source) {
     const frag = document.createDocumentFragment();
     const re = /(>>)|("[^"]*")|(@)|(\d+(?:\.\d+)?)|([A-Z][A-Za-z]*)|(\s+)|(.)/g;
@@ -347,6 +356,7 @@
     const code = $("sheetCode");
     code.innerHTML = "";
     code.appendChild(highlight(source));
+    $("openPlayground").href = playgroundUrl(source);
     $("sheetOutput").textContent = "…";
     $("sheetNote").hidden = true;
     openSheet("running");
