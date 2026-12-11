@@ -130,3 +130,10 @@ def test_warning_for_interpolation_looking_text_in_single_quotes():
     assert len(lexer.warnings) == 1
     assert "do not interpolate" in lexer.warnings[0]
     assert "line 1, column 1" in lexer.warnings[0]
+
+
+def test_interpolation_digits_after_colon_are_split_off():
+    tokens = Lexer('"x={x1 : 8}, y={a::b}"').tokenize()
+    parts = tokens[0].value
+    assert parts[1] == ("expr", "x1 ", 1, 5, 8)
+    assert parts[3][1] == "a::b" and parts[3][4] is None

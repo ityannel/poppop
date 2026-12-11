@@ -322,6 +322,18 @@
       "contentName": "source.popcorn.embedded",
       "patterns": [
         {
+          "name": "constant.other.format-digits.popcorn",
+          "match": "(?<!:)(:)\\s*(\\d+)(?=\\s*\\})",
+          "captures": {
+            "1": {
+              "name": "punctuation.separator.format.popcorn"
+            },
+            "2": {
+              "name": "constant.numeric.format-digits.popcorn"
+            }
+          }
+        },
+        {
           "include": "#dict-in-interpolation"
         },
         {

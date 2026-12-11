@@ -57,3 +57,13 @@ const outdent = new RegExp(configuration.indentationRules.decreaseIndentPattern)
 assert.ok(outdent.test("        else:") && outdent.test("    Catch as err:") && outdent.test("    when x > 1:"));
 assert.ok(!outdent.test("    x >> Map:"));
 console.log("Indentation rule tests passed.");
+
+// 文字列補間の `{x:8}` の桁数（`a::b` は対象外）
+const formatDigits = grammar.repository.interpolation.patterns[0];
+assert.strictEqual(formatDigits.name, "constant.other.format-digits.popcorn");
+const digitsRe = new RegExp(formatDigits.match);
+assert.strictEqual(digitsRe.exec("x1:8}")?.[2], "8");
+assert.strictEqual(digitsRe.exec("x * 2 : 3 }")?.[2], "3");
+assert.strictEqual(digitsRe.exec("d::a}"), null);
+assert.strictEqual(digitsRe.exec("xs::8}"), null);
+console.log("Format digits grammar tests passed.");

@@ -78,11 +78,15 @@
       ["Function definitions are only allowed at top level", "関数定義（pop）はプログラムのいちばん外側にだけ書けます。"],
       ["Unclosed string literal", "文字列が閉じられていません。"],
       ["Unclosed interpolation", "文字列補間の { が閉じられていません。"],
+      ["Digits after ':' in interpolation must be from 0 to 100", "文字列補間の「:」のあとの桁数は、0 から 100 にしてください（例: {x:8}）。"],
     ]);
     if (exact.has(message)) return exact.get(message);
 
     const undefinedMath = message.match(/^(Pow|Exp) is undefined for this value$/);
     if (undefinedMath) return `「${undefinedMath[1]}」は、この値では計算できません。`;
+
+    const fixedDigits = message.match(/^'\{\.\.\.:(\d+)\}' in a string needs a Num, got (\w+)$/);
+    if (fixedDigits) return `文字列補間の {…:${fixedDigits[1]}} には数を渡してください（渡されたのは ${fixedDigits[2]} です）。`;
 
     let match = message.match(/^A ':' body runs to the end of its line; start '([^']+)' on a new line$/);
     if (match) return `「:」のあとの本体は、その行の終わりまでです。「${match[1]}」は次の行に書いてください。`;

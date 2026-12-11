@@ -1242,3 +1242,24 @@ def test_fork_one_line_form_rejects_labels():
         assert "Fork:" in str(exc)
     else:
         assert False, "expected ParseError"
+
+
+def test_interpolation_digits_after_colon():
+    # `{x:8}` は `{x >> Fixed(8)}` と同じ
+    assert run_code('1.41421356237 >> x1. "x1={x1:8}".') == "x1=1.41421356"
+    assert run_code('1.41421356237 >> x1. "{x1:8}" == "{x1 >> Fixed(8)}".') is True
+    assert run_code('2 >> x. "{x * 1.5 : 2}|{5:0}|{-0.001:2}".') == "3.00|5|0.00"
+    assert run_code('3.14159 >> x. "{(x >> Round(1)):3}".') == "3.100"
+    assert run_code('{"a": 0.5} >> d. "{d::a:1}".') == "0.5"
+    # {{ }} はそのまま。'…' と `…` では補間しない
+    assert run_code('"{{x:8}}".') == "{x:8}"
+    assert run_code("'{x:8}'.") == "{x:8}"
+    exc = expect_error('"a" >> s. "{s:2}".', "TypeError")
+    assert "needs a Num, got Str" in exc.message
+
+
+def test_interpolation_digits_out_of_range():
+    import pytest
+    from popcorn_lang.lexer import LexerError
+    with pytest.raises(LexerError, match="from 0 to 100"):
+        Lexer('"{1:101}"').tokenize()
