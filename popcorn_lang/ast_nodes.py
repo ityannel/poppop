@@ -119,6 +119,13 @@ class InterpolatedStringNode(ASTNode):
 
 
 @dataclass
+class FixedDigitsNode(ASTNode):
+    """補間の `{式:桁数}`。`式 >> Fixed(桁数)` と同じ。"""
+    expr: ASTNode
+    digits: int
+
+
+@dataclass
 class ForkEntryNode(ASTNode):
     label: str
     statement: ASTNode

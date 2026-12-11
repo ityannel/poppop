@@ -105,7 +105,7 @@ const STANDARD_FUNCTIONS = Object.freeze({
     Update: { description: "辞書のキーを非破壊的に更新・追加します。@::a::b のように入れ子のフィールドも書けます。", output: "辞書" },
     Any: { description: "条件に合う要素が 1 つでもあれば true を返します。条件を省くと Bool の配列をそのまま調べます。", output: "真偽値" },
     All: { description: "すべての要素が条件に合えば true を返します（空の配列は true）。", output: "真偽値" },
-    Fixed: { description: "数値を小数第 n 位までの文字列にします。足りない桁は 0 で補います（3.1 >> Fixed(2) は \"3.10\"）。", output: "文字列" },
+    Fixed: { description: "数値を小数第 n 位までの文字列にします。足りない桁は 0 で補います（3.1 >> Fixed(2) は \"3.10\"）。文字列の中では \"{x:2}\" と短く書けます。", output: "文字列" },
     StartsWith: { description: "文字列が指定した文字列で始まるかどうかを返します。", output: "真偽値" },
     EndsWith: { description: "文字列が指定した文字列で終わるかどうかを返します。", output: "真偽値" },
     IndexOf: { description: "配列の要素や部分文字列が最初に現れる位置を返します。見つからなければ null です。", output: "数値" },

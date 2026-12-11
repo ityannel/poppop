@@ -115,7 +115,8 @@ DictLiteral    = "{" [ StrLiteral ":" Pipeline
 ValueList      = "(" Pipeline "," Pipeline
                  { "," Pipeline } [ "," ] ")" .
 StrLiteral     = InterpString | PlainString | RawString .
-InterpString   = '"' { Char | Escape | "{{" | "}}" | "{" Expression "}" } '"' .
+InterpString   = '"' { Char | Escape | "{{" | "}}" | "{" Expression [ ":" Digit { Digit } ] "}" } '"' .
+                 (* ":" のあとの整数は小数の桁数。Expression >> Fixed(桁数) と同じ *)
 PlainString    = "'" { Char | Escape } "'" .
 RawString      = "`" { Char } "`" .      (* 同じ行の中で閉じる。` そのものは入れられない *)
 ```
@@ -214,7 +215,7 @@ Null  Bool  Num  Str  List  Dict  Tuple
 | 数値 | `Min` | 数値だけ、または `Str` だけの、空でない `List` または値リスト | 最小値を返します。`(3, 5) >> Min` や `3 >> Min(5)` のように、値リストでも書けます。空 `List` は `RuntimeError`。 |
 | 数値 | `Round` | `Num` または `(x, digits)` | いちばん近い整数値の `Num` を返します。中間値（`.5`）は 0 から遠い方向へ丸めます（四捨五入）。`x >> Round(digits)` と書くと、小数第 `digits` 位までに丸めます（`3.14159 >> Round(2)` は `3.14`）。`digits` が負なら整数の位で丸めます（`1234 >> Round(-2)` は `1200`）。`digits` は整数値の `Num` で、そうでなければ `TypeError`。 |
 | 数値 | `Abs` | `Num` | 絶対値の `Num` を返します。 |
-| 数値 | `Fixed` | `(x, digits)` | `x` を小数第 `digits` 位まで四捨五入（`Round` と同じ）し、足りない桁を `0` で補った `Str` を返します（`3.1 >> Fixed(2)` は `"3.10"`、`5 >> Fixed(0)` は `"5"`）。`digits` は 0 から 100 の整数値の `Num`。値の表示をそろえるときに使います。 |
+| 数値 | `Fixed` | `(x, digits)` | `x` を小数第 `digits` 位まで四捨五入（`Round` と同じ）し、足りない桁を `0` で補った `Str` を返します（`3.1 >> Fixed(2)` は `"3.10"`、`5 >> Fixed(0)` は `"5"`）。`digits` は 0 から 100 の整数値の `Num`。値の表示をそろえるときに使います。文字列の中では、`"{x:2}"` と短く書けます（7章）。 |
 | 数値 | `Floor` | `Num` または `(x, digits)` | 小数点以下を負の方向へ切り捨てた、整数値の `Num` を返します（`-3.2` は `-4`）。`x >> Floor(digits)` と書くと、`Round` と同じ桁の数え方で切り捨てます（`3.14159 >> Floor(2)` は `3.14`）。 |
 | 数値 | `Ceil` | `Num` または `(x, digits)` | 小数点以下を正の方向へ切り上げた、整数値の `Num` を返します（`-3.7` は `-3`）。`x >> Ceil(digits)` と書くと、`Round` と同じ桁の数え方で切り上げます（`3.14159 >> Ceil(2)` は `3.15`）。 |
 | 数値 | `Sqrt` | `Num`（0 以上） | 平方根の `Num` を返します。負の値は `RuntimeError`。 |
@@ -791,6 +792,15 @@ value in [1, 3, 5] >> matched.
 "Ada" >> person.
 "Hello, {person}!" >> greeting.
 "{{user}} = {person}\n" >> line.
+```
+
+`{式:桁数}` のように、補間式の最後に `:` と整数を書くと、数を小数第 `桁数` 位までの文字列にして埋め込みます。`{式 >> Fixed(桁数)}` と同じ意味で、四捨五入と、足りない桁を `0` で補うルールも `Fixed` と同じです（第3節の標準関数の表）。桁数は 0 から 100 の整数で、それ以外は字句エラー（`SyntaxError`）です。式の結果が `Num` でないときは `TypeError` になります。`:` の前後には空白を入れてもかまいません。`a::b` の `::` は、桁数の指定にはなりません。
+
+```
+1.41421356237 >> x1.
+"x1={x1:8}" >> line.          // "x1=1.41421356"
+"{x1 * 2:3}" >> doubled.      // "2.828"
+"{5:0}" >> whole.             // "5"
 ```
 
 補間式の中で構文エラーや未定義名、評価エラーが起きた場合は、PopCorn エラーになります。
