@@ -101,7 +101,7 @@ def test_every_card_has_a_sticker():
 def test_reader_page_points_at_existing_files():
     read = ROOT / "read"
     page = (read / "index.html").read_text(encoding="utf-8")
-    for src in ["../puzzle/vendor/jsQR.js", "../popcorn-localization.js", "read.js", "read.css", "../popcorn-logo.png"]:
+    for src in ["../puzzle/vendor/jsQR.js", "../popcorn-localization.js", "read.js", "read.css", "../lp/img/popcorn-logo.webp"]:
         assert src in page
         assert (read / src).resolve().exists(), src
     script = (read / "read.js").read_text(encoding="utf-8")
@@ -138,9 +138,20 @@ def test_reader_uses_intro_site_look():
     assert "border-radius: 0 !important" in css
 
 
-def test_reader_restarts_from_an_edge():
-    # 途中で止まった組み立ては捨てて、必ずはしのブロックから読みなおす
+def test_reader_simple_ui_any_order():
+    # はじめの画面はなく、開いたらすぐカメラ。ロゴは紹介サイトと同じ。
+    # どの順で読んでもよく、値は先頭・おわりは最後に置く。途中で止まったらさいしょにもどす
     js = (ROOT / "read" / "read.js").read_text(encoding="utf-8")
+    html = (ROOT / "read" / "index.html").read_text(encoding="utf-8")
+    site = (ROOT / "index.html").read_text(encoding="utf-8")
+    assert "lp/img/popcorn-logo.webp" in site
+    assert '<section class="start" id="start" hidden' in html
+    assert '<main class="reader" id="reader">' in html
+    assert "undoBtn" not in html and "undoBtn" not in js
+    assert 'id="step"' not in html and 'id="guide"' not in html
+    assert re.search(r'<button class="reset-btn" id="clearBtn"[^>]*aria-label="さいしょから"[^>]*>\s*<svg', html)
+    assert "\n  start();\n" in js
+    assert 'get("cam") === "front"' in js
     assert "IDLE_RESET_MS" in js and "setInterval(checkIdle" in js
     assert "restartFromEdge()" in js
-    assert 'if (b.kind === "tool") return reject(' in js
+    assert "はしのブロックから" not in js
