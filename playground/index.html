@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja" data-theme="dark">
+<html lang="ja" data-theme="popcorn">
 <head>
   <meta charset="utf-8">
   <script>
@@ -15,7 +15,7 @@
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="PopCorn をブラウザで試せる公式 Playground">
-  <meta name="theme-color" content="#0b1730">
+  <meta name="theme-color" content="#fff6e3">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="PopCorn">
   <meta property="og:title" content="PopCorn Playground">
@@ -38,10 +38,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Kosugi&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Kosugi&family=Kosugi+Maru&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../playground.css">
   <link rel="stylesheet" href="../popcorn-visual.css">
   <link rel="stylesheet" href="../itya-theme.css">
+  <link rel="stylesheet" href="../playground-shell.css">
+  <script>try { var t = localStorage.getItem("popcorn.playground.theme.v2"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
   
   <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
   <script defer src="/_vercel/insights/script.js"></script>
@@ -52,46 +55,58 @@
   <a class="skip-link" href="#editor">エディターへ移動</a>
   <div id="appStatus" class="sr-only" role="status" aria-live="polite"></div>
 
-  <header class="app-header">
-    <div class="brand">
-      <img class="brand-logo" src="../popcorn-logo.png" alt="PopCorn">
-      <img class="popcorn-logo" src="../popcorn-logo.png" alt="PopCorn">
-      <h1 class="sr-only">PopCorn Playground</h1>
+  <header class="app-header titlebar">
+    <a class="brand" href="../" title="PopCorn のサイトへ">
+      <img class="brand-logo" src="../lp/img/popcorn-logo.webp" width="136" height="27" alt="PopCorn">
+    </a>
+    <h1 class="sr-only">PopCorn Playground</h1>
+    <nav id="menubar" class="menubar" aria-label="メニュー">
+      <button type="button" class="menubar-item" data-menu="file" aria-haspopup="menu" aria-expanded="false">ファイル</button>
+      <button type="button" class="menubar-item" data-menu="edit" aria-haspopup="menu" aria-expanded="false">編集</button>
+      <button type="button" class="menubar-item" data-menu="view" aria-haspopup="menu" aria-expanded="false">表示</button>
+      <button type="button" class="menubar-item" data-menu="run" aria-haspopup="menu" aria-expanded="false">実行</button>
+      <button type="button" class="menubar-item" data-menu="help" aria-haspopup="menu" aria-expanded="false">ヘルプ</button>
+    </nav>
+    <button id="commandCenter" class="command-center" type="button" aria-label="ファイルとコマンドを探す">
+      <span class="px" data-px="search" aria-hidden="true"></span>
+      <span class="command-center-label"><span class="pg">Playground</span></span>
+    </button>
+    <div class="titlebar-actions">
+      <button id="toggleSidebarButton" class="title-icon" type="button" aria-pressed="true" title="サイドバー（Ctrl+B）" aria-label="サイドバーの表示を切り替える"><span class="px" data-px="layout-side" aria-hidden="true"></span></button>
+      <button id="togglePanelButton" class="title-icon" type="button" aria-pressed="true" title="パネル（Ctrl+J）" aria-label="パネルの表示を切り替える"><span class="px" data-px="layout-panel" aria-hidden="true"></span></button>
     </div>
-    <div class="header-status">
-      <span id="runtimeStatus">PopCorn 1 Playground</span>
-    </div>
+    <span id="runtimeStatus" class="sr-only">PopCorn 1 Playground</span>
   </header>
 
-  <nav class="toolbar toolbar-empty" aria-hidden="true"></nav>
-
   <main class="workspace">
+    <nav class="activitybar side-tabs" role="tablist" aria-label="ツール" aria-orientation="vertical">
+      <button id="explorerTab" class="side-tab act-btn active" role="tab" aria-selected="true" aria-controls="explorerPanel" tabindex="0" data-tip="エクスプローラー（Ctrl+Shift+E）" aria-label="エクスプローラー"><span class="px" data-px="files" aria-hidden="true"></span></button>
+      <button id="examplesTab" class="side-tab act-btn" role="tab" aria-selected="false" aria-controls="examplesPanel" tabindex="-1" data-tip="サンプル" aria-label="サンプル"><span class="px" data-px="kernel" aria-hidden="true"></span></button>
+      <button id="lessonTab" hidden class="side-tab act-btn lesson-tab" role="tab" aria-selected="false" aria-controls="lessonPanel" tabindex="-1" data-tip="ロボット君" aria-label="ロボット君"><span class="px" data-px="robot" aria-hidden="true"></span><span id="lessonTabProgress" class="count act-badge">0/0</span></button>
+      <span class="act-spacer" aria-hidden="true"></span>
+      <a class="act-btn" href="../" data-tip="PopCorn のサイト" aria-label="PopCorn のサイト"><span class="px" data-px="home" aria-hidden="true"></span></a>
+      <button id="settingsButton" class="act-btn" type="button" aria-haspopup="menu" aria-expanded="false" data-tip="設定" aria-label="設定"><span class="px" data-px="gear" aria-hidden="true"></span></button>
+    </nav>
+
     <aside class="sidebar" aria-label="レッスン、サンプル、リファレンス">
-      <div class="side-tabs left-bar" role="tablist" aria-label="ツール">
-        <button id="explorerTab" class="side-tab active" role="tab" aria-selected="true" aria-controls="explorerPanel" tabindex="0" title="ファイル" aria-label="ファイル">ファイル</button>
-        <button id="examplesTab" class="side-tab" role="tab" aria-selected="false" aria-controls="examplesPanel" tabindex="-1">例</button>
-        <button id="lessonTab" class="side-tab lesson-tab" role="tab" aria-selected="false" aria-controls="lessonPanel" tabindex="-1">
-          ロボット君 <span id="lessonTabProgress" class="count">0/0</span>
-        </button>
-        <div class="left-tools">
-    <span id="runFeedback" class="run-feedback" aria-hidden="true"></span>
-    <span class="toolbar-spacer"></span>
-    </div>
+      <div class="sidebar-title">
+        <span id="sidebarTitle">エクスプローラー</span>
       </div>
       <section id="explorerPanel" class="side-panel explorer" role="tabpanel" aria-labelledby="explorerTab">
-      <div class="explorer-head">
-        <span class="explorer-title" aria-label="エクスプローラー"></span>
-        <div class="explorer-actions">
-          <button id="newFileButton" class="vs-icon" type="button" title="新しいファイル" aria-label="新しいファイル"><span class="ci" data-icon="new-file" aria-hidden="true"></span></button>
-          <button id="newFolderButton" class="vs-icon" type="button" title="新しいフォルダー" aria-label="新しいフォルダー"><span class="ci" data-icon="new-folder" aria-hidden="true"></span></button>
-          <button id="renameButton" class="vs-icon" type="button" title="名前を変える" aria-label="名前を変える"><span class="ci" data-icon="edit" aria-hidden="true"></span></button>
-          <button id="deleteButton" class="vs-icon" type="button" title="削除" aria-label="削除"><span class="ci" data-icon="trash" aria-hidden="true"></span></button>
-          <button id="uploadFileButton" class="vs-icon" type="button" title="アップロード" aria-label="アップロード"><span class="ci" data-icon="cloud-upload" aria-hidden="true"></span></button>
-          <button id="downloadFileButton" class="vs-icon" type="button" title="ダウンロード" aria-label="ダウンロード"><span class="ci" data-icon="cloud-download" aria-hidden="true"></span></button>
+        <div class="explorer-head">
+          <button id="explorerSection" class="explorer-section" type="button" aria-expanded="true"><span class="ci" data-icon="chevron-down" aria-hidden="true"></span><span class="pg">Playground</span></button>
+          <div class="explorer-actions">
+            <button id="newFileButton" class="vs-icon" type="button" title="新しいファイル" aria-label="新しいファイル"><span class="ci" data-icon="new-file" aria-hidden="true"></span></button>
+            <button id="newFolderButton" class="vs-icon" type="button" title="新しいフォルダー" aria-label="新しいフォルダー"><span class="ci" data-icon="new-folder" aria-hidden="true"></span></button>
+            <button id="uploadFileButton" class="vs-icon" type="button" title="アップロード" aria-label="アップロード"><span class="ci" data-icon="cloud-upload" aria-hidden="true"></span></button>
+            <button id="downloadFileButton" class="vs-icon" type="button" title="ダウンロード" aria-label="ダウンロード"><span class="ci" data-icon="cloud-download" aria-hidden="true"></span></button>
+            <button id="collapseAllButton" class="vs-icon" type="button" title="フォルダーをすべて閉じる" aria-label="フォルダーをすべて閉じる"><span class="ci" data-icon="collapse-all" aria-hidden="true"></span></button>
+            <button id="renameButton" class="vs-icon" type="button" title="名前の変更（F2）" aria-label="名前の変更" hidden><span class="ci" data-icon="edit" aria-hidden="true"></span></button>
+            <button id="deleteButton" class="vs-icon" type="button" title="削除（Delete）" aria-label="削除" hidden><span class="ci" data-icon="trash" aria-hidden="true"></span></button>
+          </div>
         </div>
-      </div>
-      <input id="uploadInput" class="sr-only" type="file" multiple accept=".pop,.popcorn,.txt,.md,text/plain">
-      <ul id="fileList" class="file-list" role="list"></ul>
+        <input id="uploadInput" class="sr-only" type="file" multiple accept=".pop,.popcorn,.txt,.md,text/plain">
+        <ul id="fileList" class="file-list" role="tree" aria-label="ファイル"></ul>
       </section>
       <section id="examplesPanel" class="side-panel" role="tabpanel" aria-labelledby="examplesTab" hidden>
         <label class="search-box">
@@ -103,7 +118,7 @@
         </div>
       </section>
 
-      <section id="lessonPanel" class="side-panel lesson-panel" role="tabpanel" aria-labelledby="lessonTab" hidden>
+      <section id="lessonPanel" hidden class="side-panel lesson-panel" role="tabpanel" aria-labelledby="lessonTab" hidden>
         <div class="tutor-header">
           <div id="robotAvatar" class="robot-avatar" role="img" aria-label="ロボット君">
             <span class="robot-antenna"></span>
@@ -265,10 +280,10 @@
       id="sidebarResizer"
       class="workspace-resizer sidebar-resizer"
       role="separator"
-      aria-label="学習棚の幅を変更"
+      aria-label="サイドバーの幅を変更"
       aria-orientation="vertical"
-      aria-valuemin="230"
-      aria-valuemax="420"
+      aria-valuemin="170"
+      aria-valuemax="560"
       tabindex="0"
     ></div>
 
@@ -293,14 +308,12 @@
       <button class="layout-preset" type="button" data-layout-preset="try">
       <span class="ci" data-icon="layout-sidebar-right" aria-hidden="true"></span><span>試す</span>
       </button>
-      <button class="layout-preset" type="button" data-layout-preset="learn">
-      <span class="ci" data-icon="layout-sidebar-left" aria-hidden="true"></span><span>学ぶ</span>
-      </button>
+
       </div>
       <span class="tool-menu-rule" aria-hidden="true"></span>
       <button id="decreaseFontButton" class="button" type="button"><span class="ci" data-icon="zoom-out" aria-hidden="true"></span> 文字を小さく</button>
       <button id="increaseFontButton" class="button" type="button"><span class="ci" data-icon="zoom-in" aria-hidden="true"></span> 文字を大きく</button>
-      <button id="themeButton" class="button" type="button" aria-label="配色を切り替える" aria-pressed="false"><span class="ci" data-icon="color-mode" aria-hidden="true"></span> 配色を切り替える</button>
+      <button id="themeButton" class="button" type="button"><span class="ci" data-icon="color-mode" aria-hidden="true"></span> テーマを選ぶ</button>
       </div>
       </details>
           <button id="formatButton" class="icon-btn" type="button" title="整形（Shift+Alt+F）" aria-label="整形"><span class="ci" data-icon="wand" aria-hidden="true"></span></button>
@@ -308,29 +321,22 @@
           <button id="runButton" class="icon-btn run" type="button" title="実行（Ctrl+Enter）" aria-label="実行" disabled><span class="ci" data-icon="play" aria-hidden="true"></span></button>
         </div>
       </div>
-      <div class="pane-title">
-        <span id="activeName"></span>
-        <span id="saveStatus" class="muted">自動保存</span>
+      <div class="pane-title breadcrumbs">
+        <nav id="activeName" class="crumbs" aria-label="場所"></nav>
       </div>
       <div id="editor" aria-label="PopCorn コード"></div>
       <article id="mdView" class="md-view" aria-label="仕様書" hidden></article>
       <textarea id="editorFallback" aria-label="PopCorn コード" spellcheck="false"></textarea>
-      <div class="editor-statusbar">
-        <span id="cursorStatus">行 1, 列 1</span>
-        <span id="characterStatus">0 文字</span>
-        <span>UTF-8</span>
-        <span>PopCorn</span>
-      </div>
     </section>
 
     <div
       id="resultResizer"
       class="workspace-resizer result-resizer"
       role="separator"
-      aria-label="結果棚の幅を変更"
-      aria-orientation="vertical"
-      aria-valuemin="280"
-      aria-valuemax="500"
+      aria-label="パネルの高さを変更"
+      aria-orientation="horizontal"
+      aria-valuemin="90"
+      aria-valuemax="900"
       tabindex="0"
     ></div>
 
@@ -346,11 +352,15 @@
         <div class="result-tab-list" role="tablist">
           <button id="outputTab" class="result-tab active" data-result-tab="output" role="tab" aria-selected="true" aria-controls="outputPanel" tabindex="0">出力</button>
           <button id="diagnosticsTab" class="result-tab" data-result-tab="diagnostics" role="tab" aria-selected="false" aria-controls="diagnosticsPanel" tabindex="-1">
-            診断 <span id="diagnosticCount" class="count">0</span>
+            問題 <span id="diagnosticCount" class="count">0</span>
           </button>
-          <button id="astTab" class="result-tab detail-tab" data-result-tab="ast" role="tab" aria-selected="false" aria-controls="astPanel" tabindex="-1">詳細</button>
+          <button id="astTab" hidden class="result-tab detail-tab" data-result-tab="ast" role="tab" aria-selected="false" aria-controls="astPanel" tabindex="-1">構文木</button>
         </div>
-        <button id="copyResultButton" class="copy-result" type="button">コピー</button>
+        <div class="panel-actions">
+          <button id="copyResultButton" class="vs-icon copy-result" type="button" title="コピー" aria-label="表示内容をコピー"><span class="ci" data-icon="copy" aria-hidden="true"></span></button>
+          <button id="maximizePanelButton" class="vs-icon" type="button" title="パネルを広げる" aria-label="パネルを広げる"><span class="ci" data-icon="chevron-down" aria-hidden="true"></span></button>
+          <button id="closePanelButton" class="vs-icon" type="button" title="パネルを閉じる" aria-label="パネルを閉じる"><span class="ci" data-icon="close" aria-hidden="true"></span></button>
+        </div>
       </div>
       <div id="resultBody" class="result-body">
         <pre id="outputPanel" class="result-panel" role="tabpanel" aria-labelledby="outputTab" tabindex="0"><span class="muted">実行結果はここに表示されます。</span></pre>
@@ -362,17 +372,29 @@
           <button type="submit" aria-label="入力を送信" title="Enterで送信">↵</button>
         </form>
       </div>
-      <footer class="run-meta">
-        <span id="runState">待機中</span>
-        <span id="runTime">— ms</span>
-        <span title="実行時にリポジトリの Python ソースを直接読み込みます">実装同期: ON</span>
-      </footer>
     </section>
   </main>
 
+  <footer class="statusbar" aria-label="状態">
+    <div class="status-left">
+      <span class="status-item status-brand"><span class="pg">PopCorn 1</span></span>
+      <button id="statusProblems" class="status-item" type="button" title="問題を見る"><span class="px" data-px="err" aria-hidden="true"></span><span id="statusErrors">0</span><span class="px" data-px="warn" aria-hidden="true"></span><span id="statusWarnings">0</span></button>
+      <span id="runState" class="status-item">待機中</span>
+      <span id="runTime" class="status-item">— ms</span>
+      <span id="runFeedback" class="status-item run-feedback" aria-hidden="true"></span>
+    </div>
+    <div class="status-right">
+      <button id="cursorStatus" class="status-item" type="button" title="行へ移動">行 1, 列 1</button>
+      <span id="characterStatus" class="status-item">0 文字</span>
+      <span id="saveStatus" class="status-item">自動保存</span>
+      <span class="status-item">UTF-8</span>
+      <button id="statusTheme" class="status-item" type="button" title="テーマを選ぶ"><span class="px" data-px="palette" aria-hidden="true"></span><span id="statusThemeName">PopCorn</span></button>
+    </div>
+  </footer>
+
   <nav class="mobile-dock" aria-label="作業画面">
     <button class="mobile-pane-button" type="button" data-mobile-pane="learn" aria-pressed="false">
-      <span class="ci" data-icon="book" aria-hidden="true"></span><span>学ぶ</span>
+      <span class="ci" data-icon="files" aria-hidden="true"></span><span>ファイル</span>
     </button>
     <button class="mobile-pane-button active" type="button" data-mobile-pane="code" aria-pressed="true">
       <span class="ci" data-icon="code" aria-hidden="true"></span><span>コード</span>
@@ -390,5 +412,6 @@
   <script src="../popcorn-localization.js"></script>
   <script src="../popcorn-icons.js"></script>
   <script src="../playground.js"></script>
+  <script src="../playground-shell.js"></script>
 </body>
 </html>

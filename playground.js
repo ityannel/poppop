@@ -9,7 +9,7 @@
 
   const STORAGE = {
     source: "popcorn.playground.source.v4",
-    theme: "popcorn.playground.theme",
+    theme: "popcorn.playground.theme.v2",
     editorTheme: "popcorn.playground.editorTheme.v1",
     fontSize: "popcorn.playground.fontSize",
     lessonIndex: "popcorn.playground.lessonIndex.v1",
@@ -20,7 +20,7 @@
     sidebarCollapsed: "popcorn.playground.sidebarCollapsed.v1",
     resultCollapsed: "popcorn.playground.resultCollapsed.v1",
     sidebarWidth: "popcorn.playground.sidebarWidth.v1",
-    resultWidth: "popcorn.playground.resultWidth.v1",
+    resultHeight: "popcorn.playground.panelHeight.v1",
     mobileResultHeight: "popcorn.playground.mobileResultHeight.v1",
   };
   const FALLBACK_SOURCE = `[1, 2, 3, 4] >> Map as value:
@@ -87,7 +87,7 @@ doubled >> Display.`;
   let sidebarCollapsed = localStorage.getItem(STORAGE.sidebarCollapsed) === "yes";
   let resultCollapsed = localStorage.getItem(STORAGE.resultCollapsed) === "yes";
   let sidebarWidth = Number(localStorage.getItem(STORAGE.sidebarWidth)) || 290;
-  let resultWidth = Number(localStorage.getItem(STORAGE.resultWidth)) || 350;
+  let resultHeight = Number(localStorage.getItem(STORAGE.resultHeight)) || 260;
   let mobileResultHeight =
     Number(localStorage.getItem(STORAGE.mobileResultHeight)) || 280;
   let mobileResultOpen = false;
@@ -299,7 +299,8 @@ doubled >> Display.`;
     const markChanged = config.markChanged ?? true;
     const focus = config.focus ?? true;
     if (editor) {
-      editor.setValue(source, -1);
+      quietChange = true;
+      try { editor.setValue(source, -1); } finally { quietChange = false; }
       if (focus) editor.focus();
     } else {
       elements.editorFallback.value = source;
@@ -326,22 +327,15 @@ doubled >> Display.`;
   }
 
   function applyWorkspaceSizes({ persist = false } = {}) {
-    const availableForShelves = Math.max(510, window.innerWidth - 460);
-    sidebarWidth = clampNumber(sidebarWidth, 230, 420);
-    resultWidth = clampNumber(resultWidth, 280, 500);
-    if (sidebarWidth + resultWidth > availableForShelves) {
-      resultWidth = Math.max(280, availableForShelves - sidebarWidth);
-    }
-    if (sidebarWidth + resultWidth > availableForShelves) {
-      sidebarWidth = Math.max(230, availableForShelves - resultWidth);
-    }
+    sidebarWidth = clampNumber(sidebarWidth, 170, Math.max(200, Math.min(560, window.innerWidth - 480)));
+    resultHeight = clampNumber(resultHeight, 90, Math.max(120, window.innerHeight - 220));
     document.documentElement.style.setProperty("--workspace-sidebar-width", `${sidebarWidth}px`);
-    document.documentElement.style.setProperty("--workspace-result-width", `${resultWidth}px`);
+    document.documentElement.style.setProperty("--workspace-result-height", `${resultHeight}px`);
     elements.sidebarResizer?.setAttribute("aria-valuenow", String(Math.round(sidebarWidth)));
-    elements.resultResizer?.setAttribute("aria-valuenow", String(Math.round(resultWidth)));
+    elements.resultResizer?.setAttribute("aria-valuenow", String(Math.round(resultHeight)));
     if (persist) {
       localStorage.setItem(STORAGE.sidebarWidth, String(Math.round(sidebarWidth)));
-      localStorage.setItem(STORAGE.resultWidth, String(Math.round(resultWidth)));
+      localStorage.setItem(STORAGE.resultHeight, String(Math.round(resultHeight)));
     }
     resizeEditor();
   }
@@ -375,7 +369,7 @@ doubled >> Display.`;
       setSidebarCollapsed(true);
       setResultCollapsed(true);
     } else if (preset === "try") {
-      resultWidth = 390;
+      resultHeight = Math.round(window.innerHeight * 0.42);
       applyWorkspaceSizes({ persist: true });
       setSidebarCollapsed(true);
       setResultCollapsed(false);
@@ -533,29 +527,30 @@ doubled >> Display.`;
 
   function bindWorkspaceResizer(handle, side) {
     if (!handle) return;
-    let startX = 0;
+    const vertical = side === "result";
+    let start = 0;
     let startSize = 0;
     let activePointerId = null;
 
     const updateSize = (nextSize, persist = false) => {
       if (side === "sidebar") sidebarWidth = nextSize;
-      else resultWidth = nextSize;
+      else resultHeight = nextSize;
       syncLayoutPresetButtons();
       applyWorkspaceSizes({ persist });
     };
 
     handle.addEventListener("pointerdown", (event) => {
-      if (window.innerWidth <= 1080) return;
-      startX = event.clientX;
-      startSize = side === "sidebar" ? sidebarWidth : resultWidth;
+      if (compactViewport.matches) return;
+      start = vertical ? event.clientY : event.clientX;
+      startSize = side === "sidebar" ? sidebarWidth : resultHeight;
       activePointerId = event.pointerId;
       handle.setPointerCapture?.(event.pointerId);
-      document.body.classList.add("is-resizing-workspace");
+      document.body.classList.add("is-resizing-workspace", vertical ? "is-resizing-y" : "is-resizing-x");
     });
     handle.addEventListener("pointermove", (event) => {
       if (activePointerId !== event.pointerId) return;
-      const delta = event.clientX - startX;
-      updateSize(startSize + (side === "sidebar" ? delta : -delta));
+      const delta = (vertical ? event.clientY : event.clientX) - start;
+      updateSize(startSize + (vertical ? -delta : delta));
     });
     const finishResize = (event) => {
       if (activePointerId !== event.pointerId) return;
@@ -563,21 +558,20 @@ doubled >> Display.`;
         handle.releasePointerCapture?.(event.pointerId);
       }
       activePointerId = null;
-      document.body.classList.remove("is-resizing-workspace");
+      document.body.classList.remove("is-resizing-workspace", "is-resizing-x", "is-resizing-y");
       applyWorkspaceSizes({ persist: true });
     };
     handle.addEventListener("pointerup", finishResize);
     handle.addEventListener("pointercancel", finishResize);
+    handle.addEventListener("dblclick", () => updateSize(side === "sidebar" ? 280 : 260, true));
     handle.addEventListener("keydown", (event) => {
-      if (!["ArrowLeft", "ArrowRight", "Home"].includes(event.key)) return;
+      const keys = vertical ? ["ArrowUp", "ArrowDown", "Home"] : ["ArrowLeft", "ArrowRight", "Home"];
+      if (!keys.includes(event.key)) return;
       event.preventDefault();
-      const defaultSize = side === "sidebar" ? 290 : 350;
-      const direction = side === "sidebar" ? 1 : -1;
       const step = event.shiftKey ? 48 : 16;
-      const current = side === "sidebar" ? sidebarWidth : resultWidth;
-      const next = event.key === "Home"
-        ? defaultSize
-        : current + (event.key === "ArrowRight" ? step : -step) * direction;
+      const current = side === "sidebar" ? sidebarWidth : resultHeight;
+      const grow = event.key === "ArrowRight" || event.key === "ArrowUp";
+      const next = event.key === "Home" ? (side === "sidebar" ? 280 : 260) : current + (grow ? step : -step);
       updateSize(next, true);
     });
   }
@@ -665,15 +659,26 @@ doubled >> Display.`;
     elements.characterStatus.textContent = `${source.length} 文字`;
   }
 
+  let quietChange = false;
+
+  function setDirty(on) {
+    const tab = [...elements.editorTabs.querySelectorAll("[data-tab]")].find((el) => el.dataset.tab === activeFile);
+    tab?.classList.toggle("dirty", on);
+  }
+
   function onSourceChanged() {
     sourceChanged = true;
-    elements.saveStatus.textContent = "保存中…";
     updateEditorStatus();
     clearTimeout(saveTimer);
+    if (!quietChange) {
+      elements.saveStatus.textContent = "保存中…";
+      setDirty(true);
+    }
     saveTimer = setTimeout(() => {
       persistFiles();
+      setDirty(false);
       elements.saveStatus.textContent = "自動保存済み";
-    }, 350);
+    }, quietChange ? 350 : 1200);
     scheduleAnalysis();
   }
 
@@ -976,6 +981,8 @@ doubled >> Display.`;
     });
   }
 
+  let problemMarkers = [];
+
   function showDiagnostics(diagnostics, warnings = []) {
     const errorItems = (diagnostics ?? []).filter(Boolean);
     const warningItems = (warnings ?? []).filter(Boolean);
@@ -983,6 +990,7 @@ doubled >> Display.`;
     const kinds = items.map((_, index) => (index < errorItems.length ? "error" : "warning"));
     const localizedItems = items.map(localizeError);
     elements.diagnosticCount.textContent = String(items.length);
+    document.dispatchEvent(new CustomEvent("pop:diagnostics", { detail: { errors: errorItems.length, warnings: warningItems.length } }));
     elements.diagnosticsPanel.replaceChildren();
     if (!items.length) {
       elements.diagnosticsPanel.textContent = "構文上の問題はありません。";
@@ -1009,6 +1017,12 @@ doubled >> Display.`;
     }
     elements.diagnosticsPanel.classList.toggle("error", errorItems.length > 0);
     if (editor) {
+      const Range = ace.require("ace/range").Range;
+      problemMarkers.forEach((id) => editor.session.removeMarker(id));
+      problemMarkers = items.map((item, index) => {
+        const row = Math.max(0, Number(window.PopCornLocalization?.errorLine(item) ?? 1) - 1);
+        return editor.session.addMarker(new Range(row, 0, row, 1), `pop-problem-line ${kinds[index]}`, "fullLine");
+      });
       editor.session.setAnnotations(items.map((item, index) => {
         const line = window.PopCornLocalization?.errorLine(item);
         return {
@@ -2646,43 +2660,170 @@ doubled >> Display.`;
     persistFiles();
   }
 
+  let editing = null;
+  let dragPath = null;
+
+  function fileIconName(path) {
+    if (path === SPEC_FILE || /\.md$/i.test(path)) return "markdown";
+    return "file";
+  }
+
+  function fileKind(path) {
+    if (path === SPEC_FILE || /\.md$/i.test(path)) return "md";
+    if (/\.(pop|popcorn)$/i.test(path)) return "pop";
+    return "txt";
+  }
+
+  function renderBreadcrumbs() {
+    const parts = activeFile.split("/");
+    elements.activeName.innerHTML = parts.map((part, index) => {
+      const last = index === parts.length - 1;
+      const icon = last ? `<span class="crumb-icon" data-kind="${fileKind(activeFile)}" aria-hidden="true"></span>` : "";
+      return `<span class="crumb${last ? " current" : ""}">${icon}${escapeHtml(part)}</span>`;
+    }).join(`<span class="crumb-sep" aria-hidden="true">${PopIcons.icon("chevron-right")}</span>`);
+  }
+
   function renderTabs() {
+    const counts = {};
+    openTabs.forEach((path) => { counts[baseOf(path)] = (counts[baseOf(path)] || 0) + 1; });
     elements.editorTabs.innerHTML = openTabs.map((path) => {
       const on = path === activeFile;
-      return `<div class="etab${on ? " active" : ""}" role="tab" aria-selected="${on}" data-tab="${escapeHtml(path)}"><span>${escapeHtml(baseOf(path))}</span><button type="button" class="etab-close" data-close="${escapeHtml(path)}" aria-label="閉じる">${PopIcons.icon("close")}</button></div>`;
+      const hint = counts[baseOf(path)] > 1 && parentOf(path) ? `<small>${escapeHtml(parentOf(path))}</small>` : "";
+      return `<div class="etab${on ? " active" : ""}" role="tab" aria-selected="${on}" draggable="true" title="${escapeHtml(path)}" data-tab="${escapeHtml(path)}"><span class="etab-icon" data-kind="${fileKind(path)}" aria-hidden="true"></span><span class="etab-name">${escapeHtml(baseOf(path))}</span>${hint}<button type="button" class="etab-close" data-close="${escapeHtml(path)}" aria-label="${escapeHtml(baseOf(path))} を閉じる">${PopIcons.icon("close")}</button></div>`;
     }).join("");
-    elements.activeName.textContent = activeFile;
+    renderBreadcrumbs();
+    elements.editorTabs.querySelector(".etab.active")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    document.dispatchEvent(new CustomEvent("pop:files"));
+  }
+
+  function editRow(depth, kind, value) {
+    const icon = kind === "folder" ? "folder" : fileIconName(value || "a.pop");
+    return `<li class="file-row editing" role="none"><div class="file-item editing" style="--depth:${depth}">${"<span class=\"indent\"></span>".repeat(depth)}<span class="twistie" aria-hidden="true">${kind === "folder" ? PopIcons.icon("chevron-right") : ""}</span><span class="ci" aria-hidden="true">${PopIcons.icon(icon)}</span><input class="file-name-input" type="text" spellcheck="false" autocomplete="off" aria-label="名前" value="${escapeHtml(value)}"></div><p class="file-name-error" hidden></p></li>`;
   }
 
   function renderExplorer() {
     const all = allFolders();
-    const rows = [];
+    const html = [];
     const walk = (folder, depth) => {
-      const subFolders = all.filter((f) => parentOf(f) === folder).sort();
-      const subFiles = Object.keys(files).filter((f) => parentOf(f) === folder).sort();
+      if (editing && editing.mode !== "rename" && editing.parent === folder) {
+        html.push(editRow(depth, editing.mode === "newfolder" ? "folder" : "file", ""));
+      }
+      const subFolders = all.filter((f) => parentOf(f) === folder).sort((a, b) => a.localeCompare(b));
+      const subFiles = Object.keys(files).filter((f) => parentOf(f) === folder).sort((a, b) => a.localeCompare(b));
+      const row = (path, kind, open) => {
+        if (editing && editing.mode === "rename" && editing.path === path) {
+          html.push(editRow(depth, kind, baseOf(path)));
+          return;
+        }
+        const sel = path === selected ? " selected" : "";
+        const act = kind === "file" && path === activeFile ? " active" : "";
+        const icon = PopIcons.icon(kind === "folder" ? (open ? "folder-opened" : "folder") : fileIconName(path));
+        const twistie = kind === "folder" ? PopIcons.icon(open ? "chevron-down" : "chevron-right") : "";
+        html.push(`<li class="file-row" role="none"><button type="button" role="treeitem" class="file-item${sel}${act}" draggable="true" style="--depth:${depth}" data-path="${escapeHtml(path)}" data-kind="${kind}"${kind === "folder" ? ` aria-expanded="${open}"` : ""} aria-selected="${Boolean(sel)}" tabindex="${sel ? 0 : -1}">${"<span class=\"indent\"></span>".repeat(depth)}<span class="twistie" aria-hidden="true">${twistie}</span><span class="ci" aria-hidden="true">${icon}</span><span class="file-name">${escapeHtml(baseOf(path))}</span></button></li>`);
+      };
       subFolders.forEach((f) => {
-        const open = expanded.includes(f);
-        rows.push({ path: f, kind: "folder", depth, open });
+        const open = expanded.includes(f) || Boolean(editing && editing.mode !== "rename" && (editing.parent === f || editing.parent.startsWith(`${f}/`)));
+        row(f, "folder", open);
         if (open) walk(f, depth + 1);
       });
-      subFiles.forEach((f) => rows.push({ path: f, kind: "file", depth }));
+      subFiles.forEach((f) => row(f, "file", false));
     };
     walk("", 0);
-    const html = rows.map((row) => {
-      const indent = 12 + row.depth * 12;
-      const sel = row.path === selected ? " selected" : "";
-      const act = row.kind === "file" && row.path === activeFile ? " active" : "";
-      const icon = PopIcons.icon(row.kind === "folder" ? (row.open ? "folder-opened" : "folder") : "file");
-      return `<li><button type="button" class="file-item${sel}${act}" style="padding-left:${indent}px" data-path="${escapeHtml(row.path)}" data-kind="${row.kind}"><span class="ci" aria-hidden="true">${icon}</span> ${escapeHtml(baseOf(row.path))}</button></li>`;
-    });
-    html.push(`<li class="file-sep" aria-hidden="true"></li>`);
-    html.push(`<li><button type="button" class="file-item virtual${activeFile === SPEC_FILE ? " active" : ""}${selected === SPEC_FILE ? " selected" : ""}" data-spec="1"><span class="ci" aria-hidden="true">${PopIcons.icon("markdown")}</span> ${SPEC_FILE}</button></li>`);
+    html.push(`<li class="file-sep" role="none" aria-hidden="true"></li>`);
+    html.push(`<li class="file-row" role="none"><button type="button" role="treeitem" class="file-item virtual${activeFile === SPEC_FILE ? " active" : ""}${selected === SPEC_FILE ? " selected" : ""}" style="--depth:0" data-spec="1" tabindex="${selected === SPEC_FILE ? 0 : -1}"><span class="twistie" aria-hidden="true"></span><span class="ci" aria-hidden="true">${PopIcons.icon("markdown")}</span><span class="file-name">${SPEC_FILE}</span><span class="file-badge">読み取り専用</span></button></li>`);
     elements.fileList.innerHTML = html.join("");
+    if (!elements.fileList.querySelector("[tabindex=\"0\"]")) elements.fileList.querySelector(".file-item")?.setAttribute("tabindex", "0");
     renderTabs();
+    if (editing) bindEditInput();
+  }
+
+  function bindEditInput() {
+    const input = elements.fileList.querySelector(".file-name-input");
+    if (!input) return;
+    const error = elements.fileList.querySelector(".file-name-error");
+    input.focus();
+    const dot = input.value.lastIndexOf(".");
+    input.setSelectionRange(0, dot > 0 && editing.mode === "rename" && !isFolder(editing.path) ? dot : input.value.length);
+    input.scrollIntoView({ block: "nearest" });
+    const validate = () => {
+      const message = nameProblem(input.value.trim());
+      error.textContent = message || "";
+      error.hidden = !message;
+      input.classList.toggle("invalid", Boolean(message));
+      return message;
+    };
+    input.addEventListener("input", validate);
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.isComposing) {
+        event.preventDefault();
+        if (!validate()) commitEdit(input.value.trim());
+      } else if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        cancelEdit();
+      }
+    });
+    input.addEventListener("blur", () => {
+      if (!editing) return;
+      if (validate() || !input.value.trim()) cancelEdit();
+      else commitEdit(input.value.trim());
+    });
+  }
+
+  function nameProblem(name) {
+    if (!name) return editing && editing.mode === "rename" ? "名前を入れてください" : "";
+    if (/[\\/:*?"<>|]/.test(name)) return "使えない文字があります";
+    if (name === "." || name === "..") return "この名前は使えません";
+    const parent = editing.mode === "rename" ? parentOf(editing.path) : editing.parent;
+    const path = joinPath(parent, editing.mode === "newfile" && !name.includes(".") ? `${name}.pop` : name);
+    if (editing.mode === "rename" && path === editing.path) return "";
+    if (files[path] !== undefined || allFolders().includes(path)) return `「${baseOf(path)}」はもうあります`;
+    return "";
+  }
+
+  function cancelEdit() {
+    if (!editing) return;
+    editing = null;
+    renderExplorer();
+    focusSelectedItem();
+  }
+
+  function commitEdit(name) {
+    const current = editing;
+    editing = null;
+    if (!current || !name) { renderExplorer(); return; }
+    if (current.mode === "rename") {
+      relocate(current.path, joinPath(parentOf(current.path), name));
+    } else if (current.mode === "newfolder") {
+      const path = joinPath(current.parent, name);
+      folders.push(path);
+      if (current.parent && !expanded.includes(current.parent)) expanded.push(current.parent);
+      selected = path;
+      persistFiles();
+      renderExplorer();
+      focusSelectedItem();
+    } else {
+      const path = joinPath(current.parent, name.includes(".") ? name : `${name}.pop`);
+      files[path] = "";
+      if (current.parent && !expanded.includes(current.parent)) expanded.push(current.parent);
+      track("pc_new_file");
+      openFile(path);
+    }
+  }
+
+  function focusSelectedItem() {
+    const focus = () => {
+      const item = [...elements.fileList.querySelectorAll(".file-item[data-path], .file-item[data-spec]")]
+        .find((el) => (el.dataset.path ?? SPEC_FILE) === selected);
+      item?.focus({ preventScroll: false });
+    };
+    focus();
+    requestAnimationFrame(focus);
   }
 
   function targetFolder() {
     if (selected && isFolder(selected)) return selected;
+    if (selected === SPEC_FILE) return "";
     return parentOf(selected || "");
   }
 
@@ -2694,7 +2835,7 @@ doubled >> Display.`;
     const stem = dot > 0 ? name.slice(0, dot) : name;
     const ext = dot > 0 ? name.slice(dot) : "";
     let n = 2;
-    while (files[joinPath(folder, `${stem}-${n}${ext}`)] !== undefined) n += 1;
+    while (files[joinPath(folder, `${stem}-${n}${ext}`)] !== undefined || allFolders().includes(joinPath(folder, `${stem}-${n}${ext}`))) n += 1;
     return joinPath(folder, `${stem}-${n}${ext}`);
   }
 
@@ -2788,6 +2929,7 @@ doubled >> Display.`;
   function closeTab(path) {
     const index = openTabs.indexOf(path);
     if (index < 0) return;
+    if (path === activeFile && files[activeFile] !== undefined) files[activeFile] = getSource();
     openTabs.splice(index, 1);
     if (path === activeFile) {
       const next = openTabs[index] ?? openTabs[index - 1] ?? Object.keys(files)[0];
@@ -2801,39 +2943,75 @@ doubled >> Display.`;
     renderExplorer();
   }
 
-  function newFile() {
-    track("pc_new_file");
-    const folder = targetFolder();
-    const path = uniquePath(joinPath(folder, "untitled.pop"));
-    files[path] = "";
-    if (folder && !expanded.includes(folder)) expanded.push(folder);
-    openFile(path);
-  }
-
-  function newFolder() {
-    const folder = targetFolder();
-    const path = uniquePath(joinPath(folder, "folder"));
-    folders.push(path);
-    if (folder && !expanded.includes(folder)) expanded.push(folder);
-    expanded.push(path);
-    selected = path;
+  function closeTabs(keep) {
+    const keepList = openTabs.filter(keep);
+    if (!keepList.length) {
+      closeTab(activeFile);
+      openTabs = openTabs.filter((path) => path === activeFile);
+      persistFiles();
+      renderExplorer();
+      return;
+    }
+    if (files[activeFile] !== undefined) files[activeFile] = getSource();
+    openTabs = keepList;
+    if (!openTabs.includes(activeFile)) {
+      activeFile = openTabs[0];
+      selected = activeFile;
+      showFile(activeFile);
+    }
     persistFiles();
     renderExplorer();
   }
 
-  function renameSelected() {
-    if (!selected || selected === SPEC_FILE) return;
-    const current = baseOf(selected);
-    const name = window.prompt("新しい名前", current);
-    if (!name || name === current || /[\\/]/.test(name)) return;
-    const next = joinPath(parentOf(selected), name);
-    const from = selected;
+  function moveTab(path, before) {
+    const from = openTabs.indexOf(path);
+    if (from < 0 || path === before) return;
+    openTabs.splice(from, 1);
+    const to = before ? openTabs.indexOf(before) : -1;
+    if (to < 0) openTabs.push(path); else openTabs.splice(to, 0, path);
+    persistFiles();
+    renderTabs();
+  }
+
+  function newFile(parent = targetFolder()) {
+    if (sidebarCollapsed) setSidebarCollapsed(false);
+    switchSidePanel("explorer");
+    if (compactViewport.matches) setMobilePane("learn");
+    editing = { mode: "newfile", parent };
+    renderExplorer();
+  }
+
+  function newFolder(parent = targetFolder()) {
+    if (sidebarCollapsed) setSidebarCollapsed(false);
+    switchSidePanel("explorer");
+    if (compactViewport.matches) setMobilePane("learn");
+    editing = { mode: "newfolder", parent };
+    renderExplorer();
+  }
+
+  function renameSelected(path = selected) {
+    if (!path || path === SPEC_FILE) return;
+    if (sidebarCollapsed) setSidebarCollapsed(false);
+    switchSidePanel("explorer");
+    selected = path;
+    let parent = parentOf(path);
+    while (parent) { if (!expanded.includes(parent)) expanded.push(parent); parent = parentOf(parent); }
+    editing = { mode: "rename", path };
+    renderExplorer();
+  }
+
+  function relocate(from, next) {
+    if (from === next) { renderExplorer(); return false; }
+    if (next.startsWith(`${from}/`)) { showToast("フォルダーを、その中へは移せません"); renderExplorer(); return false; }
+    if (files[next] !== undefined || allFolders().includes(next)) { showToast(`「${baseOf(next)}」はもうあります`); renderExplorer(); return false; }
+    if (files[activeFile] !== undefined) files[activeFile] = getSource();
     const remap = (path) => (path === from ? next : path.startsWith(`${from}/`) ? next + path.slice(from.length) : path);
     if (isFolder(from)) {
       Object.keys(files).forEach((path) => {
         if (path.startsWith(`${from}/`)) { files[remap(path)] = files[path]; delete files[path]; }
       });
       folders = folders.map(remap);
+      if (!folders.includes(next)) folders.push(next);
       expanded = expanded.map(remap);
     } else {
       files[next] = files[from];
@@ -2842,42 +3020,78 @@ doubled >> Display.`;
     openTabs = openTabs.map(remap);
     activeFile = remap(activeFile);
     selected = next;
+    const parent = parentOf(next);
+    if (parent && !expanded.includes(parent)) expanded.push(parent);
     persistFiles();
     renderExplorer();
+    focusSelectedItem();
+    return true;
   }
 
-  function deleteSelected() {
-    if (!selected || selected === SPEC_FILE) return;
-    if (!window.confirm(`「${baseOf(selected)}」を削除しますか？`)) return;
-    const folder = isFolder(selected);
-    const doomed = (path) => path === selected || path.startsWith(`${selected}/`);
-    Object.keys(files).filter(doomed).forEach((path) => delete files[path]);
-    folders = folders.filter((path) => !doomed(path));
-    expanded = expanded.filter((path) => !doomed(path));
-    openTabs = openTabs.filter((path) => !doomed(path));
+  function movePath(from, folder) {
+    if (!from || from === SPEC_FILE || parentOf(from) === folder) return false;
+    return relocate(from, joinPath(folder, baseOf(from)));
+  }
+
+  function duplicatePath(path = selected) {
+    if (!path || path === SPEC_FILE || isFolder(path)) return;
+    if (path === activeFile) files[path] = getSource();
+    const copy = uniquePath(joinPath(parentOf(path), baseOf(path).replace(/(\.[^.]+)?$/, " のコピー$1")));
+    files[copy] = files[path];
+    selected = copy;
+    persistFiles();
+    renderExplorer();
+    focusSelectedItem();
+  }
+
+  async function askConfirm(message, detail, okLabel) {
+    if (window.PopShell?.confirm) return window.PopShell.confirm({ message, detail, okLabel });
+    return window.confirm(message);
+  }
+
+  async function deleteSelected(path = selected) {
+    if (!path || path === SPEC_FILE) return;
+    const folder = isFolder(path);
+    const ok = await askConfirm(
+      folder ? `フォルダー「${baseOf(path)}」と、その中身を削除しますか？` : `「${baseOf(path)}」を削除しますか？`,
+      "このブラウザーの中だけのファイルです。削除すると元に戻せません",
+      "削除",
+    );
+    if (!ok) return;
+    if (files[activeFile] !== undefined) files[activeFile] = getSource();
+    const doomed = (p) => p === path || p.startsWith(`${path}/`);
+    Object.keys(files).filter(doomed).forEach((p) => delete files[p]);
+    folders = folders.filter((p) => !doomed(p));
+    expanded = expanded.filter((p) => !doomed(p));
+    openTabs = openTabs.filter((p) => !doomed(p));
     if (!Object.keys(files).length) files["main.pop"] = "";
     if (!openTabs.length) openTabs.push(Object.keys(files)[0]);
-    if (doomed(activeFile) || (activeFile !== SPEC_FILE && files[activeFile] === undefined)) activeFile = openTabs[0];
-    showFile(activeFile);
+    const lost = doomed(activeFile) || (activeFile !== SPEC_FILE && files[activeFile] === undefined);
+    if (lost) {
+      activeFile = openTabs[0];
+      showFile(activeFile);
+    }
     selected = activeFile;
     persistFiles();
     renderExplorer();
+    focusSelectedItem();
     showToast(folder ? "フォルダーを削除しました" : "ファイルを削除しました");
   }
 
-  async function uploadFiles(fileList) {
+  async function uploadFiles(fileList, folder = targetFolder()) {
     track("pc_upload");
-    const folder = targetFolder();
     let last = null;
     for (const file of Array.from(fileList || [])) {
       const path = uniquePath(joinPath(folder, file.name));
       files[path] = await file.text();
       last = path;
     }
+    if (folder && !expanded.includes(folder)) expanded.push(folder);
     if (last) openFile(last);
   }
 
   function downloadFile(path = activeFile) {
+    if (isFolder(path)) { showToast("フォルダーはダウンロードできません"); return; }
     const content = path === SPEC_FILE ? specText : path === activeFile ? getSource() : files[path];
     const blob = new Blob([content ?? ""], { type: "text/plain;charset=utf-8" });
     const link = document.createElement("a");
@@ -2888,36 +3102,166 @@ doubled >> Display.`;
     showToast(`${baseOf(path)} をダウンロードしました`);
   }
 
-  function bindExplorer() {
-    elements.newFileButton.addEventListener("click", newFile);
-    elements.newFolderButton.addEventListener("click", newFolder);
-    elements.renameButton.addEventListener("click", renameSelected);
-    elements.deleteButton.addEventListener("click", deleteSelected);
-    elements.uploadFileButton.addEventListener("click", () => elements.uploadInput.click());
-    elements.uploadInput.addEventListener("change", () => {
-      uploadFiles(elements.uploadInput.files);
-      elements.uploadInput.value = "";
+  function toggleFolder(path, open) {
+    const isOpen = expanded.includes(path);
+    const want = open ?? !isOpen;
+    if (want === isOpen) return false;
+    expanded = want ? [...expanded, path] : expanded.filter((p) => p !== path);
+    persistFiles();
+    renderExplorer();
+    return true;
+  }
+
+  function collapseAllFolders() {
+    expanded = [];
+    persistFiles();
+    renderExplorer();
+  }
+
+  function selectPath(path) {
+    selected = path;
+    elements.fileList.querySelectorAll(".file-item").forEach((el) => {
+      const on = (el.dataset.path ?? (el.dataset.spec ? SPEC_FILE : null)) === path;
+      el.classList.toggle("selected", on);
+      el.setAttribute("aria-selected", String(on));
+      el.tabIndex = on ? 0 : -1;
     });
-    elements.downloadFileButton.addEventListener("click", () => downloadFile(activeFile));
+  }
+
+  function itemPath(el) {
+    return el?.dataset.path ?? (el?.dataset.spec ? SPEC_FILE : null);
+  }
+
+  function bindExplorer() {
+    elements.newFileButton.addEventListener("click", () => newFile());
+    elements.newFolderButton.addEventListener("click", () => newFolder());
+    elements.renameButton.addEventListener("click", () => renameSelected());
+    elements.deleteButton.addEventListener("click", () => deleteSelected());
     elements.fileList.addEventListener("click", (event) => {
-      if (event.target.closest("[data-spec]")) { openSpec(); return; }
+      if (event.target.closest(".editing")) return;
+      if (event.target.closest("[data-spec]")) { selected = SPEC_FILE; openSpec(); return; }
       const button = event.target.closest("[data-path]");
       if (!button) return;
       const path = button.dataset.path;
       if (button.dataset.kind === "folder") {
         selected = path;
-        expanded = expanded.includes(path) ? expanded.filter((p) => p !== path) : [...expanded, path];
-        persistFiles();
-        renderExplorer();
+        toggleFolder(path);
+        focusSelectedItem();
         return;
       }
       openFile(path);
+      if (compactViewport.matches) setMobilePane("code");
+      else focusSelectedItem();
+    });
+    elements.fileList.addEventListener("keydown", (event) => {
+      if (event.target.closest(".editing")) return;
+      const item = event.target.closest(".file-item");
+      if (!item) return;
+      const path = itemPath(item);
+      const list = [...elements.fileList.querySelectorAll(".file-item[data-path], .file-item[data-spec]")];
+      const index = list.indexOf(item);
+      const go = (el) => { if (!el) return; selectPath(itemPath(el)); el.focus(); };
+      if (event.key === "ArrowDown") { event.preventDefault(); go(list[index + 1]); }
+      else if (event.key === "ArrowUp") { event.preventDefault(); go(list[index - 1]); }
+      else if (event.key === "Home") { event.preventDefault(); go(list[0]); }
+      else if (event.key === "End") { event.preventDefault(); go(list.at(-1)); }
+      else if (event.key === "ArrowRight" && item.dataset.kind === "folder") {
+        event.preventDefault();
+        if (!toggleFolder(path, true)) go(list[index + 1]); else focusSelectedItem();
+      } else if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        if (item.dataset.kind === "folder" && expanded.includes(path)) { toggleFolder(path, false); focusSelectedItem(); }
+        else if (path !== SPEC_FILE && parentOf(path)) { selected = parentOf(path); renderExplorer(); focusSelectedItem(); }
+      } else if (event.key === "F2") { event.preventDefault(); renameSelected(path); }
+      else if (event.key === "Delete" || (event.key === "Backspace" && event.metaKey)) { event.preventDefault(); deleteSelected(path); }
+      else if (event.key === "Enter" && item.dataset.kind === "file" && !event.isComposing) {
+        event.preventDefault();
+        openFile(path);
+      }
+    });
+    elements.fileList.addEventListener("dragstart", (event) => {
+      const item = event.target.closest(".file-item[data-path]");
+      if (!item) return;
+      dragPath = item.dataset.path;
+      event.dataTransfer.effectAllowed = "move";
+      event.dataTransfer.setData("text/plain", dragPath);
+      item.classList.add("dragging");
+    });
+    elements.fileList.addEventListener("dragend", () => {
+      dragPath = null;
+      elements.fileList.querySelectorAll(".dragging, .drop-target").forEach((el) => el.classList.remove("dragging", "drop-target"));
+      elements.explorerPanel.classList.remove("drop-root");
+    });
+    const dropFolder = (event) => {
+      const item = event.target.closest(".file-item[data-path]");
+      if (!item) return "";
+      return item.dataset.kind === "folder" ? item.dataset.path : parentOf(item.dataset.path);
+    };
+    const markDrop = (folder) => {
+      elements.fileList.querySelectorAll(".drop-target").forEach((el) => el.classList.remove("drop-target"));
+      elements.explorerPanel.classList.toggle("drop-root", folder === "");
+      if (!folder) return;
+      elements.fileList.querySelectorAll(".file-item[data-path]").forEach((el) => {
+        if (el.dataset.path === folder || el.dataset.path.startsWith(`${folder}/`)) el.classList.add("drop-target");
+      });
+    };
+    elements.explorerPanel.addEventListener("dragover", (event) => {
+      const external = event.dataTransfer.types.includes("Files");
+      if (!dragPath && !external) return;
+      event.preventDefault();
+      event.dataTransfer.dropEffect = external ? "copy" : "move";
+      markDrop(dropFolder(event));
+    });
+    elements.explorerPanel.addEventListener("dragleave", (event) => {
+      if (!elements.explorerPanel.contains(event.relatedTarget)) markDrop(null);
+    });
+    elements.explorerPanel.addEventListener("drop", (event) => {
+      event.preventDefault();
+      const folder = dropFolder(event);
+      markDrop(null);
+      if (event.dataTransfer.files?.length && !dragPath) { uploadFiles(event.dataTransfer.files, folder); return; }
+      if (dragPath) movePath(dragPath, folder);
+      dragPath = null;
     });
     elements.editorTabs.addEventListener("click", (event) => {
       const close = event.target.closest("[data-close]");
       if (close) { event.stopPropagation(); closeTab(close.dataset.close); return; }
       const tab = event.target.closest("[data-tab]");
       if (tab) openFile(tab.dataset.tab);
+    });
+    elements.editorTabs.addEventListener("auxclick", (event) => {
+      const tab = event.target.closest("[data-tab]");
+      if (event.button === 1 && tab) { event.preventDefault(); closeTab(tab.dataset.tab); }
+    });
+    elements.editorTabs.addEventListener("mousedown", (event) => {
+      if (event.button === 1) event.preventDefault();
+    });
+    elements.editorTabs.addEventListener("dblclick", (event) => {
+      if (!event.target.closest("[data-tab]")) newFile("");
+    });
+    let tabDrag = null;
+    elements.editorTabs.addEventListener("dragstart", (event) => {
+      const tab = event.target.closest("[data-tab]");
+      if (!tab) return;
+      tabDrag = tab.dataset.tab;
+      event.dataTransfer.effectAllowed = "move";
+      event.dataTransfer.setData("text/plain", tabDrag);
+      tab.classList.add("dragging");
+    });
+    elements.editorTabs.addEventListener("dragover", (event) => {
+      if (!tabDrag) return;
+      event.preventDefault();
+      elements.editorTabs.querySelectorAll(".drop-before").forEach((el) => el.classList.remove("drop-before"));
+      event.target.closest("[data-tab]")?.classList.add("drop-before");
+    });
+    elements.editorTabs.addEventListener("drop", (event) => {
+      if (!tabDrag) return;
+      event.preventDefault();
+      moveTab(tabDrag, event.target.closest("[data-tab]")?.dataset.tab ?? null);
+    });
+    elements.editorTabs.addEventListener("dragend", () => {
+      tabDrag = null;
+      elements.editorTabs.querySelectorAll(".dragging, .drop-before").forEach((el) => el.classList.remove("dragging", "drop-before"));
     });
   }
 
@@ -2957,24 +3301,37 @@ doubled >> Display.`;
     showToast(`文字サイズ: ${next}px`);
   }
 
+  const THEMES = {
+    popcorn: { label: "PopCorn", dark: false, color: "#ffd23f", pixel: true },
+    "popcorn-night": { label: "PopCorn ナイト", dark: true, color: "#172654", pixel: true },
+    "popcorn-xinxin": { label: "芯芯", dark: false, color: "#f5a21f", pixel: true },
+    kao: { label: "かお", dark: false, color: "#ffffff" },
+    dark: { label: "ダーク", dark: true, color: "#181818" },
+    light: { label: "ライト", dark: false, color: "#f8f8f8" },
+  };
+
   function updateAceTheme() {
     if (!editor) return;
-    const light = document.documentElement.dataset.theme === "light";
-    editor.setTheme(light ? "ace/theme/tomorrow" : "ace/theme/tomorrow_night");
+    const theme = THEMES[document.documentElement.dataset.theme] ?? THEMES.popcorn;
+    editor.setTheme(theme.dark ? "ace/theme/tomorrow_night" : "ace/theme/tomorrow");
+    editor.setOption("fontFamily", theme.pixel ? "\"DotGothic16\", ui-monospace, monospace" : "ui-monospace, SFMono-Regular, Consolas, monospace");
+    document.fonts?.ready.then(() => editor.renderer.updateFontSize());
   }
 
-  function applyTheme(next) {
-    document.documentElement.dataset.theme = next;
-    localStorage.setItem(STORAGE.theme, next);
-    elements.themeButton.setAttribute("aria-label", next === "light" ? "ダークモードに切り替える" : "ライトモードに切り替える");
-    elements.themeButton.dataset.tip = (next === "light" ? "ダークモードに切り替える" : "ライトモードに切り替える");
+  function applyTheme(next, persist = true) {
+    const name = THEMES[next] ? next : "popcorn";
+    document.documentElement.dataset.theme = name;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", THEMES[name].color);
+    if (persist) localStorage.setItem(STORAGE.theme, name);
     updateAceTheme();
+    document.dispatchEvent(new CustomEvent("pop:theme", { detail: name }));
   }
 
   function toggleTheme() {
-    track("pc_theme", document.documentElement.dataset.theme === "light" ? "dark" : "light");
-    applyTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light");
     closeToolMenu();
+    if (window.PopShell?.pickTheme) { window.PopShell.pickTheme(); return; }
+    const names = Object.keys(THEMES);
+    applyTheme(names[(names.indexOf(document.documentElement.dataset.theme) + 1) % names.length]);
   }
 
   // ブラウザ標準の title の吹き出しは使わず、独自のキャプションに統一する。
@@ -3137,7 +3494,7 @@ doubled >> Display.`;
     bindWorkspaceResizer(elements.resultResizer, "result");
     bindMobileResultDrawer();
     elements.moreTools.querySelectorAll("button").forEach((button) => {
-      if (button === elements.themeButton || button === elements.loadFileButton) return;
+      if (button === elements.loadFileButton) return;
       button.addEventListener("click", closeToolMenu);
     });
     document.addEventListener("pointerdown", (event) => {
@@ -3228,12 +3585,69 @@ doubled >> Display.`;
       }
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
         event.preventDefault();
-        downloadSource();
+        window.PopPlayground.save();
       }
     });
   }
 
-  applyTheme(localStorage.getItem(STORAGE.theme) === "light" ? "light" : "dark");
+  window.PopPlayground = {
+    themes: THEMES,
+    get theme() { return document.documentElement.dataset.theme; },
+    setTheme: applyTheme,
+    get files() { return Object.keys(files); },
+    get folders() { return allFolders(); },
+    get openTabs() { return [...openTabs]; },
+    get activeFile() { return activeFile; },
+    get selected() { return selected; },
+    get sidePanel() { return currentSidePanel; },
+    get sidebarCollapsed() { return sidebarCollapsed; },
+    get panelCollapsed() { return resultCollapsed; },
+    get running() { return running; },
+    get compact() { return compactViewport.matches; },
+    specFile: SPEC_FILE,
+    isFolder,
+    parentOf,
+    baseOf,
+    openFile: (path) => (path === SPEC_FILE ? openSpec() : openFile(path)),
+    selectPath: (path) => { selected = path; renderExplorer(); },
+    newFile,
+    newFolder,
+    rename: renameSelected,
+    remove: deleteSelected,
+    duplicate: duplicatePath,
+    move: movePath,
+    collapseAll: collapseAllFolders,
+    closeTab,
+    closeOthers: (path) => closeTabs((p) => p === path),
+    closeRight: (path) => { const i = openTabs.indexOf(path); closeTabs((p) => openTabs.indexOf(p) <= i); },
+    closeAll: () => closeTabs(() => false),
+    download: downloadFile,
+    upload: () => elements.uploadInput.click(),
+    openLocal: () => elements.fileInput.click(),
+    copyPath: (path) => copyText(path, "パスをコピーしました"),
+    copyCode: () => copyText(getSource(), "コードをコピーしました"),
+    share: shareSource,
+    run: startRun,
+    stop: stopRun,
+    format: formatSource,
+    fontSize: changeFont,
+    showPanel: (name) => { setResultCollapsed(false); selectResultTab(name); if (compactViewport.matches) openMobileResultDrawer({ expanded: true }); },
+    setPanelCollapsed: setResultCollapsed,
+    setSidebarCollapsed,
+    switchSidePanel: (name) => { switchSidePanel(name); if (sidebarCollapsed) setSidebarCollapsed(false); if (compactViewport.matches) setMobilePane("learn"); },
+    layout: applyLayoutPreset,
+    editor: () => editor,
+    focusEditor: () => (editor ? editor.focus() : elements.editorFallback.focus()),
+    editorCommand: (name) => { if (!editor) return; editor.focus(); editor.execCommand(name); },
+    goToLine: goToSourceLine,
+    examples: () => examples,
+    openSample,
+    save: () => { clearTimeout(saveTimer); persistFiles(); setDirty(false); elements.saveStatus.textContent = "保存しました"; showToast(`${baseOf(activeFile)} を保存しました`); },
+    downloadSource,
+    toast: showToast,
+  };
+
+  applyTheme(localStorage.getItem(STORAGE.theme) || "popcorn", false);
   setupCaptions();
   setupEditor();
   loadFileStore();

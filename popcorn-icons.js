@@ -1,5 +1,17 @@
 (function () {
   const ICONS = {
+  "chevron-right": [
+    "0 0 16 16",
+    "<path d=\"M6 3.5 10.5 8 6 12.5l-1-1L8.5 8 5 4.5z\"/>"
+  ],
+  "chevron-down": [
+    "0 0 16 16",
+    "<path d=\"M3.5 6 8 10.5 12.5 6l-1-1L8 8.5 4.5 5z\"/>"
+  ],
+  "collapse-all": [
+    "0 0 16 16",
+    "<path d=\"M4 2h9v9h-1V3H4z\"/><path d=\"M2 4h9v9H2zm1 1v7h7V5zm1 3h5v1H4z\"/>"
+  ],
   "files": [
     "0 0 24 24",
     "<path d=\"M17.5 0h-9L7 1.5V6H2.5L1 7.5v15.07L2.5 24h12.07L16 22.57V18h4.7l1.3-1.43V4.5L17.5 0zm0 2.12l2.38 2.38H17.5V2.12zm-3 20.38h-12v-15H7v9.07L8.5 18h6v4.5zm6-6h-12v-15H16V6h4.5v10.5z\"/>"
