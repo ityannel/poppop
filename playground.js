@@ -299,7 +299,8 @@ doubled >> Display.`;
     const markChanged = config.markChanged ?? true;
     const focus = config.focus ?? true;
     if (editor) {
-      editor.setValue(source, -1);
+      quietChange = true;
+      try { editor.setValue(source, -1); } finally { quietChange = false; }
       if (focus) editor.focus();
     } else {
       elements.editorFallback.value = source;
@@ -658,15 +659,26 @@ doubled >> Display.`;
     elements.characterStatus.textContent = `${source.length} 文字`;
   }
 
+  let quietChange = false;
+
+  function setDirty(on) {
+    const tab = [...elements.editorTabs.querySelectorAll("[data-tab]")].find((el) => el.dataset.tab === activeFile);
+    tab?.classList.toggle("dirty", on);
+  }
+
   function onSourceChanged() {
     sourceChanged = true;
-    elements.saveStatus.textContent = "保存中…";
     updateEditorStatus();
     clearTimeout(saveTimer);
+    if (!quietChange) {
+      elements.saveStatus.textContent = "保存中…";
+      setDirty(true);
+    }
     saveTimer = setTimeout(() => {
       persistFiles();
+      setDirty(false);
       elements.saveStatus.textContent = "自動保存済み";
-    }, 350);
+    }, quietChange ? 350 : 1200);
     scheduleAnalysis();
   }
 
@@ -3292,6 +3304,7 @@ doubled >> Display.`;
     popcorn: { label: "PopCorn", dark: false, color: "#ffd23f", pixel: true },
     "popcorn-night": { label: "PopCorn ナイト", dark: true, color: "#172654", pixel: true },
     "popcorn-xinxin": { label: "芯芯", dark: false, color: "#f5a21f", pixel: true },
+    kao: { label: "かお", dark: false, color: "#ffffff" },
     dark: { label: "ダーク", dark: true, color: "#181818" },
     light: { label: "ライト", dark: false, color: "#f8f8f8" },
   };
@@ -3552,7 +3565,7 @@ doubled >> Display.`;
     goToLine: goToSourceLine,
     examples: () => examples,
     openSample,
-    save: () => { persistFiles(); elements.saveStatus.textContent = "保存しました"; showToast(`${baseOf(activeFile)} を保存しました`); },
+    save: () => { clearTimeout(saveTimer); persistFiles(); setDirty(false); elements.saveStatus.textContent = "保存しました"; showToast(`${baseOf(activeFile)} を保存しました`); },
     downloadSource,
     toast: showToast,
   };
