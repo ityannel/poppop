@@ -1287,3 +1287,18 @@ def test_interpolation_digits_out_of_range():
     from popcorn_lang.lexer import LexerError
     with pytest.raises(LexerError, match="from 0 to 100"):
         Lexer('"{1:101}"').tokenize()
+
+
+def test_parenthesized_single_alias_binds_whole_value():
+    # `as (x)` は分解せず、`as x` と同じく値そのものに名前を付ける。
+    result = run_code(
+        "2.0 >> Loop as (x):\n"
+        "    x >> Break when x * x - 2 < 0.000001.\n"
+        "    x - (x * x - 2) / (2 * x).\n"
+        ">> root.\n"
+        "[(1, 2)] >> Map as (p) (p) >> pairs.\n"
+        "(root, pairs)."
+    )
+    root, pairs = result
+    assert abs(root - 2 ** 0.5) < 1e-9
+    assert pairs == [(1, 2)]

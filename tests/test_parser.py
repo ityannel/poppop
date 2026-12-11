@@ -89,6 +89,32 @@ def test_reduce_accepts_initial_value_and_destructuring_alias():
     assert block.var_names == ["acc", "item"]
 
 
+def test_parenthesized_single_alias_is_same_as_bare_alias():
+    # `as (x)` は `as x` と同じ。1変数だけ括弧が書けない、という例外を作らない。
+    for header in (
+        "1 >> Loop as {alias}:\n    x.",
+        "[1] >> Map as {alias}:\n    x.",
+        "[1] >> Filter as {alias} (x > 0).",
+        "[1] >> Reduce(0) as {alias}:\n    x.",
+        "[1] >> Fork as {alias}:\n    a: x.",
+    ):
+        bare = parse_code(header.format(alias="x")).statements[0].nodes[1]
+        paren = parse_code(header.format(alias="(x)")).statements[0].nodes[1]
+        names = lambda n: getattr(n, "var_names", None) or n.alias_names
+        assert names(paren) == names(bare) == ["x"]
+    catch = parse_code("1 >> Try:\n    @.\nCatch as (err):\n    err.").statements[0].nodes[1]
+    assert catch.catch_alias_names == ["err"]
+
+
+def test_alias_parentheses_reject_empty_and_trailing_comma():
+    for code in ("1 >> Loop as ():\n    1.", "1 >> Loop as (x,):\n    1."):
+        try:
+            parse_code(code)
+        except ParseError:
+            continue
+        raise AssertionError(f"Expected ParseError for {code!r}")
+
+
 def test_stream_block_rejects_legacy_block_delimiters():
     for legacy in (
         "[1] >> Map(x): x * 2. ..",
