@@ -385,6 +385,8 @@
 
   function syncChrome() {
     $("sidebarTitle").textContent = sidePanelNames[app.sidePanel] ?? "";
+    // エクスプローラーは見ればわかるので、見出しの帯ごと出さない。
+    $("sidebarTitle").parentElement.hidden = app.sidePanel === "explorer";
     const side = $("toggleSidebarButton");
     const panel = $("togglePanelButton");
     side?.setAttribute("aria-pressed", String(!app.sidebarCollapsed));
