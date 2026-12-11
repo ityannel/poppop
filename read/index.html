@@ -58,11 +58,10 @@
     <div class="toast" id="toast" role="status" hidden></div>
 
     <!-- 実行結果 -->
-    <section class="sheet" id="sheet" hidden aria-labelledby="sheetTitle">
+    <section class="sheet" id="sheet" hidden aria-label="実行結果">
       <div class="sheet-card">
         <div class="window-bar"><span class="window-dots"><i></i><i></i><i></i></span><span class="window-name">run.pop</span></div>
-        <p class="sheet-kicker" id="sheetKicker">RUN</p>
-        <h2 id="sheetTitle"></h2>
+        <!-- 本物のプログラム（エディタのように紺色の背景）と、その下に少し大きく実行結果 -->
         <pre class="sheet-code" id="sheetCode"></pre>
         <pre class="sheet-output" id="sheetOutput"></pre>
         <!-- Input のピース: PopCorn が入力を待っているあいだだけ出す -->
@@ -74,7 +73,13 @@
           </div>
         </form>
         <p class="sheet-note" id="sheetNote" hidden></p>
-        <button class="start-btn" id="againBtn" type="button">もういちど作る</button>
+        <div class="sheet-actions">
+          <button class="start-btn" id="againBtn" type="button">もういちど作る</button>
+          <!-- このプログラムを貼りつけた状態のプレイグラウンドを開く -->
+          <a class="open-pg" id="openPlayground" href="../playground/" target="_blank" rel="noopener" aria-label="プレイグラウンドで開く" title="プレイグラウンドで開く">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 7 3.6 12l5 5 1.4-1.4L6.4 12 10 8.4zm6.8 0L14 8.4l3.6 3.6-3.6 3.6 1.4 1.4 5-5z"/></svg>
+          </a>
+        </div>
       </div>
     </section>
   </main>
