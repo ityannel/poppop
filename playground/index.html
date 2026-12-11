@@ -105,7 +105,7 @@
             <button id="deleteButton" class="vs-icon" type="button" title="削除（Delete）" aria-label="削除" hidden><span class="ci" data-icon="trash" aria-hidden="true"></span></button>
           </div>
         </div>
-        <input id="uploadInput" class="sr-only" type="file" multiple accept=".pop,.popcorn,.txt,.md,text/plain">
+        <input id="uploadInput" class="sr-only" type="file" multiple accept=".pop,.popcorn,.txt,.md,text/plain,image/*">
         <ul id="fileList" class="file-list" role="tree" aria-label="ファイル"></ul>
       </section>
       <section id="examplesPanel" class="side-panel" role="tabpanel" aria-labelledby="examplesTab" hidden>
@@ -326,6 +326,7 @@
       </div>
       <div id="editor" aria-label="PopCorn コード"></div>
       <article id="mdView" class="md-view" aria-label="仕様書" hidden></article>
+      <section id="mediaView" class="media-view" aria-label="ファイルの表示" hidden></section>
       <textarea id="editorFallback" aria-label="PopCorn コード" spellcheck="false"></textarea>
     </section>
 

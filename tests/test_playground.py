@@ -54,3 +54,20 @@ def test_playground_runs_with_every_file_for_use():
     assert "files: runFiles" in application
     assert "path=__popcorn_path" in worker
     assert "files=json.loads(__popcorn_files)" in worker
+
+
+def test_playground_shows_images_instead_of_editing_their_bytes():
+    application = (ROOT / "playground.js").read_text(encoding="utf-8")
+    page = (ROOT / "playground" / "index.html").read_text(encoding="utf-8")
+    icons = (ROOT / "popcorn-icons.js").read_text(encoding="utf-8")
+    # 画像はテキストとして読まず、data URL で持つ
+    assert "files[path] = await file.text();" not in application
+    assert "bytesToDataUrl" in application
+    for extension in ("png", "jpg", "gif", "webp", "svg"):
+        assert f"{extension}:" in application
+    # 画像やバイナリを開いている間は、エディターの中身をそのファイルへ書き戻さない
+    assert "files[activeFile] !== undefined) files[activeFile] = getSource()" not in application
+    assert "editorOwnsFile()" in application
+    assert 'id="mediaView"' in page
+    assert "image/*" in page
+    assert '"file-media"' in icons and '"file-binary"' in icons
