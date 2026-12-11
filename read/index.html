@@ -58,11 +58,10 @@
     <div class="toast" id="toast" role="status" hidden></div>
 
     <!-- 実行結果 -->
-    <section class="sheet" id="sheet" hidden aria-labelledby="sheetTitle">
+    <section class="sheet" id="sheet" hidden aria-label="実行結果">
       <div class="sheet-card">
         <div class="window-bar"><span class="window-dots"><i></i><i></i><i></i></span><span class="window-name">run.pop</span></div>
-        <p class="sheet-kicker" id="sheetKicker">RUN</p>
-        <h2 id="sheetTitle"></h2>
+        <!-- 本物のプログラム（エディタのように紺色の背景）と、その下に少し大きく実行結果 -->
         <pre class="sheet-code" id="sheetCode"></pre>
         <pre class="sheet-output" id="sheetOutput"></pre>
         <!-- Input のピース: PopCorn が入力を待っているあいだだけ出す -->

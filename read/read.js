@@ -300,7 +300,6 @@
   function askInput(id, prompt) {
     pendingInput = id;
     lastActionAt = Date.now();
-    $("sheetTitle").textContent = "入力を待っています";
     $("sheetOutput").textContent = stdout.join("\n");
     $("sheetInputLabel").textContent = prompt && prompt !== "?" ? `「${prompt}」を入れてね` : "ことばを入れてね";
     $("sheetInput").hidden = false;
@@ -315,7 +314,6 @@
     pendingInput = null;
     lastActionAt = Date.now();
     $("sheetInput").hidden = true;
-    $("sheetTitle").textContent = "PopCorn が動いています";
   }
 
   function highlight(source) {
@@ -349,9 +347,7 @@
     const code = $("sheetCode");
     code.innerHTML = "";
     code.appendChild(highlight(source));
-    $("sheetKicker").textContent = "RUN";
-    $("sheetTitle").textContent = "PopCorn が動いています";
-    $("sheetOutput").textContent = ready ? "" : "…";
+    $("sheetOutput").textContent = "…";
     $("sheetNote").hidden = true;
     openSheet("running");
     if (!ready) return; // 準備ができたら startWorker から呼び直す
@@ -371,17 +367,13 @@
     if (!m.ok) {
       const loc = window.PopCornLocalization;
       const message = loc ? loc.localizeError(String(m.error || "")) : String(m.error || "");
-      $("sheetKicker").textContent = "ERROR";
-      $("sheetTitle").textContent = "エラーになっちゃった";
       $("sheetOutput").textContent = message;
       note.hidden = true;
       openSheet("ng");
       soundOops();
       buzz([60, 40, 60]);
     } else {
-      $("sheetKicker").textContent = "RUN";
-      $("sheetTitle").textContent = "うごいた！";
-      $("sheetOutput").textContent = output;
+        $("sheetOutput").textContent = output;
       const level = data.levels.find((lv) => lv.output === output);
       note.textContent = level ? `「${level.title}」🍿` : "";
       note.hidden = !level;
